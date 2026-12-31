@@ -106,6 +106,13 @@ void main() {
         'value': '{"completed":true}',
         'updated_at': now,
       }, conflictAlgorithm: ConflictAlgorithm.replace);
+      // And past the sign-in gate, which the tour cannot tap through without a
+      // real Google account.
+      await db.db.insert('app_settings', <String, Object?>{
+        'key': 'signed_in',
+        'value': '1',
+        'updated_at': now,
+      }, conflictAlgorithm: ConflictAlgorithm.replace);
       final String today = DateTime.now().toIso8601String().substring(0, 10);
       final List<List<Object>> meals = <List<Object>>[
         <Object>['breakfast', 520.0, 30.0, 55.0, 14.0],
