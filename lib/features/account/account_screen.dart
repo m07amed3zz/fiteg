@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/auth/google_auth.dart';
+import '../../core/sync/sync_controller.dart';
 import '../../core/db/dao/profile_dao.dart';
 import '../../core/format/ar_num.dart';
 import '../../core/providers.dart';
@@ -311,14 +312,14 @@ class _Seg extends StatelessWidget {
 
 /// Google sign-in through Android Credential Manager: the system sheet lists
 /// the accounts on the device, with no browser round trip.
-class _GoogleAccountCard extends StatefulWidget {
+class _GoogleAccountCard extends ConsumerStatefulWidget {
   const _GoogleAccountCard();
 
   @override
-  State<_GoogleAccountCard> createState() => _GoogleAccountCardState();
+  ConsumerState<_GoogleAccountCard> createState() => _GoogleAccountCardState();
 }
 
-class _GoogleAccountCardState extends State<_GoogleAccountCard> {
+class _GoogleAccountCardState extends ConsumerState<_GoogleAccountCard> {
   bool _busy = false;
   GoogleAccount? _account;
 
@@ -329,7 +330,13 @@ class _GoogleAccountCardState extends State<_GoogleAccountCard> {
       final account = await GoogleAuth.signIn();
       if (!mounted) return;
       setState(() => _account = account);
-      messenger.showSnackBar(SnackBar(content: Text('تم تسجيل الدخول: ${account.email}')));
+      // Signing in is only useful if the days get backed up, so do both here.
+      await ref.read(syncControllerProvider.notifier).startWithToken(account.idToken);
+      if (!mounted) return;
+      final sync = ref.read(syncControllerProvider);
+      messenger.showSnackBar(SnackBar(
+        content: Text(sync.message ?? 'تم تسجيل الدخول: ${account.email}'),
+      ));
     } on GoogleAuthUnavailable catch (e) {
       messenger.showSnackBar(SnackBar(
         content: Text(e.reason == 'client_id_missing'
@@ -346,9 +353,20 @@ class _GoogleAccountCardState extends State<_GoogleAccountCard> {
   }
 
   Future<void> _signOut() async {
-    await GoogleAuth.signOut();
+    await ref.read(syncControllerProvider.notifier).signOut();
     if (!mounted) return;
     setState(() => _account = null);
+  }
+
+  /// One plain sentence about the backup, no icons or codes to decode.
+  String _syncLine(SyncStatus sync) {
+    if (sync.busy) return 'بيتم النسخ الاحتياطي دلوقتي…';
+    final at = sync.lastSync;
+    if (at == null) return 'مفيش نسخة احتياطية لسه.';
+    final d = at.toLocal();
+    String two(int n) => n.toString().padLeft(2, '0');
+    return 'آخر نسخة: ${d.year}/${two(d.month)}/${two(d.day)} ${two(d.hour)}:${two(d.minute)}'
+        ' — ${sync.days} يوم محفوظ';
   }
 
   @override
@@ -356,6 +374,7 @@ class _GoogleAccountCardState extends State<_GoogleAccountCard> {
     final text = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
     final signed = _account != null;
+    final sync = ref.watch(syncControllerProvider);
     return AppCard(
       padding: const EdgeInsets.all(Insets.l),
       child: Column(
@@ -379,6 +398,13 @@ class _GoogleAccountCardState extends State<_GoogleAccountCard> {
                       : 'سجّل الدخول بحساب جوجل الموجود على جهازك، ليُحفظ سجلك في حسابك ويُستعاد على أي جهاز آخر.',
                   style: text.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
                 ),
+                if (signed) ...<Widget>[
+                  const SizedBox(height: 6),
+                  Text(
+                    _syncLine(sync),
+                    style: text.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
+                  ),
+                ],
               ],
             ),
           ),
@@ -393,16 +419,31 @@ class _GoogleAccountCardState extends State<_GoogleAccountCard> {
                     child: SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2)),
                   )
                 : signed
-                    ? OutlinedButton(
-                        style: OutlinedButton.styleFrom(
-                          minimumSize: const Size(0, 40),
-                          padding: const EdgeInsets.symmetric(horizontal: 18),
-                          visualDensity: VisualDensity.compact,
-                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    ? Row(children: <Widget>[
+                        FilledButton.tonal(
+                          style: FilledButton.styleFrom(
+                            minimumSize: const Size(0, 40),
+                            padding: const EdgeInsets.symmetric(horizontal: 18),
+                            visualDensity: VisualDensity.compact,
+                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                          ),
+                          onPressed: sync.busy
+                              ? null
+                              : () => ref.read(syncControllerProvider.notifier).syncNow(),
+                          child: const Text('مزامنة الآن'),
                         ),
-                        onPressed: _signOut,
-                        child: const Text('خروج'),
-                      )
+                        const SizedBox(width: 8),
+                        OutlinedButton(
+                          style: OutlinedButton.styleFrom(
+                            minimumSize: const Size(0, 40),
+                            padding: const EdgeInsets.symmetric(horizontal: 18),
+                            visualDensity: VisualDensity.compact,
+                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                          ),
+                          onPressed: _signOut,
+                          child: const Text('خروج'),
+                        ),
+                      ])
                     : PressScale(child: FilledButton(
                         style: FilledButton.styleFrom(
                           minimumSize: const Size(0, 40),
