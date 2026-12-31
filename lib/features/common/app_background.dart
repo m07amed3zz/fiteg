@@ -129,7 +129,7 @@ class _AppBackgroundState extends State<AppBackground> with SingleTickerProvider
             },
             child: widget.scene
                 ? ImageFiltered(
-                    imageFilter: ImageFilter.blur(sigmaX: 3, sigmaY: 3, tileMode: TileMode.clamp),
+                    imageFilter: ImageFilter.blur(sigmaX: 1.1, sigmaY: 1.1, tileMode: TileMode.clamp),
                     child: SizedBox.expand(
                       child: Image.asset(
                         AppBackground.sceneAsset,
@@ -167,7 +167,25 @@ class _AppBackgroundState extends State<AppBackground> with SingleTickerProvider
         // sits, thin in the open space between cards so the photo still reads
         // as a photograph instead of a tint.
         if (isDark)
-          ColoredBox(color: Colors.black.withValues(alpha: widget.scene ? 0.70 : 0.72))
+          // A flat 0.70 veil turned the photo into a brown gradient on a phone.
+          // The veil is now a gradient: deep behind the header and the nav bar
+          // where text sits, thin through the middle so the gym reads as a
+          // photograph.
+          DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [
+                  Colors.black.withValues(alpha: widget.scene ? 0.58 : 0.62),
+                  Colors.black.withValues(alpha: widget.scene ? 0.30 : 0.34),
+                  Colors.black.withValues(alpha: widget.scene ? 0.34 : 0.38),
+                  Colors.black.withValues(alpha: widget.scene ? 0.60 : 0.64),
+                ],
+                stops: const [0, 0.32, 0.68, 1],
+              ),
+            ),
+          )
         else if (widget.scene)
           // The red scene has to stay visible in light mode too, so the veil is
           // lighter than the photo cycle's: the cards carry the contrast.
@@ -177,9 +195,9 @@ class _AppBackgroundState extends State<AppBackground> with SingleTickerProvider
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
                 colors: [
-                  const Color(0xFFF7F0E6).withValues(alpha: 0.42),
-                  const Color(0xFFF7F0E6).withValues(alpha: 0.26),
-                  const Color(0xFFF7F0E6).withValues(alpha: 0.36),
+                  const Color(0xFFF7F0E6).withValues(alpha: 0.34),
+                  const Color(0xFFF7F0E6).withValues(alpha: 0.18),
+                  const Color(0xFFF7F0E6).withValues(alpha: 0.28),
                 ],
                 stops: const [0, 0.42, 1],
               ),
@@ -209,7 +227,7 @@ class _AppBackgroundState extends State<AppBackground> with SingleTickerProvider
               begin: Alignment.topRight,
               end: Alignment.bottomLeft,
               colors: [
-                Brand.amber.withValues(alpha: isDark ? 0.18 : 0.10),
+                Brand.amber.withValues(alpha: isDark ? 0.10 : 0.08),
                 Colors.transparent,
                 (isDark ? const Color(0xFF2A1B4A) : const Color(0xFFEDE3D2)).withValues(alpha: isDark ? 0.30 : 0.20),
               ],
@@ -232,7 +250,7 @@ class _AppBackgroundState extends State<AppBackground> with SingleTickerProvider
                       center: Alignment(-0.7 + 1.4 * t, -0.5 + 1.1 * t),
                       radius: 0.95,
                       colors: [
-                        Brand.amber.withValues(alpha: isDark ? 0.13 : 0.10),
+                        Brand.amber.withValues(alpha: isDark ? 0.08 : 0.08),
                         Colors.transparent,
                       ],
                     ),
