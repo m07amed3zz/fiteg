@@ -8,6 +8,7 @@ on:
 jobs:
   apk:
     runs-on: ubuntu-latest
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
 
@@ -23,10 +24,11 @@ jobs:
           cache: true
 
       - name: Fetch the exercise media the archive does not ship
+        timeout-minutes: 8
         run: |
           python3 -m pip install --quiet pillow
-          python3 tools/tools_fetch_edb_media.py || true
-          python3 tools_assets.py || true
+          python3 tools/tools_fetch_edb_media.py
+          python3 tools_assets.py
 
       - name: Make sure every asset folder the pubspec declares exists
         run: |
@@ -51,6 +53,7 @@ jobs:
         run: flutter analyze --no-fatal-infos --no-fatal-warnings
 
       - name: Build the release APK (arm64)
+        timeout-minutes: 15
         run: |
           flutter build apk --release \
             --target-platform android-arm64
