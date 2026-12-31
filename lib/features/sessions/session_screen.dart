@@ -55,7 +55,16 @@ class _SessionScreenState extends ConsumerState<SessionScreen> {
     _rest?.cancel();
     // The in-app chip counts down, and the system notification covers the case
     // where the phone is locked or the app is in the background.
-    NotificationService.instance.scheduleRestOver(seconds, title: 'خلصت الراحة', body: 'يلا المجموعة الجاية.');
+    final prefs = ref.read(notifPrefsProvider).asData?.value ?? const NotifPrefs();
+    if (prefs.rest) {
+      NotificationService.instance.scheduleRestOver(
+        seconds,
+        title: 'خلصت الراحة',
+        body: 'يلا المجموعة الجاية.',
+        quietFrom: prefs.quiet ? prefs.quietFrom : null,
+        quietTo: prefs.quiet ? prefs.quietTo : null,
+      );
+    }
     setState(() => _restLeft = seconds);
     _rest = Timer.periodic(const Duration(seconds: 1), (t) {
       if (!mounted) return;

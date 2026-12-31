@@ -9,6 +9,7 @@ import '../../core/providers.dart';
 import '../../core/theme/tokens.dart';
 import '../../l10n/app_localizations.dart';
 import '../common/ui.dart';
+import '../settings/notifications_screen.dart';
 import 'credits_screen.dart';
 import 'profile_sheet.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -133,19 +134,16 @@ class AccountScreen extends ConsumerWidget {
                     ),
                   ),
                   Divider(height: 1, indent: 64, color: scheme.outlineVariant),
-                  // Optional, off by default: one nudge about water late in the
-                  // day. It is a setting, not a notification permission prompt.
+                  // Its own page: the alert switches and the sleep window.
                   _row(
                     context,
-                    icon: Icons.water_drop_outlined,
-                    title: settings.locale == 'ar' ? 'تذكير المية آخر اليوم' : 'End-of-day water nudge',
+                    icon: Icons.notifications_none_rounded,
+                    title: settings.locale == 'ar' ? 'الإشعارات' : 'Notifications',
                     subtitle: settings.locale == 'ar'
-                        ? 'تنبيه واحد لو المية أقل من ٦٠٪'
-                        : 'One nudge if water is under 60%',
-                    trailing: Switch(
-                      value: ref.watch(waterReminderProvider).asData?.value ?? false,
-                      onChanged: (v) => ref.read(waterReminderProvider.notifier).setEnabled(v),
-                    ),
+                        ? 'التنبيهات ونافذة النوم'
+                        : 'Alerts and the sleep window',
+                    trailing: const Icon(Icons.chevron_left, size: 20),
+                    onTap: () => Navigator.of(context).push(sharedAxisRoute(const NotificationsScreen())),
                   ),
                   Divider(height: 1, indent: 64, color: scheme.outlineVariant),
                   _row(

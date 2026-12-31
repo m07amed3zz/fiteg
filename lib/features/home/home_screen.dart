@@ -122,7 +122,8 @@ class HomeScreen extends ConsumerWidget {
             ),
             // One optional nudge, only when the setting is on, the day is
             // nearly over and the water is still short.
-            if ((ref.watch(waterReminderProvider).asData?.value ?? false) &&
+            if ((ref.watch(notifPrefsProvider).asData?.value.water ?? false) &&
+                !(ref.watch(notifPrefsProvider).asData?.value.quietAt(DateTime.now().hour * 60 + DateTime.now().minute) ?? false) &&
                 DateTime.now().hour >= 20 &&
                 waterGoal > 0 &&
                 water < (waterGoal * 0.6).round())

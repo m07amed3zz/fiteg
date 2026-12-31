@@ -112,6 +112,87 @@ class WaterReminderNotifier extends AsyncNotifier<bool> {
   }
 }
 
+/// Notification preferences: which alerts are allowed and the sleep window in
+/// which the app stays silent. One row of settings, loaded once.
+class NotifPrefs {
+  const NotifPrefs({
+    this.rest = true,
+    this.water = false,
+    this.quiet = true,
+    this.quietFrom = 23 * 60,
+    this.quietTo = 7 * 60,
+  });
+
+  final bool rest;
+  final bool water;
+  final bool quiet;
+  final int quietFrom; // minutes since midnight
+  final int quietTo;
+
+  NotifPrefs copyWith({bool? rest, bool? water, bool? quiet, int? quietFrom, int? quietTo}) => NotifPrefs(
+        rest: rest ?? this.rest,
+        water: water ?? this.water,
+        quiet: quiet ?? this.quiet,
+        quietFrom: quietFrom ?? this.quietFrom,
+        quietTo: quietTo ?? this.quietTo,
+      );
+
+  /// True when [minutes] (since midnight) falls inside the sleep window. The
+  /// window wraps midnight, so 23:00 → 07:00 covers the late night and the
+  /// early morning.
+  bool quietAt(int minutes) {
+    if (!quiet) return false;
+    if (quietFrom == quietTo) return false;
+    if (quietFrom < quietTo) return minutes >= quietFrom && minutes < quietTo;
+    return minutes >= quietFrom || minutes < quietTo;
+  }
+}
+
+final notifPrefsProvider = AsyncNotifierProvider<NotifPrefsNotifier, NotifPrefs>(NotifPrefsNotifier.new);
+
+class NotifPrefsNotifier extends AsyncNotifier<NotifPrefs> {
+  static const String kRest = 'notif_rest';
+  static const String kWater = 'water_reminder';
+  static const String kQuiet = 'notif_quiet';
+  static const String kFrom = 'notif_quiet_from';
+  static const String kTo = 'notif_quiet_to';
+
+  @override
+  Future<NotifPrefs> build() async {
+    final dao = ref.watch(settingsDaoProvider);
+    final rest = await dao.get(kRest);
+    final water = await dao.get(kWater);
+    final quiet = await dao.get(kQuiet);
+    final from = await dao.get(kFrom);
+    final to = await dao.get(kTo);
+    return NotifPrefs(
+      rest: rest != '0',
+      water: water == '1',
+      quiet: quiet != '0',
+      quietFrom: int.tryParse(from ?? '') ?? 23 * 60,
+      quietTo: int.tryParse(to ?? '') ?? 7 * 60,
+    );
+  }
+
+  Future<void> _write(NotifPrefs next) async {
+    final dao = ref.read(settingsDaoProvider);
+    await dao.save(kRest, next.rest ? '1' : '0');
+    await dao.save(kWater, next.water ? '1' : '0');
+    await dao.save(kQuiet, next.quiet ? '1' : '0');
+    await dao.save(kFrom, '${next.quietFrom}');
+    await dao.save(kTo, '${next.quietTo}');
+    state = AsyncData(next);
+  }
+
+  NotifPrefs get _now => state.asData?.value ?? const NotifPrefs();
+
+  Future<void> setRest(bool on) => _write(_now.copyWith(rest: on));
+  Future<void> setWater(bool on) => _write(_now.copyWith(water: on));
+  Future<void> setQuiet(bool on) => _write(_now.copyWith(quiet: on));
+  Future<void> setQuietFrom(int minutes) => _write(_now.copyWith(quietFrom: minutes));
+  Future<void> setQuietTo(int minutes) => _write(_now.copyWith(quietTo: minutes));
+}
+
 final todayNutritionProvider = FutureProvider<DayTotals>((ref) => ref.watch(nutritionDaoProvider).day(DateTime.now()));
 
 /// Totals for one calendar day, so the nutrition screen can show a past day.

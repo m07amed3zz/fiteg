@@ -39,8 +39,25 @@ class NotificationService {
     _ready = true;
   }
 
-  Future<void> scheduleRestOver(int seconds, {required String title, required String body}) async {
+  /// Schedules the rest-over alert. [quietFrom] and [quietTo] are minutes
+  /// since midnight; when the alert would land inside the sleep window it is
+  /// skipped instead of waking him up.
+  Future<void> scheduleRestOver(
+    int seconds, {
+    required String title,
+    required String body,
+    int? quietFrom,
+    int? quietTo,
+  }) async {
     await init();
+    if (quietFrom != null && quietTo != null && quietFrom != quietTo) {
+      final when = tz.TZDateTime.now(tz.local).add(Duration(seconds: seconds));
+      final minutes = when.hour * 60 + when.minute;
+      final inside = quietFrom < quietTo
+          ? minutes >= quietFrom && minutes < quietTo
+          : minutes >= quietFrom || minutes < quietTo;
+      if (inside) return;
+    }
     await cancelRest();
     final when = tz.TZDateTime.now(tz.local).add(Duration(seconds: seconds));
     await _plugin.zonedSchedule(
