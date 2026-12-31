@@ -95,6 +95,16 @@ void main() {
           ),
         ),
       );
+      // Decode the backdrop before the capture: an Image.asset that has not
+      // finished decoding paints nothing, which makes a real photo look like
+      // an empty gradient in the screenshot.
+      await tester.runAsync(() async {
+        await precacheImage(
+          const AssetImage('assets/bg/program_scene.jpg'),
+          tester.element(find.byType(MaterialApp)),
+        );
+      });
+      await tester.pump();
       await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 1500)));
       for (int i = 0; i < 20; i++) {
         await tester.pump(const Duration(milliseconds: 120));
