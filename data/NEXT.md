@@ -28,3 +28,7 @@ free-exercise-db / wger images are photographs, not line art -> rejected (clash)
 - `--no-daemon --max-workers=1 -Xmx1024m --split-per-abi --target-platform android-arm64`
 - `free -m` and `df -h` before any build; commit + `bash /workspace/backup.sh` after each group
 - pubspec needs one `assets/art/<slug>/` line per directory
+
+## Accounts (do not mix up)
+Build repo: github.com/m07amed3zz/fiteg (private) — used only for CI builds.
+Mohamed's main GitHub account is InlitX (github.com/InlitX). The browser is signed in as m07amed3zz; that is why the repo landed there. Do not switch accounts without asking him.
