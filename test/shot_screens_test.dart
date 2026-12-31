@@ -14,6 +14,7 @@ import 'package:fiteg/features/home/home_screen.dart';
 import 'package:fiteg/features/onboarding/onboarding_screen.dart';
 import 'package:fiteg/features/programs/programs_screen.dart';
 import 'package:fiteg/features/settings/notifications_screen.dart';
+import 'package:fiteg/features/settings/settings_screen.dart';
 import 'package:fiteg/features/splash/splash_screen.dart';
 import 'package:fiteg/features/progress/progress_screen.dart';
 import 'package:fiteg/l10n/app_localizations.dart';
@@ -62,6 +63,7 @@ void main() {
     'programs': () => const ProgramsScreen(),
     'notifications': () => const NotificationsScreen(),
     'splash': () => SplashScreen(onDone: () {}),
+    'settings': () => const SettingsScreen(),
   };
 
   for (final MapEntry<String, Widget Function()> entry in screens.entries) {
