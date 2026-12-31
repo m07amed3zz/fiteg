@@ -177,9 +177,9 @@ class _AppBackgroundState extends State<AppBackground> with SingleTickerProvider
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
                 colors: [
-                  const Color(0xFFF7F0E6).withValues(alpha: 0.70),
-                  const Color(0xFFF7F0E6).withValues(alpha: 0.52),
-                  const Color(0xFFF7F0E6).withValues(alpha: 0.64),
+                  const Color(0xFFF7F0E6).withValues(alpha: 0.42),
+                  const Color(0xFFF7F0E6).withValues(alpha: 0.26),
+                  const Color(0xFFF7F0E6).withValues(alpha: 0.36),
                 ],
                 stops: const [0, 0.42, 1],
               ),
@@ -194,9 +194,9 @@ class _AppBackgroundState extends State<AppBackground> with SingleTickerProvider
                 // 0.72 is the floor that keeps secondary text above 4.5:1 on
                 // the photo; lower and the grey labels sink into the backdrop.
                 colors: [
-                  const Color(0xFFF7F0E6).withValues(alpha: 0.92),
-                  const Color(0xFFF7F0E6).withValues(alpha: 0.76),
-                  const Color(0xFFF7F0E6).withValues(alpha: 0.80),
+                  const Color(0xFFF7F0E6).withValues(alpha: 0.78),
+                  const Color(0xFFF7F0E6).withValues(alpha: 0.62),
+                  const Color(0xFFF7F0E6).withValues(alpha: 0.68),
                 ],
                 stops: const [0, 0.42, 1],
               ),
