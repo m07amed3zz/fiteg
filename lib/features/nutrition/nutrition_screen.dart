@@ -187,6 +187,15 @@ child: Scaffold(
                   ],
                 ),
               ),
+              const SizedBox(height: Insets.s),
+              Reveal(
+                delay: 20,
+                child: _DayStrip(
+                  day: _day,
+                  onPick: (DateTime d) => setState(() => _day = d),
+                  dateLabel: _dateLabel,
+                ),
+              ),
               const SizedBox(height: Insets.l),
               Reveal(
                 delay: 40,
@@ -517,4 +526,59 @@ String _dateLabel(DateTime day) {
     'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر',
   ];
   return '${numText(day.day)} ${months[day.month - 1]} ${numText(day.year)}';
+}
+
+/// The last two weeks as plain chips: "اليوم", "أمس", then the date itself, so
+/// reaching any day is one tap on a labelled button rather than a hidden
+/// gesture, and the arrows stay for stepping day by day.
+class _DayStrip extends StatelessWidget {
+  const _DayStrip({required this.day, required this.onPick, required this.dateLabel});
+
+  final DateTime day;
+  final ValueChanged<DateTime> onPick;
+  final String Function(DateTime) dateLabel;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    final scheme = Theme.of(context).colorScheme;
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final days = <DateTime>[for (int i = 0; i < 14; i++) today.subtract(Duration(days: i))];
+    return SizedBox(
+      height: 46,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        padding: EdgeInsets.zero,
+        itemCount: days.length,
+        separatorBuilder: (BuildContext context, int index) => const SizedBox(width: 8),
+        itemBuilder: (BuildContext context, int i) {
+          final DateTime d = days[i];
+          final bool selected = d.year == day.year && d.month == day.month && d.day == day.day;
+          final String label = i == 0
+              ? 'اليوم'
+              : i == 1
+                  ? 'أمس'
+                  : dateLabel(d).split(' ').take(2).join(' ');
+          return ChoiceChip(
+            label: Text(
+              label,
+              style: text.labelMedium?.copyWith(
+                letterSpacing: 0,
+                color: selected ? scheme.onPrimary : scheme.onSurfaceVariant,
+                fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
+              ),
+            ),
+            selected: selected,
+            showCheckmark: false,
+            selectedColor: scheme.primary,
+            backgroundColor: scheme.surfaceContainerHighest,
+            side: BorderSide.none,
+            visualDensity: VisualDensity.compact,
+            onSelected: (_) => onPick(d),
+          );
+        },
+      ),
+    );
+  }
 }
