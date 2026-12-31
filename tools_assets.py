@@ -166,6 +166,15 @@ def build_covers():
 
 # ------------------------------------------------------------------ backdrops
 def build_bg():
+    """No longer generated: assets/bg holds real photographs, and this step
+    used to overwrite them with synthetic gradients on every build, which is
+    why the backdrop looked like an empty tint on the phone and in every
+    screenshot. Kept as a no-op so old invocations stay harmless."""
+    print('bg: kept (the photographs in assets/bg are not generated)')
+    return
+
+
+def _build_bg_gradients():
     import random
     os.makedirs(AR('assets/bg'), exist_ok=True)
     random.seed(7)
@@ -313,7 +322,7 @@ def build_muscle_map():
 
 if __name__ == '__main__':
     import sys
-    which = sys.argv[1:] or ['art', 'covers', 'bg', 'food', 'map']
+    which = sys.argv[1:] or ['art', 'covers', 'food', 'map']
     if 'art' in which:
         build_art()
     if 'covers' in which:
