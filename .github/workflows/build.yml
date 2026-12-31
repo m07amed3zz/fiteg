@@ -98,7 +98,7 @@ jobs:
         run: |
           ls test/shots/frames 2>/dev/null | wc -l || true
           (command -v ffmpeg >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)) || true
-          ffmpeg -y -framerate 12 -i test/shots/frames/f_%03d.png \
+          ffmpeg -y -framerate 8 -i test/shots/frames/f_%03d.png \
             -vf "scale=trunc(iw/2)*2:trunc(ih/2)*2,format=yuv420p" \
             -c:v libx264 -crf 24 -movflags +faststart test/shots/fiteg_demo.mp4
           ls -l test/shots/fiteg_demo.mp4
