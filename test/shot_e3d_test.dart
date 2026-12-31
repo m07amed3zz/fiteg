@@ -27,7 +27,7 @@ void main() {
               dataSource: AssetExerciseDataSource(prefix: 'assets/e3d'),
               exerciseId: id,
               theme: ExerciseTheme.softBlue,
-              accent: const Color(0xFF2F6FED),
+              accent: const Color(0xFFFF7A1A),
             ),
           ),
         ),

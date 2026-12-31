@@ -408,7 +408,9 @@ class _HeroState extends State<_Hero> {
                 dataSource: _e3dSource,
                 exerciseId: e3dId,
                 theme: ExerciseTheme.softBlue,
-                accent: scheme.primary,
+                // The player tints the worked muscles with this one colour;
+                // FitEG's primary-muscle orange keeps the screen on-brand.
+                accent: const Color(0xFFFF7A1A),
                 loadingBuilder: (BuildContext context) => _still(scheme),
                 errorBuilder: (BuildContext context, Object error) => _still(scheme),
               ),

@@ -8,6 +8,7 @@ import 'db/dao/profile_dao.dart';
 import 'db/dao/program_dao.dart';
 import 'db/dao/session_dao.dart';
 import 'db/dao/settings_dao.dart';
+import '../features/exercises/library_scope.dart';
 import 'models/models.dart';
 import 'settings/settings_controller.dart';
 import 'db/dao/water_dao.dart';
@@ -132,24 +133,53 @@ final settingsProvider = NotifierProvider<SettingsController, AppSettings>(Setti
 
 final exerciseFilterProvider = NotifierProvider<ExerciseFilterController, ExerciseFilter>(ExerciseFilterController.new);
 
-final exerciseListProvider = FutureProvider<List<Exercise>>((ref) {
+final exerciseListProvider = FutureProvider<List<Exercise>>((ref) async {
   final filter = ref.watch(exerciseFilterProvider);
-  return ref.watch(exerciseDaoProvider).search(filter);
+  final rows = await ref.watch(exerciseDaoProvider).search(filter);
+  return rows.where((Exercise e) => inLibrary(e.slug)).toList();
 });
 
 final exerciseByIdProvider = FutureProvider.family<Exercise?, String>((ref, id) {
   return ref.watch(exerciseDaoProvider).byId(id);
 });
 
-final musclesProvider = FutureProvider<List<Muscle>>((ref) => ref.watch(exerciseDaoProvider).muscles());
+/// Muscle sections, counted over the exercises the app actually shows, so a
+/// section that lost every exercise disappears instead of opening empty.
+final musclesProvider = FutureProvider<List<Muscle>>((ref) async {
+  final rows = await ref.watch(exerciseDaoProvider).search(const ExerciseFilter());
+  final counts = <String, int>{};
+  for (final Exercise e in rows) {
+    if (!inLibrary(e.slug)) continue;
+    counts[e.primaryMuscle] = (counts[e.primaryMuscle] ?? 0) + 1;
+  }
+  final muscles = await ref.watch(exerciseDaoProvider).muscles();
+  return <Muscle>[
+    for (final Muscle m in muscles)
+      if ((counts[m.code] ?? 0) > 0)
+        Muscle(
+          code: m.code,
+          nameAr: m.nameAr,
+          nameEn: m.nameEn,
+          region: m.region,
+          parentCode: m.parentCode,
+          exerciseCount: counts[m.code] ?? 0,
+        ),
+  ];
+});
 
 final muscleExercisesProvider = FutureProvider.family<List<Exercise>, String>(
-  (ref, code) => ref.watch(exerciseDaoProvider).search(ExerciseFilter(muscleCode: code)),
+  (ref, code) async {
+    final rows = await ref.watch(exerciseDaoProvider).search(ExerciseFilter(muscleCode: code));
+    return rows.where((Exercise e) => inLibrary(e.slug)).toList();
+  },
 );
 
 final equipmentProvider = FutureProvider<List<Equipment>>((ref) => ref.watch(exerciseDaoProvider).equipmentList());
 
-final exerciseCountProvider = FutureProvider<int>((ref) => ref.watch(exerciseDaoProvider).exerciseCount());
+final exerciseCountProvider = FutureProvider<int>((ref) async {
+  final rows = await ref.watch(exerciseDaoProvider).search(const ExerciseFilter());
+  return rows.where((Exercise e) => inLibrary(e.slug)).length;
+});
 
 class ExerciseFilterController extends Notifier<ExerciseFilter> {
   @override
