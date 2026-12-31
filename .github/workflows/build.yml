@@ -30,6 +30,10 @@ jobs:
           python3 tools/tools_fetch_edb_media.py
           python3 tools_assets.py
 
+      - name: Cut the exercise phase frames (edb_frames)
+        timeout-minutes: 6
+        run: python3 tools/make_edb_frames.py
+
       - name: Make sure every asset folder the pubspec declares exists
         run: |
           python3 - <<'PYEOF'

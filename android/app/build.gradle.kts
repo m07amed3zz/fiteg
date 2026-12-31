@@ -45,10 +45,22 @@ android {
         buildConfig = true
     }
 
+    signingConfigs {
+        create("release") {
+            // The project's own key (keystore/debug.keystore, alias androiddebugkey).
+            // The same key on every build lets a new APK install over the previous one
+            // instead of failing with a signature mismatch and needing an uninstall.
+            storeFile = file("../../keystore/debug.keystore")
+            storePassword = "android"
+            keyAlias = "androiddebugkey"
+            keyPassword = "android"
+        }
+    }
+
     buildTypes {
         release {
             // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.getByName("release")
             // R8 needs more memory than this build box has; the APK is for one
             // person's phone, so shrinking is skipped until the release keystore
             // and a bigger build machine exist.
