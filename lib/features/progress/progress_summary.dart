@@ -87,9 +87,14 @@ class ProgressSummary extends ConsumerWidget {
           ),
         ),
         const SizedBox(height: Insets.m),
-        Text(
-          isToday ? 'ملخص النهارده' : 'ملخص ${day.day} ${_months[day.month - 1]}',
-          style: text.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+        _DayHeader(
+          day: day,
+          months: _months,
+          canBack: day.isAfter(DateTime(DateTime.now().year, DateTime.now().month, DateTime.now().day)
+              .subtract(const Duration(days: 13))),
+          canForward: !isToday,
+          onBack: () => ref.read(progressDayProvider.notifier).state = day.subtract(const Duration(days: 1)),
+          onForward: () => ref.read(progressDayProvider.notifier).state = day.add(const Duration(days: 1)),
         ),
         const SizedBox(height: Insets.s),
         _Card(
@@ -189,6 +194,95 @@ class _Card extends StatelessWidget {
           if (onTap != null) Icon(LucideIcons.chevronLeft, size: 18, color: scheme.onSurfaceVariant),
         ],
       ),
+    );
+  }
+}
+
+
+/// The day the page is showing, with a step back and a step forward.
+///
+/// The arrow nudges the way it will move the page, and stops (greyed, no tap)
+/// at the oldest day there is. The chosen day lives in a provider, so leaving
+/// the page and coming back lands on the same day.
+class _DayHeader extends StatefulWidget {
+  const _DayHeader({
+    required this.day,
+    required this.months,
+    required this.canBack,
+    required this.canForward,
+    required this.onBack,
+    required this.onForward,
+  });
+
+  final DateTime day;
+  final List<String> months;
+  final bool canBack;
+  final bool canForward;
+  final VoidCallback onBack;
+  final VoidCallback onForward;
+
+  @override
+  State<_DayHeader> createState() => _DayHeaderState();
+}
+
+class _DayHeaderState extends State<_DayHeader> {
+  bool _nudgingBack = false;
+  bool _nudgingForward = false;
+
+  Future<void> _tap({required bool back}) async {
+    setState(() => back ? _nudgingBack = true : _nudgingForward = true);
+    await Future<void>.delayed(const Duration(milliseconds: 110));
+    if (!mounted) return;
+    setState(() => back ? _nudgingBack = false : _nudgingForward = false);
+    back ? widget.onBack() : widget.onForward();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    final scheme = Theme.of(context).colorScheme;
+    final today = DateTime.now();
+    final isToday = widget.day.year == today.year && widget.day.month == today.month && widget.day.day == today.day;
+    final label = isToday
+        ? 'النهارده · ${widget.day.day} ${widget.months[widget.day.month - 1]}'
+        : '${widget.day.day} ${widget.months[widget.day.month - 1]} ${widget.day.year}';
+
+    Widget arrow({required IconData icon, required bool enabled, required bool nudging, required VoidCallback onTap}) {
+      final color = enabled ? scheme.onSurface : scheme.onSurface.withValues(alpha: 0.25);
+      return AnimatedSlide(
+        offset: nudging ? const Offset(0.25, 0) : Offset.zero,
+        duration: const Duration(milliseconds: 110),
+        curve: Curves.easeOut,
+        child: IconButton(
+          onPressed: enabled ? onTap : null,
+          icon: Icon(icon, size: 22, color: color),
+        ),
+      );
+    }
+
+    return Row(
+      children: [
+        arrow(
+          icon: LucideIcons.chevronRight,
+          enabled: widget.canBack,
+          nudging: _nudgingBack,
+          onTap: () => _tap(back: true),
+        ),
+        Expanded(
+          child: Column(
+            children: [
+              Text(label, style: text.titleMedium?.copyWith(fontWeight: FontWeight.w700), textAlign: TextAlign.center),
+              Text(isToday ? 'ملخص النهارده' : 'ملخص اليوم', style: text.bodySmall?.copyWith(color: scheme.onSurfaceVariant)),
+            ],
+          ),
+        ),
+        arrow(
+          icon: LucideIcons.chevronLeft,
+          enabled: widget.canForward,
+          nudging: _nudgingForward,
+          onTap: () => _tap(back: false),
+        ),
+      ],
     );
   }
 }
