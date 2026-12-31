@@ -121,12 +121,12 @@ child: Scaffold(
                 for (final p in library)
                   Padding(
                     padding: const EdgeInsets.only(bottom: Insets.m),
-                    child: _ProgramTile(
+                    child: _LibraryCoverCard(
                       program: p,
                       arabic: arabic,
                       favorite: favorites.contains(p.id),
-                      onFavorite: () => ref.read(programFavoritesProvider.notifier).toggle(p.id),
-                      onTap: () => Navigator.of(context)
+                      onToggleFavorite: () => ref.read(programFavoritesProvider.notifier).toggle(p.id),
+                      onOpen: () => Navigator.of(context)
                           .push(sharedAxisRoute(ProgramDetailScreen(program: p))),
                     ),
                   ),
@@ -397,6 +397,68 @@ class _Heart extends StatelessWidget {
             active ? Icons.favorite : LucideIcons.heart,
             size: 18,
             color: active ? const Color(0xFFFF3B30) : Colors.white,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A library program as it was designed: the cover artwork (which carries the
+/// Arabic name and the days line), the heart in the corner, and a tap that
+/// opens the program. The library used to fall back to a text row here, which
+/// threw away every cover in the bundle.
+class _LibraryCoverCard extends StatelessWidget {
+  const _LibraryCoverCard({
+    required this.program,
+    required this.arabic,
+    required this.favorite,
+    required this.onToggleFavorite,
+    required this.onOpen,
+  });
+
+  final Program program;
+  final bool arabic;
+  final bool favorite;
+  final VoidCallback onToggleFavorite;
+  final VoidCallback onOpen;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final cover = program.cover(arabic);
+    return GestureDetector(
+      onTap: onOpen,
+      child: Semantics(
+        button: true,
+        label: program.name(arabic),
+        child: Container(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(Radii.card),
+            border: Border.all(color: scheme.outlineVariant),
+            boxShadow: [
+              BoxShadow(color: Colors.black.withValues(alpha: 0.35), blurRadius: 18, offset: const Offset(0, 8)),
+            ],
+          ),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(Radii.card),
+            child: AspectRatio(
+              aspectRatio: 16 / 9,
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  if (cover != null)
+                    Image.asset(cover, fit: BoxFit.cover)
+                  else
+                    ColoredBox(color: scheme.surfaceContainerHighest),
+                  PositionedDirectional(
+                    top: Insets.s,
+                    end: Insets.s,
+                    child: _Heart(active: favorite, onTap: onToggleFavorite),
+                  ),
+                ],
+              ),
+            ),
           ),
         ),
       ),

@@ -11,6 +11,7 @@ import 'package:fiteg/features/auth/sign_in_screen.dart';
 import 'package:fiteg/features/exercises/exercise_list_screen.dart';
 import 'package:fiteg/features/home/home_screen.dart';
 import 'package:fiteg/features/onboarding/onboarding_screen.dart';
+import 'package:fiteg/features/programs/programs_screen.dart';
 import 'package:fiteg/features/progress/progress_screen.dart';
 import 'package:fiteg/l10n/app_localizations.dart';
 import 'package:flutter/services.dart' show FontLoader, rootBundle;
@@ -55,6 +56,7 @@ void main() {
     'home': () => const HomeScreen(),
     'signin': () => SignInScreen(onSignedIn: () {}),
     'progress': () => const ProgressScreen(),
+    'programs': () => const ProgramsScreen(),
   };
 
   for (final MapEntry<String, Widget Function()> entry in screens.entries) {
