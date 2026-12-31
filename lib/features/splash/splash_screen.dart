@@ -79,7 +79,6 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
               SplashScreen.scene,
               fit: BoxFit.cover,
               alignment: Alignment.topCenter,
-              cacheWidth: 1200,
             ),
           ),
           // The scrim and the amber rim light that make the scene cinematic.
@@ -91,7 +90,7 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
                 colors: [
                   // Light enough at the top that the gym photo actually
                   // reads on a phone; the wordmark sits on a darker middle.
-                  SplashScreen.charcoal.withValues(alpha: 0.18),
+                  SplashScreen.charcoal.withValues(alpha: 0.10),
                   SplashScreen.charcoal.withValues(alpha: 0.55),
                   SplashScreen.charcoal.withValues(alpha: 0.92),
                 ],
