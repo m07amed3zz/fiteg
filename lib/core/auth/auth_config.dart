@@ -15,7 +15,7 @@
 /// Until both are filled in, the account screen reports that sign-in is not
 /// configured yet instead of opening a broken sheet.
 const String kGoogleAndroidClientId =
-    '929443962715-sqcpdne2072at60uup4c6df036rm55ru.apps.googleusercontent.com';
+    '929443962715-g3q4m4mrt98co9evlb16kic6gpuf5j49.apps.googleusercontent.com';
 
 const String kGoogleServerClientId =
     '929443962715-ahafn5ge03nqej0sbql0ftcrr7me6cpn.apps.googleusercontent.com';

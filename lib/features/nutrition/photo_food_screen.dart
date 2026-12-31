@@ -41,13 +41,13 @@ class _PhotoFoodScreenState extends ConsumerState<PhotoFoodScreen> {
   List<_Candidate> _candidates = const [];
   Uint8List? _photo;
 
-  Future<void> _shoot() async {
+  Future<void> _shoot(ImageSource source) async {
     setState(() {
       _error = null;
       _candidates = const [];
     });
     final picker = ImagePicker();
-    final shot = await picker.pickImage(source: ImageSource.camera, maxWidth: 1280, imageQuality: 80);
+    final shot = await picker.pickImage(source: source, maxWidth: 1280, imageQuality: 80);
     if (shot == null) return;
     final bytes = await shot.readAsBytes();
     setState(() {
@@ -136,9 +136,15 @@ class _PhotoFoodScreenState extends ConsumerState<PhotoFoodScreen> {
               ),
             const SizedBox(height: Insets.l),
             FilledButton.icon(
-              onPressed: _busy ? null : _shoot,
+              onPressed: _busy ? null : () => _shoot(ImageSource.camera),
               icon: Icon(_busy ? LucideIcons.loader : LucideIcons.camera, size: 20),
               label: Text(_busy ? (arabic ? 'بقرا الصورة…' : 'Reading the photo…') : (arabic ? 'التقط صورة' : 'Take a photo')),
+            ),
+            const SizedBox(height: Insets.s),
+            OutlinedButton.icon(
+              onPressed: _busy ? null : () => _shoot(ImageSource.gallery),
+              icon: const Icon(LucideIcons.image, size: 18),
+              label: Text(arabic ? 'اختار من المعرض' : 'Pick from gallery'),
             ),
             if (_error != null) ...[
               const SizedBox(height: Insets.m),
