@@ -8,7 +8,9 @@ plugins {
 
 android {
     namespace = "com.fiteg.fiteg"
-    compileSdk = flutter.compileSdkVersion
+    // health 14 pulls androidx.health.connect 1.2.0-alpha06, which needs
+    // compileSdk 37; the Flutter default is 36.
+    compileSdk = 37
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
