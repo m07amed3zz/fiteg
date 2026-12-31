@@ -104,6 +104,7 @@ void main() {
       await db.db.insert('app_settings', <String, Object?>{
         'key': 'onboarding',
         'value': '{"completed":true}',
+        'updated_at': now,
       }, conflictAlgorithm: ConflictAlgorithm.replace);
       final String today = DateTime.now().toIso8601String().substring(0, 10);
       final List<List<Object>> meals = <List<Object>>[
