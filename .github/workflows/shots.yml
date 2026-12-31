@@ -1,0 +1,51 @@
+name: Screenshots
+
+# Screenshots only: no APK build, so a look at a screen takes minutes instead of
+# a full release run. Started by hand (workflow_dispatch).
+on:
+  workflow_dispatch:
+
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      - name: Install dependencies
+        run: flutter pub get
+      - name: Fetch the exercise media the archive does not ship
+        timeout-minutes: 8
+        run: |
+          python3 -m pip install --quiet pillow
+          python3 tools/tools_fetch_edb_media.py
+          python3 tools_assets.py
+      - name: Cut the exercise phase frames (edb_frames)
+        timeout-minutes: 6
+        run: python3 tools/make_edb_frames.py
+      - name: Make sure every asset folder the pubspec declares exists
+        run: |
+          python3 - <<'PYEOF'
+          import os, re
+          for line in open('pubspec.yaml'):
+              m = re.match(r'\s+-\s+(assets/\S+/)\s*$', line)
+              if m:
+                  os.makedirs(m.group(1), exist_ok=True)
+          print('asset folders ready')
+          PYEOF
+      - name: Capture the screens
+        run: |
+          flutter test test/shot_screens_test.dart --update-goldens
+          flutter test test/shot_phases_test.dart --update-goldens
+          flutter test test/shot_set_dialog_test.dart --update-goldens
+          ls -l test/shots || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fiteg-shots
+          path: test/shots/*.png
