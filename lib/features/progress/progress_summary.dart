@@ -104,58 +104,67 @@ class ProgressSummary extends ConsumerWidget {
           onForward: () => ref.read(progressDayProvider.notifier).set(day.add(const Duration(days: 1))),
         ),
         const SizedBox(height: Insets.s),
-        _Card(
-          icon: LucideIcons.utensils,
-          title: 'التغذية',
-          onTap: null,
-          lines: nutrition == null || nutrition.isEmpty
-              ? const ['مفيش أكل مسجل في اليوم ده.']
-              : [
-                  '${nutrition.kcal.toStringAsFixed(0)} سعرة · ${nutrition.protein.toStringAsFixed(0)} بروتين · '
-                      '${nutrition.carbs.toStringAsFixed(0)} كارب · ${nutrition.fat.toStringAsFixed(0)} دهون',
-                  'المية: ${water.toStringAsFixed(0)} كوب (${(water * 250 / 1000).toStringAsFixed(2)} لتر)',
-                ],
+        _HeroCard(
+          kcal: nutrition?.kcal,
+          protein: nutrition?.protein ?? 0,
+          carbs: nutrition?.carbs ?? 0,
+          fat: nutrition?.fat ?? 0,
+          water: water,
+          isEmpty: nutrition == null || nutrition.isEmpty,
+        ),
+        const SizedBox(height: Insets.m),
+        Row(
+          children: [
+            Expanded(
+              child: _Tile(
+                icon: LucideIcons.dumbbell,
+                label: 'التمرين',
+                value: training == null || training.sessions == 0 ? null : '${training.sessions}',
+                unit: 'جلسة',
+                detail: training == null || training.sessions == 0
+                    ? 'مفيش جلسات مسجلة'
+                    : '${training.sets} مجموعة · ${training.volume.toStringAsFixed(0)} كجم',
+              ),
+            ),
+            const SizedBox(width: Insets.s),
+            Expanded(
+              child: _Tile(
+                icon: LucideIcons.timer,
+                label: 'النوم',
+                value: night == null || night.sleepMin == 0 ? null : '${night.sleepMin ~/ 60}س ${(night.sleepMin % 60).toString().padLeft(2, '0')}د',
+                detail: night == null || night.sleepMin == 0
+                    ? 'مفيش ليلة مسجلة'
+                    : 'كفاءة ${night.efficiency ?? 0}% · ${_clock(night.bedtime)}',
+                onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const SleepScreen())),
+              ),
+            ),
+          ],
         ),
         const SizedBox(height: Insets.s),
-        _Card(
-          icon: LucideIcons.dumbbell,
-          title: 'التمرين',
-          lines: training == null || training.sessions == 0
-              ? const ['مفيش جلسات مسجلة في اليوم ده.']
-              : [
-                  '${training.sessions} جلسة · ${training.sets} مجموعة · ${training.volume.toStringAsFixed(0)} كجم',
-                  'مدة التمرين: ${training.minutes} دقيقة',
-                ],
-        ),
-        const SizedBox(height: Insets.s),
-        _Card(
-          icon: LucideIcons.timer,
-          title: 'النوم',
-          onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const SleepScreen())),
-          lines: night == null || night.sleepMin == 0
-              ? const ['مفيش ليلة مسجلة لليوم ده — وصّل Health Connect أو سجّلها بإيدك.']
-              : [
-                  '${night.sleepMin ~/ 60} س ${(night.sleepMin % 60).toString().padLeft(2, '0')} د · كفاءة ${night.efficiency ?? 0}%',
-                  'من ${_clock(night.bedtime)} لـ${_clock(night.wakeTime)}',
-                ],
-        ),
-        const SizedBox(height: Insets.s),
-        _Card(
-          icon: LucideIcons.personStanding,
-          title: 'المشي والجري',
-          onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const WalkScreen())),
-          lines: walk == null || walk.steps == 0
-              ? const ['مفيش خطوات مسجلة لليوم ده.']
-              : [
-                  '${walk.steps} خطوة · ${(walk.distanceM / 1000).toStringAsFixed(1)} كم (تقديري)',
-                  'وقت نشط ${walk.activeMin} د · ${walk.kcal} سعرة',
-                ],
-        ),
-        const SizedBox(height: Insets.s),
-        _Card(
-          icon: LucideIcons.gauge,
-          title: 'الوزن والقياسات',
-          lines: const ['مفيش قياسات مسجلة لسه. الوزن الحالي في الملف الشخصي.'],
+        Row(
+          children: [
+            Expanded(
+              child: _Tile(
+                icon: LucideIcons.personStanding,
+                label: 'المشي',
+                value: walk == null || walk.steps == 0 ? null : '${walk.steps}',
+                unit: 'خطوة',
+                detail: walk == null || walk.steps == 0
+                    ? 'مفيش خطوات مسجلة'
+                    : '${(walk.distanceM / 1000).toStringAsFixed(1)} كم · ${walk.activeMin} د نشاط',
+                onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const WalkScreen())),
+              ),
+            ),
+            const SizedBox(width: Insets.s),
+            Expanded(
+              child: _Tile(
+                icon: LucideIcons.gauge,
+                label: 'الوزن',
+                value: null,
+                detail: 'مفيش قياسات مسجلة لسه',
+              ),
+            ),
+          ],
         ),
       ],
     );
@@ -290,6 +299,144 @@ class _DayHeaderState extends State<_DayHeader> {
           onTap: () => _tap(back: false),
         ),
       ],
+    );
+  }
+}
+
+
+/// The one card that leads the page: today's calories, with the macros and the
+/// water under it. It carries the weight the rest of the grid does not.
+class _HeroCard extends StatelessWidget {
+  const _HeroCard({
+    required this.kcal,
+    required this.protein,
+    required this.carbs,
+    required this.fat,
+    required this.water,
+    required this.isEmpty,
+  });
+
+  final double? kcal;
+  final double protein;
+  final double carbs;
+  final double fat;
+  final double water;
+  final bool isEmpty;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    final scheme = Theme.of(context).colorScheme;
+    return AppCard(
+      glow: true,
+      padding: const EdgeInsets.all(Insets.l),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(LucideIcons.utensils, size: 16, color: scheme.primary),
+              const SizedBox(width: 6),
+              Text('التغذية', style: text.labelMedium?.copyWith(color: scheme.onSurfaceVariant)),
+              const Spacer(),
+              Text('${water.toStringAsFixed(0)} كوب مية', style: text.bodySmall?.copyWith(color: scheme.onSurfaceVariant)),
+            ],
+          ),
+          const SizedBox(height: Insets.s),
+          if (isEmpty)
+            Text('مفيش أكل مسجل النهارده.', style: text.titleMedium)
+          else
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.baseline,
+              textBaseline: TextBaseline.alphabetic,
+              children: [
+                Text('${kcal!.toStringAsFixed(0)}', style: text.displayMedium?.copyWith(fontWeight: FontWeight.w800, height: 1)),
+                const SizedBox(width: 6),
+                Text('سعرة', style: text.bodyMedium?.copyWith(color: scheme.onSurfaceVariant)),
+              ],
+            ),
+          if (!isEmpty) ...[
+            const SizedBox(height: Insets.m),
+            Row(
+              children: [
+                _Macro(label: 'بروتين', value: protein),
+                const SizedBox(width: Insets.l),
+                _Macro(label: 'كارب', value: carbs),
+                const SizedBox(width: Insets.l),
+                _Macro(label: 'دهون', value: fat),
+              ],
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _Macro extends StatelessWidget {
+  const _Macro({required this.label, required this.value});
+  final String label;
+  final double value;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    final scheme = Theme.of(context).colorScheme;
+    return Row(
+      children: [
+        Text('${value.toStringAsFixed(0)}', style: text.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+        const SizedBox(width: 4),
+        Text(label, style: text.bodySmall?.copyWith(color: scheme.onSurfaceVariant)),
+      ],
+    );
+  }
+}
+
+/// One square of the 2x2 grid: an icon, a big number, and one line of detail.
+class _Tile extends StatelessWidget {
+  const _Tile({required this.icon, required this.label, required this.value, required this.detail, this.unit, this.onTap});
+
+  final IconData icon;
+  final String label;
+  final String? value;
+  final String? unit;
+  final String detail;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    final scheme = Theme.of(context).colorScheme;
+    return AppCard(
+      onTap: onTap,
+      padding: const EdgeInsets.all(Insets.m),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(icon, size: 16, color: scheme.primary),
+          const SizedBox(height: Insets.s),
+          Text(label, style: text.labelMedium?.copyWith(color: scheme.onSurfaceVariant)),
+          const SizedBox(height: 2),
+          if (value == null)
+            Text('—', style: text.headlineSmall?.copyWith(color: scheme.onSurface.withValues(alpha: 0.35)))
+          else
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.baseline,
+              textBaseline: TextBaseline.alphabetic,
+              children: [
+                Flexible(
+                  child: Text(value!, style: text.headlineSmall?.copyWith(fontWeight: FontWeight.w800, height: 1)),
+                ),
+                if (unit != null) ...[
+                  const SizedBox(width: 4),
+                  Text(unit!, style: text.bodySmall?.copyWith(color: scheme.onSurfaceVariant)),
+                ],
+              ],
+            ),
+          const SizedBox(height: 2),
+          Text(detail, maxLines: 2, overflow: TextOverflow.ellipsis, style: text.bodySmall?.copyWith(color: scheme.onSurfaceVariant)),
+        ],
+      ),
     );
   }
 }

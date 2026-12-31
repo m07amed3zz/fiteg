@@ -67,7 +67,13 @@ child: Scaffold(
                       SizedBox(
                         height: 168,
                         child: weekly.when(
-                          data: (days) => _WeeklyBars(days: days),
+                          data: (days) => days.every((d) => d.volume == 0)
+                              ? const EmptyState(
+                                  icon: LucideIcons.dumbbell,
+                                  title: 'مفيش تمرين في آخر 7 أيام',
+                                  body: 'أول ما تسجل جلسة، حجمها هيظهر هنا.',
+                                )
+                              : _WeeklyBars(days: days),
                           loading: () => const Center(child: CircularProgressIndicator()),
                           error: (e, _) => const Center(child: Text('—')),
                         ),
