@@ -8,7 +8,7 @@ on:
 jobs:
   apk:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
 
@@ -77,10 +77,11 @@ jobs:
 
       - name: Capture the 3D exercise screen (best effort)
         continue-on-error: true
-        timeout-minutes: 10
+        timeout-minutes: 15
         run: |
           flutter test test/shot_face_pull_test.dart --update-goldens
           flutter test test/shot_e3d_test.dart --update-goldens
+          flutter test test/shots_sections_test.dart --update-goldens
           ls -l test/shots || true
 
       - name: Build the release APK (arm64)
