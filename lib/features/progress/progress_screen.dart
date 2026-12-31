@@ -10,6 +10,7 @@ import '../../core/theme/tokens.dart';
 import '../common/app_background.dart';
 import '../common/motion.dart';
 import '../common/ui.dart';
+import 'progress_summary.dart';
 import 'sleep_screen.dart';
 import 'walk_screen.dart';
 
@@ -36,6 +37,8 @@ child: Scaffold(
             padding: const EdgeInsets.fromLTRB(Insets.page, Insets.l, Insets.page, 100),
             children: [
               Reveal(child: Text('التقدم', style: text.displaySmall)),
+              const SizedBox(height: Insets.m),
+              const Reveal(delay: 10, child: ProgressSummary()),
               const SizedBox(height: Insets.s),
               // The day's water, next to the training numbers: same source the
               // home card writes to.
