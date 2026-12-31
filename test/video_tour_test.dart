@@ -12,6 +12,9 @@ import 'package:fiteg/core/models/models.dart';
 import 'package:fiteg/core/providers.dart';
 import 'package:fiteg/core/theme/app_theme.dart';
 import 'package:fiteg/features/exercises/exercise_list_screen.dart';
+import 'package:fiteg/features/home/home_screen.dart';
+import 'package:fiteg/features/nutrition/nutrition_screen.dart';
+import 'package:fiteg/features/progress/progress_screen.dart';
 import 'package:fiteg/features/exercises/muscle_groups_screen.dart';
 import 'package:fiteg/l10n/app_localizations.dart';
 import 'package:flutter/services.dart' show FontLoader, rootBundle;
@@ -102,6 +105,11 @@ void main() {
       }
     }
 
+    // 0) Home first: the day's card, then the tabs.
+    await tester.pumpWidget(app(const HomeScreen()));
+    await settle(1400);
+    await frames(16);
+
     // 1) The exercise library: the section strip and the first exercises.
     await tester.pumpWidget(app(const ExerciseListScreen()));
     await settle(1200);
@@ -129,6 +137,15 @@ void main() {
       await tester.pump(const Duration(milliseconds: 120));
       await frames(4, step: const Duration(milliseconds: 100));
     }
+
+    // 5) Nutrition, then a quick pass over progress.
+    await tester.pumpWidget(app(const NutritionScreen()));
+    await settle(1200);
+    await frames(16);
+
+    await tester.pumpWidget(app(const ProgressScreen()));
+    await settle(1200);
+    await frames(10);
 
     // ignore: avoid_print
     print('tour frames: $n');
