@@ -1,0 +1,591 @@
+{
+ "generated_for": "FitEG v27",
+ "package": "exercise_player_3d 0.4.0",
+ "dataset": "lerpof/exercise_player_3d_data",
+ "sex": "male",
+ "note": "slug -> dataset exercise id. Only same movement + same equipment + same body position.",
+ "exercises": {
+  "back_extension": "back-extension",
+  "back_squat": "barbell-squat",
+  "band_face_pull": "band-high-face-pull",
+  "band_lateral_walk": "banded-monster-walk",
+  "band_row": "band-row",
+  "barbell_bench_press": "barbell-bench-press",
+  "barbell_curl": "barbell-curl",
+  "barbell_row": "barbell-bent-over-row",
+  "bent_over_row_underhand": "underhand-barbell-row",
+  "box_jump": "box-jump",
+  "box_squat": "barbell-box-squats",
+  "bulgarian_split_squat": "dumbbell-bulgarian-split-squat",
+  "cable_bench_row_wide": "wide-grip-seated-cable-row",
+  "cable_curl": "cable-bar-curl",
+  "cable_front_raise": "cable-front-raise",
+  "cable_pull_through": "cable-pull-through",
+  "cable_pullover_standing": "cable-rope-pullover",
+  "cable_side_bend": "cable-side-bend",
+  "chest_supported_row": "machine-seated-cable-row",
+  "close_grip_bench": "barbell-close-grip-bench-press",
+  "concentration_curl": "dumbbell-concentration-curl",
+  "deadlift": "barbell-deadlift",
+  "drag_curl": "barbell-drag-curl",
+  "dumbbell_bench_press": "dumbbell-bench-press",
+  "dumbbell_curl": "dumbbell-curl",
+  "dumbbell_deadlift": "dumbbell-deadlift",
+  "dumbbell_pullover_row": "chest-supported-dumbbell-row",
+  "dumbbell_shoulder_press": "dumbbell-seated-overhead-press",
+  "dumbbell_upright_row": "dumbbell-upright-row",
+  "face_pull": "cable-rope-face-pulls",
+  "farmer_carry": "dumbbell-farmer-carry",
+  "farmer_carry_suitcase": "kettlebell-suitcase-carry",
+  "front_raise": "dumbbell-front-raise",
+  "front_squat": "front-squat",
+  "goblet_squat": "kettlebell-goblet-squat",
+  "hack_squat": "machine-hack-squat",
+  "hammer_curl": "dumbbell-hammer-curl",
+  "hanging_leg_raise": "hanging-leg-raise",
+  "hip_abduction": "machine-hip-abduction",
+  "hip_hinge_good_morning": "good-mornings",
+  "hip_thrust": "barbell-hip-thrust",
+  "hollow_body_hold": "hollow-body-hold",
+  "hyperextension_45": "machine-45-degree-back-extension",
+  "incline_barbell_press": "barbell-incline-bench-press",
+  "incline_cable_fly": "cable-high-to-low-fly",
+  "incline_curl_hammer": "dumbbell-incline-hammer-curl",
+  "incline_dumbbell_curl": "dumbbell-incline-curl",
+  "incline_hammer_press": "incline-machine-chest-press",
+  "incline_machine_press": "incline-machine-chest-press",
+  "incline_walk": "incline-treadmill-walk",
+  "jump_squat": "jump-squats",
+  "kettlebell_swing": "kettlebell-swing",
+  "lat_pulldown": "lat-pulldown",
+  "lateral_raise": "dumbbell-lateral-raise",
+  "leg_curl_lying": "lying-leg-curl",
+  "leg_extension": "machine-leg-extension",
+  "leg_press": "machine-leg-press",
+  "machine_chest_press": "machine-chest-press",
+  "machine_hip_thrust": "machine-hip-thrust",
+  "machine_pullover": "machine-lat-pullover",
+  "machine_row": "machine-seated-cable-row",
+  "neck_curl": "neck-curl",
+  "one_arm_dumbbell_row": "dumbbell-single-arm-row",
+  "overhead_press": "barbell-overhead-press",
+  "pallof_press": "cable-pallof-press",
+  "pec_deck": "machine-pec-fly",
+  "pullover_dumbbell": "dumbbell-pullover",
+  "pullup_assisted": "machine-assisted-pull-up",
+  "pushup": "push-up",
+  "rack_pull": "barbell-rack-pull",
+  "reverse_hyperextension": "reverse-hyperextension",
+  "reverse_lunge": "dumbbell-reverse-lunge",
+  "reverse_pec_deck": "reverse-pec-deck",
+  "romanian_deadlift": "barbell-romanian-deadlift",
+  "russian_twist": "bodyweight-russian-twist",
+  "seated_band_row": "band-row",
+  "seated_cable_face_pull": "cable-seated-rope-face-pull",
+  "seated_cable_row": "machine-seated-cable-row",
+  "seated_calf_raise": "machine-seated-calf-raise",
+  "seated_dumbbell_curl": "seated-dumbbell-curl",
+  "seated_good_morning_band": "band-good-morning",
+  "seated_neck_extension": "neck-extension",
+  "seated_row_single_arm": "cable-seated-single-arm-row",
+  "shrug_barbell": "barbell-shrug",
+  "shrug_dumbbell": "dumbbell-shrug",
+  "side_plank": "elbow-side-plank",
+  "single_arm_cable_pushdown": "cable-single-arm-rope-pushdown",
+  "single_leg_rdl": "single-leg-dumbbell-romanian-deadlift",
+  "sl_hip_thrust_bench": "single-leg-hip-thrust",
+  "smith_bench_press": "smith-machine-bench-press",
+  "smith_squat": "smith-machine-squat",
+  "standing_calf_raise": "standing-calf-raise-machine",
+  "step_up": "dumbbell-step-up-low",
+  "straight_arm_pulldown": "straight-arm-lat-pulldown",
+  "sumo_squat_dumbbell": "dumbbell-sumo-squat",
+  "t_bar_row": "machine-plate-loaded-t-bar-row",
+  "tate_press": "tate-press",
+  "thruster_dumbbell": "dumbbell-thruster",
+  "triceps_pushdown": "cable-bar-pushdown",
+  "upright_row": "cable-upright-row",
+  "walking_lunge": "dumbbell-walking-lunges",
+  "wg_barbell_glute_bridge": "barbell-glute-bridge",
+  "wg_bicep_curl": "seated-dumbbell-curl",
+  "wg_bodyweight_squat": "bodyweight-squat",
+  "wg_cable_standing_hip_abduction": "standing-cable-hip-abduction",
+  "wg_doorway_row": "inverted-row",
+  "wg_dumbbell_lateral_lunge": "dumbbell-lateral-lunge",
+  "wg_hip_adduction_machine": "machine-hip-adduction",
+  "wg_kettlebell_romanian_deadlift": "kettlebell-romanian-deadlift",
+  "wg_machine_glute_kickback": "glute-kickback-machine",
+  "wg_machine_lateral_raise": "machine-lateral-raise",
+  "wg_rope_hammer_curl": "cable-rope-hammer-curl",
+  "wg_smith_machine_bulgarian_split_squat": "smith-machine-bulgarian-split-squat",
+  "wg_wrist_extension": "dumbbell-wrist-extension",
+  "wrist_curl": "dumbbell-wrist-curl",
+  "zercher_squat": "zercher-squat"
+ },
+ "detail": {
+  "back_extension": {
+   "datasetName": "Back Extension",
+   "tier": "vetted"
+  },
+  "back_squat": {
+   "datasetName": "Barbell Squat",
+   "tier": "vetted"
+  },
+  "band_face_pull": {
+   "datasetName": "Band High Face Pull",
+   "tier": "vetted"
+  },
+  "band_lateral_walk": {
+   "datasetName": "Banded Monster Walk",
+   "tier": "vetted"
+  },
+  "band_row": {
+   "datasetName": "Band Row",
+   "tier": "exact"
+  },
+  "barbell_bench_press": {
+   "datasetName": "Barbell Bench Press",
+   "tier": "exact"
+  },
+  "barbell_curl": {
+   "datasetName": "Barbell Curl",
+   "tier": "exact"
+  },
+  "barbell_row": {
+   "datasetName": "Barbell Bent Over Row",
+   "tier": "exact"
+  },
+  "bent_over_row_underhand": {
+   "datasetName": "Underhand Barbell Row",
+   "tier": "exact"
+  },
+  "box_jump": {
+   "datasetName": "Box Jump",
+   "tier": "vetted"
+  },
+  "box_squat": {
+   "datasetName": "Barbell Box Squats",
+   "tier": "exact"
+  },
+  "bulgarian_split_squat": {
+   "datasetName": "Dumbbell Bulgarian Split Squat",
+   "tier": "exact"
+  },
+  "cable_bench_row_wide": {
+   "datasetName": "Wide-Grip Seated Cable Row",
+   "tier": "vetted"
+  },
+  "cable_curl": {
+   "datasetName": "Cable Bar Curl",
+   "tier": "filler"
+  },
+  "cable_front_raise": {
+   "datasetName": "Cable Front Raise",
+   "tier": "exact"
+  },
+  "cable_pull_through": {
+   "datasetName": "Cable Pull Through",
+   "tier": "exact"
+  },
+  "cable_pullover_standing": {
+   "datasetName": "Cable Rope Pullover",
+   "tier": "vetted"
+  },
+  "cable_side_bend": {
+   "datasetName": "Cable Side Bend",
+   "tier": "exact"
+  },
+  "chest_supported_row": {
+   "datasetName": "Machine Seated Cable Row",
+   "tier": "vetted"
+  },
+  "close_grip_bench": {
+   "datasetName": "Barbell Close Grip Bench Press",
+   "tier": "exact"
+  },
+  "concentration_curl": {
+   "datasetName": "Dumbbell Concentration Curl",
+   "tier": "exact"
+  },
+  "deadlift": {
+   "datasetName": "Barbell Deadlift",
+   "tier": "vetted"
+  },
+  "drag_curl": {
+   "datasetName": "Barbell Drag Curl",
+   "tier": "exact"
+  },
+  "dumbbell_bench_press": {
+   "datasetName": "Dumbbell Bench Press",
+   "tier": "exact"
+  },
+  "dumbbell_curl": {
+   "datasetName": "Dumbbell Curl",
+   "tier": "exact"
+  },
+  "dumbbell_deadlift": {
+   "datasetName": "Dumbbell Deadlift",
+   "tier": "exact"
+  },
+  "dumbbell_pullover_row": {
+   "datasetName": "Chest-Supported Dumbbell Row",
+   "tier": "exact"
+  },
+  "dumbbell_shoulder_press": {
+   "datasetName": "Dumbbell Seated Overhead Press",
+   "tier": "vetted"
+  },
+  "dumbbell_upright_row": {
+   "datasetName": "Dumbbell Upright Row",
+   "tier": "exact"
+  },
+  "face_pull": {
+   "datasetName": "Cable Rope Face Pulls",
+   "tier": "filler"
+  },
+  "farmer_carry": {
+   "datasetName": "Dumbbell Farmer Carry",
+   "tier": "vetted"
+  },
+  "farmer_carry_suitcase": {
+   "datasetName": "Kettlebell Suitcase Carry",
+   "tier": "exact"
+  },
+  "front_raise": {
+   "datasetName": "Dumbbell Front Raise",
+   "tier": "exact"
+  },
+  "front_squat": {
+   "datasetName": "Front Squat",
+   "tier": "vetted"
+  },
+  "goblet_squat": {
+   "datasetName": "Kettlebell Goblet Squat",
+   "tier": "exact"
+  },
+  "hack_squat": {
+   "datasetName": "Machine Hack Squat",
+   "tier": "exact"
+  },
+  "hammer_curl": {
+   "datasetName": "Dumbbell Hammer Curl",
+   "tier": "exact"
+  },
+  "hanging_leg_raise": {
+   "datasetName": "Hanging Leg Raise",
+   "tier": "vetted"
+  },
+  "hip_abduction": {
+   "datasetName": "Machine Hip Abduction",
+   "tier": "exact"
+  },
+  "hip_hinge_good_morning": {
+   "datasetName": "Good Mornings",
+   "tier": "vetted"
+  },
+  "hip_thrust": {
+   "datasetName": "Barbell Hip Thrust",
+   "tier": "exact"
+  },
+  "hollow_body_hold": {
+   "datasetName": "Hollow Body Hold",
+   "tier": "vetted"
+  },
+  "hyperextension_45": {
+   "datasetName": "Machine 45 Degree Back Extension",
+   "tier": "exact"
+  },
+  "incline_barbell_press": {
+   "datasetName": "Barbell Incline Bench Press",
+   "tier": "vetted"
+  },
+  "incline_cable_fly": {
+   "datasetName": "Cable High-to-Low Fly",
+   "tier": "exact"
+  },
+  "incline_curl_hammer": {
+   "datasetName": "Dumbbell Incline Hammer Curl",
+   "tier": "exact"
+  },
+  "incline_dumbbell_curl": {
+   "datasetName": "Dumbbell Incline Curl",
+   "tier": "exact"
+  },
+  "incline_hammer_press": {
+   "datasetName": "Incline Machine Chest Press",
+   "tier": "vetted"
+  },
+  "incline_machine_press": {
+   "datasetName": "Incline Machine Chest Press",
+   "tier": "vetted"
+  },
+  "incline_walk": {
+   "datasetName": "Incline Treadmill Walk",
+   "tier": "vetted"
+  },
+  "jump_squat": {
+   "datasetName": "Jump Squats",
+   "tier": "vetted"
+  },
+  "kettlebell_swing": {
+   "datasetName": "Kettlebell Swing",
+   "tier": "exact"
+  },
+  "lat_pulldown": {
+   "datasetName": "Lat Pulldown",
+   "tier": "vetted"
+  },
+  "lateral_raise": {
+   "datasetName": "Dumbbell Lateral Raise",
+   "tier": "exact"
+  },
+  "leg_curl_lying": {
+   "datasetName": "Lying Leg Curl",
+   "tier": "vetted"
+  },
+  "leg_extension": {
+   "datasetName": "Machine Leg Extension",
+   "tier": "exact"
+  },
+  "leg_press": {
+   "datasetName": "Machine Leg Press",
+   "tier": "exact"
+  },
+  "machine_chest_press": {
+   "datasetName": "Machine Chest Press",
+   "tier": "exact"
+  },
+  "machine_hip_thrust": {
+   "datasetName": "Machine Hip Thrust",
+   "tier": "exact"
+  },
+  "machine_pullover": {
+   "datasetName": "Machine Lat Pullover",
+   "tier": "vetted"
+  },
+  "machine_row": {
+   "datasetName": "Machine Seated Cable Row",
+   "tier": "vetted"
+  },
+  "neck_curl": {
+   "datasetName": "Neck Curl",
+   "tier": "vetted"
+  },
+  "one_arm_dumbbell_row": {
+   "datasetName": "Dumbbell Single Arm Row",
+   "tier": "vetted"
+  },
+  "overhead_press": {
+   "datasetName": "Barbell Overhead Press",
+   "tier": "vetted"
+  },
+  "pallof_press": {
+   "datasetName": "Cable Pallof Press",
+   "tier": "exact"
+  },
+  "pec_deck": {
+   "datasetName": "Machine Pec Fly",
+   "tier": "vetted"
+  },
+  "pullover_dumbbell": {
+   "datasetName": "Dumbbell Pullover",
+   "tier": "exact"
+  },
+  "pullup_assisted": {
+   "datasetName": "Machine Assisted Pull Up",
+   "tier": "exact"
+  },
+  "pushup": {
+   "datasetName": "Push Up",
+   "tier": "vetted"
+  },
+  "rack_pull": {
+   "datasetName": "Barbell Rack Pull",
+   "tier": "exact"
+  },
+  "reverse_hyperextension": {
+   "datasetName": "Reverse Hyperextension",
+   "tier": "vetted"
+  },
+  "reverse_lunge": {
+   "datasetName": "Dumbbell Reverse Lunge",
+   "tier": "exact"
+  },
+  "reverse_pec_deck": {
+   "datasetName": "Reverse Pec Deck",
+   "tier": "vetted"
+  },
+  "romanian_deadlift": {
+   "datasetName": "Barbell Romanian Deadlift",
+   "tier": "exact"
+  },
+  "russian_twist": {
+   "datasetName": "Bodyweight Russian Twist",
+   "tier": "exact"
+  },
+  "seated_band_row": {
+   "datasetName": "Band Row",
+   "tier": "vetted"
+  },
+  "seated_cable_face_pull": {
+   "datasetName": "Cable Seated Rope Face Pull",
+   "tier": "filler"
+  },
+  "seated_cable_row": {
+   "datasetName": "Machine Seated Cable Row",
+   "tier": "vetted"
+  },
+  "seated_calf_raise": {
+   "datasetName": "Machine Seated Calf Raise",
+   "tier": "exact"
+  },
+  "seated_dumbbell_curl": {
+   "datasetName": "Seated Dumbbell Curl",
+   "tier": "exact"
+  },
+  "seated_good_morning_band": {
+   "datasetName": "Band Good Morning",
+   "tier": "exact"
+  },
+  "seated_neck_extension": {
+   "datasetName": "Neck Extension",
+   "tier": "vetted"
+  },
+  "seated_row_single_arm": {
+   "datasetName": "Cable Seated Single Arm Row",
+   "tier": "exact"
+  },
+  "shrug_barbell": {
+   "datasetName": "Barbell Shrug",
+   "tier": "exact"
+  },
+  "shrug_dumbbell": {
+   "datasetName": "Dumbbell Shrug",
+   "tier": "exact"
+  },
+  "side_plank": {
+   "datasetName": "Elbow Side Plank",
+   "tier": "vetted"
+  },
+  "single_arm_cable_pushdown": {
+   "datasetName": "Cable Single Arm Rope Pushdown",
+   "tier": "filler"
+  },
+  "single_leg_rdl": {
+   "datasetName": "Single-Leg Dumbbell Romanian Deadlift",
+   "tier": "exact"
+  },
+  "sl_hip_thrust_bench": {
+   "datasetName": "Single-Leg Hip Thrust",
+   "tier": "vetted"
+  },
+  "smith_bench_press": {
+   "datasetName": "Smith Machine Bench Press",
+   "tier": "exact"
+  },
+  "smith_squat": {
+   "datasetName": "Smith Machine Squat",
+   "tier": "exact"
+  },
+  "standing_calf_raise": {
+   "datasetName": "Standing Calf Raise (Machine)",
+   "tier": "vetted"
+  },
+  "step_up": {
+   "datasetName": "Dumbbell Step-Up (Low)",
+   "tier": "exact"
+  },
+  "straight_arm_pulldown": {
+   "datasetName": "Straight-Arm Lat Pulldown",
+   "tier": "vetted"
+  },
+  "sumo_squat_dumbbell": {
+   "datasetName": "Dumbbell Sumo Squat",
+   "tier": "exact"
+  },
+  "t_bar_row": {
+   "datasetName": "Machine Plate Loaded T Bar Row",
+   "tier": "vetted"
+  },
+  "tate_press": {
+   "datasetName": "Tate Press",
+   "tier": "vetted"
+  },
+  "thruster_dumbbell": {
+   "datasetName": "Dumbbell Thruster",
+   "tier": "exact"
+  },
+  "triceps_pushdown": {
+   "datasetName": "Cable Bar Pushdown",
+   "tier": "vetted"
+  },
+  "upright_row": {
+   "datasetName": "Cable Upright Row",
+   "tier": "exact"
+  },
+  "walking_lunge": {
+   "datasetName": "Dumbbell Walking Lunges",
+   "tier": "exact"
+  },
+  "wg_barbell_glute_bridge": {
+   "datasetName": "Barbell Glute Bridge",
+   "tier": "exact"
+  },
+  "wg_bicep_curl": {
+   "datasetName": "Seated Dumbbell Curl",
+   "tier": "exact"
+  },
+  "wg_bodyweight_squat": {
+   "datasetName": "Bodyweight Squat",
+   "tier": "exact"
+  },
+  "wg_cable_standing_hip_abduction": {
+   "datasetName": "Standing Cable Hip Abduction",
+   "tier": "exact"
+  },
+  "wg_doorway_row": {
+   "datasetName": "Inverted Row",
+   "tier": "vetted"
+  },
+  "wg_dumbbell_lateral_lunge": {
+   "datasetName": "Dumbbell Lateral Lunge",
+   "tier": "exact"
+  },
+  "wg_hip_adduction_machine": {
+   "datasetName": "Machine Hip Adduction",
+   "tier": "exact"
+  },
+  "wg_kettlebell_romanian_deadlift": {
+   "datasetName": "Kettlebell Romanian Deadlift",
+   "tier": "exact"
+  },
+  "wg_machine_glute_kickback": {
+   "datasetName": "Glute Kickback Machine",
+   "tier": "exact"
+  },
+  "wg_machine_lateral_raise": {
+   "datasetName": "Machine Lateral Raise",
+   "tier": "exact"
+  },
+  "wg_rope_hammer_curl": {
+   "datasetName": "Cable Rope Hammer Curl",
+   "tier": "exact"
+  },
+  "wg_smith_machine_bulgarian_split_squat": {
+   "datasetName": "Smith Machine Bulgarian Split Squat",
+   "tier": "exact"
+  },
+  "wg_wrist_extension": {
+   "datasetName": "Dumbbell Wrist Extension",
+   "tier": "exact"
+  },
+  "wrist_curl": {
+   "datasetName": "Dumbbell Wrist Curl",
+   "tier": "exact"
+  },
+  "zercher_squat": {
+   "datasetName": "Zercher Squat",
+   "tier": "vetted"
+  }
+ }
+}

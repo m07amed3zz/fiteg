@@ -16,7 +16,7 @@ publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 # https://developer.apple.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Articles/CoreFoundationKeys.html
 # In Windows, build-name is used as the major, minor, and patch parts
 # of the product and file versions while build-number is used as the build suffix.
-version: 1.0.0+26
+version: 1.0.0+27
 
 environment:
   sdk: ^3.14.4
@@ -30,6 +30,7 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  exercise_player_3d: ^0.4.0
   flutter_localizations:
     sdk: flutter
   material_ui: ^1.1.0
@@ -83,6 +84,11 @@ flutter:
   uses-material-design: true
   generate: true
   assets:
+    - assets/e3d/
+    - assets/e3d/clips/
+    - assets/e3d/rigs/
+    - assets/e3d/equipment/
+    - assets/e3d/skins/
     - assets/covers/
     - assets/seed/exercises.json
     - assets/seed/foods.json

@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:exercise_player_3d/exercise_player_3d.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:video_player/video_player.dart';
 
@@ -14,6 +15,7 @@ import '../common/motion.dart';
 import '../common/ui.dart';
 import '../sessions/session_screen.dart';
 import 'art_frames.dart';
+import 'e3d_map.dart';
 import 'demo_db.dart';
 import 'exercise_art_fallback.dart';
 import 'anatomy_map.dart';
@@ -340,6 +342,9 @@ class ExerciseDetailScreen extends ConsumerWidget {
       };
 }
 
+/// One source shared by every detail screen; the clips load from the bundle.
+final AssetExerciseDataSource _e3dSource = AssetExerciseDataSource(prefix: 'assets/e3d');
+
 class _Hero extends StatefulWidget {
   const _Hero({required this.exercise, required this.clip, this.poster});
   final Exercise exercise;
@@ -389,6 +394,41 @@ class _HeroState extends State<_Hero> {
     final scheme = Theme.of(context).colorScheme;
     final text = Theme.of(context).textTheme;
     final video = _video;
+    final e3dId = kE3dExerciseIds[widget.exercise.slug];
+    if (e3dId != null) {
+      return ClipRRect(
+        borderRadius: BorderRadius.circular(Radii.card),
+        child: AspectRatio(
+          aspectRatio: 1.15,
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              const ColoredBox(color: Color(0xFF14151A)),
+              ExercisePlayer3D(
+                dataSource: _e3dSource,
+                exerciseId: e3dId,
+                theme: ExerciseTheme.softBlue,
+                accent: scheme.primary,
+                loadingBuilder: (BuildContext context) => _still(scheme),
+                errorBuilder: (BuildContext context, Object error) => _still(scheme),
+              ),
+              Positioned(
+                top: 12,
+                right: 12,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                  decoration: BoxDecoration(
+                    color: Colors.black.withValues(alpha: 0.55),
+                    borderRadius: BorderRadius.circular(Radii.pill),
+                  ),
+                  child: Text('3D', style: text.labelSmall?.copyWith(color: Colors.white, letterSpacing: 0.5)),
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
     return ClipRRect(
       borderRadius: BorderRadius.circular(Radii.card),
       child: AspectRatio(

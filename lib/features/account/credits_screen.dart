@@ -68,6 +68,22 @@ class CreditsScreen extends ConsumerWidget {
             ],
           ),
           _Credit(
+            title: arabic ? 'المحرك ثلاثي الأبعاد اللحظي' : 'Live 3D exercise player',
+            body: arabic
+                ? 'التمارين التي لها مقطع ثلاثي الأبعاد تُرسم لحظياً داخل التطبيق بحزمة exercise_player_3d الإصدار 0.4.0، وبيانات الحركة من مجموعة exercise_player_3d_data. بعض مجسمات الأجهزة مأخوذة من مشروع gym3d، ويُحفظ ملف ترخيصه gym3d-LICENSE.txt مع ملفات الأجهزة. الثلاثة مرخّصة بترخيص MIT، وهذا نصه:\n\n$mit_ar'
+                : 'Exercises with a 3D clip are drawn live in the app by exercise_player_3d 0.4.0, with motion data from the exercise_player_3d_data set. Some equipment meshes come from the gym3d project, whose licence file gym3d-LICENSE.txt travels with the mesh files. All three are MIT licensed:\n\n$mit_en',
+            rows: [
+              (arabic ? 'الحزمة' : 'Package', 'exercise_player_3d 0.4.0'),
+              (arabic ? 'البيانات' : 'Dataset', 'exercise_player_3d_data'),
+              (arabic ? 'الترخيص' : 'Licence', 'MIT'),
+              // MIT requires these lines to travel with every copy.
+              (arabic ? 'حقوق النشر' : 'Copyright',
+                  'Copyright (c) 2026 exercise_player_3d contributors'),
+              (arabic ? 'حقوق النشر' : 'Copyright', 'Copyright (c) 2026 Mustafa Cihat Ayka\u015f'),
+              (arabic ? 'حقوق النشر' : 'Copyright', 'Copyright (c) 2026 devteamdrew (gym3d)'),
+            ],
+          ),
+          _Credit(
             title: arabic ? 'التغييرات' : 'Changes',
             body: arabic
                 ? 'يُستخدم الإطار الأول من كل تمرين دون تغيير في الشكل، ويُعاد تلوينه ليطابق الوضعين الفاتح والداكن. الرسومات نفسها تبقى تحت CC BY-SA 4.0، وباقي التطبيق غير خاضع لهذا الترخيص.'

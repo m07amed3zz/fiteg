@@ -28,7 +28,8 @@ class RepDb {
   /// The CC0 3D pack (assets/media/edb/<slug>.mp4) wins when it covers the
   /// exercise; otherwise the RepDB clip is used.
   static String? clipFor(String slug) {
-    if (kAnim3dSlugs.contains(slug)) return 'assets/media/edb/$slug.mp4';
+    // The webmate mp4 pack is gone: exercises that had it now render live 3D
+    // (see e3d_map.dart) and keep the webp frame as their poster.
     final id = _clips?[slug];
     return id == null ? null : 'assets/repdb/clips/$id.mp4';
   }
