@@ -34,6 +34,19 @@ Future<void> _loadFonts() async {
   final FontLoader latin = FontLoader('Roboto');
   latin.addFont(rootBundle.load('packages/forui/assets/fonts/inter/Inter.ttf'));
   await latin.load();
+  // Icons are fonts too: without these the tour shows empty squares where the
+  // app draws its Lucide and Material icons.
+  final FontLoader material = FontLoader('MaterialIcons');
+  material.addFont(rootBundle.load('fonts/MaterialIcons-Regular.otf'));
+  await material.load();
+  for (final int w in <int>[100, 200, 300, 400, 500, 600]) {
+    final FontLoader lucide = FontLoader('packages/lucide_icons_flutter/Lucide$w');
+    lucide.addFont(rootBundle.load('packages/lucide_icons_flutter/assets/build_font/LucideVariable-w$w.ttf'));
+    await lucide.load();
+  }
+  final FontLoader lucideBase = FontLoader('packages/lucide_icons_flutter/Lucide');
+  lucideBase.addFont(rootBundle.load('packages/lucide_icons_flutter/assets/lucide.ttf'));
+  await lucideBase.load();
   final FontLoader emoji = FontLoader('FitEGEmoji');
   emoji.addFont(rootBundle.load('assets/fonts/FitEGEmoji.ttf'));
   await emoji.load();
