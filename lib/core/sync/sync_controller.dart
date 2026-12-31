@@ -117,6 +117,37 @@ class SyncController extends Notifier<SyncStatus> {
     }
   }
 
+  /// Pulls every backed-up day from the cloud and merges it into this device.
+  /// Used after a reinstall or on a second phone, where the local database is
+  /// behind the cloud and a normal sync would skip the older days.
+  Future<void> restoreNow() async {
+    final SyncService? service = _service;
+    if (service == null) {
+      state = state.copyWith(message: 'سجّل الدخول الأول.');
+      return;
+    }
+    state = state.copyWith(busy: true, clearMessage: true);
+    try {
+      final SyncDao dao = SyncDao(ref.read(appDatabaseProvider));
+      final List<SyncDoc> pulled = await service.pull();
+      final int kept = await dao.applyDayDocs(pulled);
+      final DateTime now = DateTime.now();
+      await dao.setLastSync(now);
+      final days = await dao.storedDays();
+      state = state.copyWith(
+        busy: false,
+        signedIn: true,
+        lastSync: now,
+        days: days.length,
+        message: 'تمت الاستعادة: $kept يوم من السحابة.',
+      );
+    } on SyncException catch (e) {
+      state = state.copyWith(busy: false, message: 'تعذّرت الاستعادة (${e.status ?? e.message}).');
+    } catch (_) {
+      state = state.copyWith(busy: false, message: 'تعذّرت الاستعادة.');
+    }
+  }
+
   Future<void> signOut() async {
     await GoogleAuth.signOut();
     _service?.signOut();

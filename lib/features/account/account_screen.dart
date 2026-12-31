@@ -351,6 +351,18 @@ class _GoogleAccountCardState extends ConsumerState<_GoogleAccountCard> {
   }
 
   Future<void> _signOut() async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('تسجيل الخروج؟'),
+        content: const Text('سجلك على الجهاز هيفضل زي ما هو. اللي هيقف هو النسخ الاحتياطي للسحابة لحد ما تسجّل الدخول تاني.'),
+        actions: [
+          TextButton(onPressed: () => Navigator.of(context).pop(false), child: const Text('إلغاء')),
+          FilledButton(onPressed: () => Navigator.of(context).pop(true), child: const Text('خروج')),
+        ],
+      ),
+    );
+    if (ok != true) return;
     await ref.read(syncControllerProvider.notifier).signOut();
     await ref.read(settingsDaoProvider).save('signed_in', '0');
     ref.invalidate(signedInProvider);
@@ -431,6 +443,19 @@ class _GoogleAccountCardState extends ConsumerState<_GoogleAccountCard> {
                               ? null
                               : () => ref.read(syncControllerProvider.notifier).syncNow(),
                           child: const Text('مزامنة الآن'),
+                        ),
+                        const SizedBox(width: 8),
+                        OutlinedButton(
+                          style: OutlinedButton.styleFrom(
+                            minimumSize: const Size(0, 40),
+                            padding: const EdgeInsets.symmetric(horizontal: 18),
+                            visualDensity: VisualDensity.compact,
+                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                          ),
+                          onPressed: sync.busy
+                              ? null
+                              : () => ref.read(syncControllerProvider.notifier).restoreNow(),
+                          child: const Text('استعادة'),
                         ),
                         const SizedBox(width: 8),
                         OutlinedButton(
