@@ -1,6 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:exercise_player_3d/exercise_player_3d.dart';
+import 'package:exercise_player_3d/exercise_player_3d.dart' hide Exercise;
 import 'package:material_ui/material_ui.dart';
 import 'package:video_player/video_player.dart';
 

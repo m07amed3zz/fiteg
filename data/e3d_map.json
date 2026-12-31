@@ -120,7 +120,9 @@
   "wg_smith_machine_bulgarian_split_squat": "smith-machine-bulgarian-split-squat",
   "wg_wrist_extension": "dumbbell-wrist-extension",
   "wrist_curl": "dumbbell-wrist-curl",
-  "zercher_squat": "zercher-squat"
+  "zercher_squat": "zercher-squat",
+  "pullup": "pull-ups",
+  "skull_crusher": "ez-bar-skullcrusher"
  },
  "detail": {
   "back_extension": {
@@ -585,6 +587,14 @@
   },
   "zercher_squat": {
    "datasetName": "Zercher Squat",
+   "tier": "vetted"
+  },
+  "pullup": {
+   "datasetName": "Pull Ups",
+   "tier": "vetted"
+  },
+  "skull_crusher": {
+   "datasetName": "EZ Bar Skullcrusher",
    "tier": "vetted"
   }
  }
