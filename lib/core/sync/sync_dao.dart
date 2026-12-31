@@ -1,5 +1,7 @@
 import 'dart:convert';
 
+import 'package:sqflite/sqflite.dart' show ConflictAlgorithm;
+
 import '../db/app_database.dart';
 import '../db/dao/nutrition_dao.dart';
 import 'sync_service.dart';
