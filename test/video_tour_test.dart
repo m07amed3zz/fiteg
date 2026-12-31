@@ -14,14 +14,29 @@ import 'package:fiteg/core/theme/app_theme.dart';
 import 'package:fiteg/features/exercises/exercise_list_screen.dart';
 import 'package:fiteg/features/exercises/muscle_groups_screen.dart';
 import 'package:fiteg/l10n/app_localizations.dart';
+import 'package:flutter/services.dart' show FontLoader, rootBundle;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
+/// Widget tests default to a font with no Arabic glyphs, which would turn the
+/// whole tour into boxes; load the fonts the app itself ships.
+Future<void> _loadFonts() async {
+  final FontLoader arabic = FontLoader('NotoSansArabic');
+  for (final String weight in <String>['Regular', 'Medium', 'SemiBold', 'Bold']) {
+    arabic.addFont(rootBundle.load('assets/fonts/NotoSansArabic-$weight.ttf'));
+  }
+  await arabic.load();
+  final FontLoader emoji = FontLoader('FitEGEmoji');
+  emoji.addFont(rootBundle.load('assets/fonts/FitEGEmoji.ttf'));
+  await emoji.load();
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   sqfliteFfiInit();
+  setUpAll(_loadFonts);
 
   testWidgets('a tour of the app', (WidgetTester tester) async {
     late AppDatabase db;
