@@ -106,7 +106,7 @@ jobs:
       - name: Build the release APK (arm64)
         timeout-minutes: 15
         run: |
-          flutter build apk --release \
+          flutter build apk --release --split-per-abi \
             --target-platform android-arm64
 
       - name: Check the APK is not marked testOnly

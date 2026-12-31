@@ -13,6 +13,8 @@ import 'package:fiteg/core/providers.dart';
 import 'package:fiteg/core/theme/app_theme.dart';
 import 'package:fiteg/features/exercises/exercise_list_screen.dart';
 import 'package:fiteg/features/common/app_background.dart';
+import 'package:fiteg/features/shell/app_shell.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:fiteg/features/home/home_screen.dart';
 import 'package:fiteg/features/nutrition/nutrition_screen.dart';
 import 'package:fiteg/features/progress/progress_screen.dart';
@@ -23,6 +25,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
+import 'package:sqflite/sqflite.dart' show ConflictAlgorithm;
 
 /// Widget tests default to a font with no Arabic glyphs, which would turn the
 /// whole tour into boxes; load the fonts the app itself ships.
@@ -97,6 +100,11 @@ void main() {
       // A diary row without a food id is dropped by the day totals, which join
       // the food table; give the demo meals a real one.
       final String foodId = (await db.db.query('foods', columns: <String>['id'], limit: 1)).first['id'] as String;
+      // The shell shows the questionnaire until this is set; the tour wants the tabs.
+      await db.db.insert('app_settings', <String, Object?>{
+        'key': 'onboarding',
+        'value': '{"completed":true}',
+      }, conflictAlgorithm: ConflictAlgorithm.replace);
       final String today = DateTime.now().toIso8601String().substring(0, 10);
       final List<List<Object>> meals = <List<Object>>[
         <Object>['breakfast', 520.0, 30.0, 55.0, 14.0],
@@ -150,13 +158,16 @@ void main() {
       }
     }
 
-    // 0) Home first: the day's card, then the tabs.
-    await tester.pumpWidget(app(const HomeScreen()));
-    await settle(1400);
+    // 0) The real shell: bottom navigation and the backdrop, exactly as the
+    // app opens. Every frame from here shows the five tabs.
+    await tester.pumpWidget(app(const AppShell()));
+    await settle(1600);
     await frames(30);
 
-    // 1) The exercise library: the section strip and the first exercises.
-    await tester.pumpWidget(app(const ExerciseListScreen()));
+    // 1) The exercise library, reached by tapping the tab.
+    await tester.tap(find.byIcon(LucideIcons.dumbbell).last);
+    await tester.pump(const Duration(milliseconds: 400));
+    await settle(1400);
     await settle(1200);
     await frames(12);
 
@@ -183,13 +194,15 @@ void main() {
       await frames(4, step: const Duration(milliseconds: 100));
     }
 
-    // 5) Nutrition, then a quick pass over progress.
-    await tester.pumpWidget(app(const NutritionScreen()));
-    await settle(1200);
-    await frames(30);
+    // 5) Nutrition and progress, through the tabs.
+    await tester.tap(find.byIcon(LucideIcons.utensils).last);
+    await tester.pump(const Duration(milliseconds: 400));
+    await settle(1400);
+    await frames(24);
 
-    await tester.pumpWidget(app(const ProgressScreen()));
-    await settle(1200);
+    await tester.tap(find.byIcon(LucideIcons.lineChart).last);
+    await tester.pump(const Duration(milliseconds: 400));
+    await settle(1400);
     await frames(14);
 
     // ignore: avoid_print
