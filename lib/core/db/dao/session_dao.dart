@@ -226,8 +226,28 @@ class SessionDao {
     await _touch(sessionId);
   }
 
+  /// Stamps the session and recomputes its totals from the sets themselves.
+  /// The totals used to be written only when the workout was finished, so a
+  /// session still open showed nothing on the progress page even after real
+  /// sets were logged. Deriving them here keeps every screen on one number.
   Future<void> _touch(String sessionId) async {
-    await _d.update('sessions', {'updated_at': DateTime.now().millisecondsSinceEpoch}, where: 'id = ?', whereArgs: [sessionId]);
+    final now = DateTime.now().millisecondsSinceEpoch;
+    final rows = await _d.rawQuery('''
+      SELECT COUNT(s.id) AS n,
+             COALESCE(SUM(COALESCE(s.weight_kg, 0) * COALESCE(s.reps, 0)), 0) AS v
+      FROM sets s JOIN session_exercises se ON se.id = s.session_exercise_id
+      WHERE se.session_id = ?
+    ''', [sessionId]);
+    await _d.update(
+      'sessions',
+      {
+        'updated_at': now,
+        'total_sets': (rows.first['n'] as int?) ?? 0,
+        'total_volume_kg': ((rows.first['v'] as num?) ?? 0).toDouble(),
+      },
+      where: 'id = ?',
+      whereArgs: [sessionId],
+    );
   }
 
   /// Writes a set. Called on every change, so the workout survives a crash.
@@ -401,8 +421,13 @@ class SessionDao {
   }
 
   Future<List<SessionView>> recent(int limit) async {
+    // A workout that is still open still counts: the sets are logged and the
+    // user expects to see them, not an empty page.
     final rows = await _d.query('sessions',
-        columns: ['id'], where: "status = 'completed' AND deleted_at IS NULL", orderBy: 'ended_at DESC', limit: limit);
+        columns: ['id'],
+        where: "(status = 'completed' OR status = 'in_progress') AND deleted_at IS NULL",
+        orderBy: 'COALESCE(ended_at, started_at) DESC',
+        limit: limit);
     final out = <SessionView>[];
     for (final r in rows) {
       final v = await session(r['id'] as String);
@@ -437,7 +462,7 @@ class SessionDao {
     final since = DateTime.now().subtract(Duration(days: days)).millisecondsSinceEpoch;
     final rows = await _d.rawQuery('''
       SELECT started_at, total_volume_kg FROM sessions
-      WHERE status = 'completed' AND deleted_at IS NULL AND started_at >= ?
+      WHERE (status = 'completed' OR status = 'in_progress') AND deleted_at IS NULL AND started_at >= ?
       ORDER BY started_at
     ''', [since]);
     final out = <DateTime, double>{};

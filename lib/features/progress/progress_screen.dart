@@ -168,7 +168,9 @@ child: Scaffold(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     Text(s.name, style: text.titleSmall),
-                                    Text('${s.startedAt.day}/${s.startedAt.month} · ${s.totalSets} مجموعة',
+                                    Text(
+                                        '${s.startedAt.day}/${s.startedAt.month} · ${s.totalSets} مجموعة'
+                                        '${s.status == 'completed' ? '' : ' · مفتوحة'}',
                                         style: text.bodySmall?.copyWith(color: scheme.onSurfaceVariant)),
                                   ],
                                 ),
