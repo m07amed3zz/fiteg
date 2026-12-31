@@ -90,6 +90,43 @@ void main() {
           ),
         );
 
+    // A day with something in it: the tour is meant to show the app working,
+    // and an empty home screen shows the opposite.
+    await tester.runAsync(() async {
+      final int now = DateTime.now().millisecondsSinceEpoch;
+      final String today = DateTime.now().toIso8601String().substring(0, 10);
+      final List<List<Object>> meals = <List<Object>>[
+        <Object>['breakfast', 520.0, 30.0, 55.0, 14.0],
+        <Object>['lunch', 780.0, 45.0, 80.0, 26.0],
+        <Object>['dinner', 610.0, 35.0, 60.0, 20.0],
+      ];
+      for (int i = 0; i < meals.length; i++) {
+        await db.db.insert('diary_entries', <String, Object?>{
+          'id': 'demo-meal-$i',
+          'date_key': today,
+          'meal_slot': meals[i][0],
+          'qty_grams': 300,
+          'snapshot_kcal': meals[i][1],
+          'snapshot_protein': meals[i][2],
+          'snapshot_carbs': meals[i][3],
+          'snapshot_fat': meals[i][4],
+          'created_at': now,
+        });
+      }
+      await db.db.insert('water_logs', <String, Object?>{'date_key': today, 'amount_ml': 1500.0, 'updated_at': now});
+      await db.db.insert('sessions', <String, Object?>{
+        'id': 'demo-session',
+        'name': 'دفع - صدر وتراي',
+        'started_at': now - 3600000,
+        'ended_at': now - 600000,
+        'status': 'completed',
+        'total_volume_kg': 4200.0,
+        'total_sets': 18,
+        'total_reps': 180,
+        'updated_at': now - 600000,
+      });
+    });
+
     int n = 0;
     Future<void> settle([int ms = 700]) async {
       await tester.runAsync(() => Future<void>.delayed(Duration(milliseconds: ms)));
@@ -132,7 +169,7 @@ void main() {
         .descendant(of: find.byType(ListView).last, matching: find.byType(InkWell))
         .first;
     await tester.tap(card, warnIfMissed: false);
-    await settle(2000);
+    await settle(3500);
     await frames(26, step: const Duration(milliseconds: 120));
 
     // 4) Down the exercise screen: muscle map, phases, how to perform it.
