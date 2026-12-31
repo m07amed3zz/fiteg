@@ -79,18 +79,20 @@ jobs:
         continue-on-error: true
         timeout-minutes: 15
         run: |
+          set +e
           flutter test test/shot_face_pull_test.dart --update-goldens
           flutter test test/shot_e3d_test.dart --update-goldens
-          flutter test test/shots_sections_test.dart --update-goldens
           flutter test test/video_tour_test.dart --update-goldens
           ls -l test/shots || true
+          ls test/shots/frames 2>/dev/null | wc -l || true
 
 
       - name: Stitch the captured frames into a short video
         continue-on-error: true
-        timeout-minutes: 8
+        timeout-minutes: 12
         run: |
           ls test/shots/frames 2>/dev/null | wc -l || true
+          (command -v ffmpeg >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)) || true
           ffmpeg -y -framerate 12 -i test/shots/frames/f_%03d.png \
             -vf "scale=trunc(iw/2)*2:trunc(ih/2)*2,format=yuv420p" \
             -c:v libx264 -crf 24 -movflags +faststart test/shots/fiteg_demo.mp4
