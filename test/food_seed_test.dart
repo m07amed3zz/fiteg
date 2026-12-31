@@ -27,7 +27,9 @@ void main() {
     final Map<String, List<String>> byName = <String, List<String>>{};
     for (final dynamic raw in foods) {
       final Map<String, dynamic> f = raw as Map<String, dynamic>;
-      final String key = _norm((f['ar'] as String?) ?? '');
+      // Same Arabic name is fine when the English food differs (80/20 vs 95/5
+      // minced beef are two real foods); the duplicate is the same dish twice.
+      final String key = '${_norm((f['ar'] as String?) ?? '')}|${_norm((f['en'] as String?) ?? '')}';
       byName.putIfAbsent(key, () => <String>[]).add('${f['ar']} — ${f['kcal']} kcal');
     }
     final Map<String, List<String>> dupes = <String, List<String>>{
