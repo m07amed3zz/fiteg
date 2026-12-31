@@ -145,7 +145,7 @@ class _ModelThumb extends StatelessWidget {
       child: ClipRRect(
         borderRadius: BorderRadius.circular(Radii.chip - 5),
         child: Image.asset(
-          'assets/media/e3d_thumbs/$slug.webp',
+          'assets/media/e3d_thumbs/$slug.png',
           fit: BoxFit.contain,
           errorBuilder: (_, _, _) => DemoDb.hasDemo(slug) ? DemoThumb(slug: slug, size: size) : fallback,
         ),

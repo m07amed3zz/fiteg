@@ -41,14 +41,9 @@ void main() {
         final id = entry.value;
         final targets = [for (var i = 1; i <= 3; i++) File('${dir.path}/${slug}_$i.png')];
         final thumb = File('${thumbDir.path}/$slug.png');
-        final webps = [
-          for (var i = 1; i <= 3; i++) File('${dir.path}/${slug}_$i.webp'),
-          File('${thumbDir.path}/$slug.webp'),
-        ];
-        if (webps.every((f) => f.existsSync() && f.lengthSync() > 800) ||
-            (targets.every((f) => f.existsSync() && f.lengthSync() > 2000) &&
-                thumb.existsSync() &&
-                thumb.lengthSync() > 2000)) {
+        if (targets.every((f) => f.existsSync() && f.lengthSync() > 2000) &&
+            thumb.existsSync() &&
+            thumb.lengthSync() > 2000) {
           skipped++;
           continue;
         }
@@ -66,7 +61,7 @@ void main() {
             final Uint8List bytes = await renderer.renderThumbnail(
               exerciseId: id,
               sex: ExerciseSex.male,
-              size: const Size(320, 320),
+              size: const Size(420, 420),
               frame: frame,
               theme: ExerciseTheme.softBlue,
             );
@@ -81,7 +76,7 @@ void main() {
           final Uint8List thumbBytes = await renderer.renderThumbnail(
             exerciseId: id,
             sex: ExerciseSex.male,
-            size: const Size(320, 320),
+            size: const Size(420, 420),
             frame: peak,
             theme: ExerciseTheme.softBlue,
           );
