@@ -1,0 +1,76 @@
+name: Experiment - exercise_player_3d
+
+# Isolated experiment branch only. Builds lib/experiment_3d_main.dart, which
+# renders one exercise with the exercise_player_3d package. It does not touch
+# the shipping app (lib/main.dart) and does not run on main.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [exp/exercise-player-3d]
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.4'
+          channel: stable
+          cache: true
+
+      - name: Install dependencies
+        timeout-minutes: 8
+        run: flutter pub get
+
+      - name: Fetch the 3D dataset subset (one exercise + rigs, equipment, skin)
+        timeout-minutes: 10
+        run: |
+          dart run exercise_player_3d:dataset fetch \
+            --exercises barbell-bench-press \
+            --sex male \
+            --out assets/exercises
+          echo '--- fetched:'
+          du -sh assets/exercises
+          find assets/exercises -type f | sort | head -40
+          find assets/exercises -type f | wc -l
+
+      - name: Render the 3D screen offscreen (best effort)
+        timeout-minutes: 12
+        continue-on-error: true
+        run: |
+          flutter test test/exp3d_shot_test.dart --update-goldens
+          mkdir -p test/shots
+          ls -l test/shots || true
+
+      - name: Build the experiment APK (arm64)
+        timeout-minutes: 20
+        run: >
+          flutter build apk --release
+          --target lib/experiment_3d_main.dart
+          --target-platform android-arm64
+
+      - name: Report the APK size
+        run: |
+          APK=build/app/outputs/flutter-apk/app-release.apk
+          ls -l "$APK"
+          sha256sum "$APK" | tee "$APK.sha256"
+          python3 -c "import os;print('size MB:', round(os.path.getsize('$APK')/1e6,2))"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fiteg-exp3d-apk
+          path: |
+            build/app/outputs/flutter-apk/app-release.apk
+            build/app/outputs/flutter-apk/app-release.apk.sha256
+            test/shots/*.png
+          if-no-files-found: warn
+          retention-days: 7

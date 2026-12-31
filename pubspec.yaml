@@ -30,6 +30,7 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  exercise_player_3d: ^0.4.0
   flutter_localizations:
     sdk: flutter
   material_ui: ^1.1.0
@@ -83,6 +84,11 @@ flutter:
   uses-material-design: true
   generate: true
   assets:
+    - assets/exercises/
+    - assets/exercises/clips/
+    - assets/exercises/rigs/
+    - assets/exercises/equipment/
+    - assets/exercises/skins/
     - assets/covers/
     - assets/seed/exercises.json
     - assets/seed/foods.json
