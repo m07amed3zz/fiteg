@@ -29,12 +29,10 @@ Future<void> _loadFonts() async {
   }
   await arabic.load();
   // The Latin fallback is the device's Roboto, which the test host does not
-  // have; Noto Sans Arabic carries Latin glyphs, so register it under that name
-  // too or every English line renders as boxes.
+  // have, and Noto Sans Arabic carries no Latin glyphs. Inter ships with the
+  // app (through forui), so register it under the fallback name.
   final FontLoader latin = FontLoader('Roboto');
-  for (final String weight in <String>['Regular', 'Medium', 'SemiBold', 'Bold']) {
-    latin.addFont(rootBundle.load('assets/fonts/NotoSansArabic-$weight.ttf'));
-  }
+  latin.addFont(rootBundle.load('packages/forui/assets/fonts/inter/Inter.ttf'));
   await latin.load();
   final FontLoader emoji = FontLoader('FitEGEmoji');
   emoji.addFont(rootBundle.load('assets/fonts/FitEGEmoji.ttf'));
