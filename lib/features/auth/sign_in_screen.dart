@@ -28,6 +28,17 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
   bool _busy = false;
   String? _error;
 
+  /// Marks this phone as set up without an account, so the shell opens the
+  /// tabs and never asks again.
+  Future<void> _useOffline() async {
+    setState(() => _busy = true);
+    await ref.read(settingsDaoProvider).save('signed_in', '1');
+    await ref.read(settingsDaoProvider).save('offline_mode', '1');
+    ref.invalidate(signedInProvider);
+    if (!mounted) return;
+    widget.onSignedIn();
+  }
+
   Future<void> _signIn() async {
     setState(() {
       _busy = true;
@@ -127,6 +138,25 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                       label: Text(_error == null ? 'الدخول بجوجل' : 'حاول تاني'),
                     ),
                   ),
+                ),
+                const SizedBox(height: Insets.m),
+                // The app works with no account at all: the days stay on the
+                // phone and the backup simply stays off until he signs in.
+                Reveal(
+                  delay: 140,
+                  child: TextButton(
+                    onPressed: _busy ? null : _useOffline,
+                    child: Text(
+                      'استخدام من غير حساب',
+                      style: text.titleSmall?.copyWith(color: scheme.onSurfaceVariant),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: Insets.xs),
+                Text(
+                  'الشغل هيتحفظ على الجهاز، والنسخ الاحتياطي للسحابة هيقف لحد ما تسجّل الدخول.',
+                  textAlign: TextAlign.center,
+                  style: text.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
                 ),
               ],
             ),
