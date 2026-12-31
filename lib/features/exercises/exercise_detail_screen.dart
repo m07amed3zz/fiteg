@@ -140,8 +140,12 @@ class ExerciseDetailScreen extends ConsumerWidget {
                             index: i + 1,
                             label: phase,
                             body: i < steps.length ? steps[i] : '',
-                            art: DemoDb.frameAt(e.slug, i + 1) ?? RepDb.posterFor(e.slug) ?? e.mediaPath,
-                            lightPlate: DemoDb.frameAt(e.slug, i + 1) != null,
+                            // The picture comes from the same 3D clip the hero
+                            // plays, at the clip's own phase frames, so the
+                            // cards never show a different model than the
+                            // player above them.
+                            art: _phaseArt(e, i + 1),
+                            lightPlate: _phaseArt(e, i + 1) != null,
                             arabic: isArabic,
                             fallback: e,
                           ),
@@ -344,6 +348,17 @@ class ExerciseDetailScreen extends ConsumerWidget {
 
 /// One source shared by every detail screen; the clips load from the bundle.
 final AssetExerciseDataSource _e3dSource = AssetExerciseDataSource(prefix: 'assets/e3d');
+
+/// The phase picture for [exercise] at phase [index] (1..3).
+///
+/// An exercise with a 3D clip uses the frames rendered from that clip; the
+/// rest fall back to the clip frames the media pack already ships.
+String? _phaseArt(Exercise exercise, int index) {
+  if (kE3dExerciseIds[exercise.slug] != null) {
+    return 'assets/media/e3d_frames/${exercise.slug}_$index.png';
+  }
+  return DemoDb.frameAt(exercise.slug, index);
+}
 
 class _Hero extends StatefulWidget {
   const _Hero({required this.exercise, required this.clip, this.poster});

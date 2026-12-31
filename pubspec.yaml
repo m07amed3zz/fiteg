@@ -100,6 +100,7 @@ flutter:
     - assets/seed/core.json
     - assets/media/edb/
     - assets/media/edb_frames/
+    - assets/media/e3d_frames/
     - assets/demo/
     - assets/food_images/
     - assets/repdb/clips/
