@@ -34,6 +34,10 @@ jobs:
         timeout-minutes: 6
         run: python3 tools/make_edb_frames.py
 
+      - name: Re-encode the demo clips as animated WebP (APK size)
+        timeout-minutes: 10
+        run: python3 tools/compress_demos.py
+
       - name: Make sure every asset folder the pubspec declares exists
         run: |
           python3 - <<'PYEOF'

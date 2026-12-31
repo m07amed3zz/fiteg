@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:ui' as ui;
 import 'package:fiteg/core/db/app_database.dart';
 import 'package:fiteg/core/db/dao/settings_dao.dart';
 import 'package:fiteg/core/models/models.dart';
@@ -78,5 +79,17 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 200));
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('shots/face_pull_detail.png'));
+  });
+
+  testWidgets('the converted demo clip is an animated WebP', (tester) async {
+    var frames = 0;
+    await tester.runAsync(() async {
+      final data = await rootBundle.load('assets/media/edb/seated_cable_row.webp');
+      final codec = await ui.instantiateImageCodec(data.buffer.asUint8List());
+      frames = codec.frameCount;
+    });
+    // ignore: avoid_print
+    print('webp frames: $frames');
+    expect(frames, greaterThan(1));
   });
 }

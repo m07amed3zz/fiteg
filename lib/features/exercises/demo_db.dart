@@ -44,7 +44,9 @@ class DemoDb {
   static String? frameAt(String slug, int index) {
     final path = assetFor(slug);
     if (path == null) return null;
-    final id = path.split('/').last.replaceAll('.gif', '');
+    final file = path.split('/').last;
+    final dot = file.lastIndexOf('.');
+    final id = dot > 0 ? file.substring(0, dot) : file;
     return 'assets/media/edb_frames/${id}_$index.webp';
   }
 

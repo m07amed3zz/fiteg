@@ -21,10 +21,17 @@ OUT = os.path.join(ROOT, 'assets/media/edb_frames')
 def main():
     os.makedirs(OUT, exist_ok=True)
     data = json.load(open(INDEX))['exercises']
-    ids = sorted({os.path.basename(p)[:-4] for p in data.values()})
+    ids = sorted({os.path.splitext(os.path.basename(p))[0] for p in data.values()})
     made = skipped = missing = failed = 0
     for eid in ids:
-        clip = os.path.join(CLIPS, eid + '.gif')
+        clip = None
+        for ext in ('.gif', '.webp'):
+            cand = os.path.join(CLIPS, eid + ext)
+            if os.path.exists(cand):
+                clip = cand
+                break
+        if clip is None:
+            clip = os.path.join(CLIPS, eid + '.gif')
         targets = [os.path.join(OUT, '%s_%d.webp' % (eid, i)) for i in (1, 2, 3)]
         if all(os.path.exists(t) and os.path.getsize(t) > 500 for t in targets):
             skipped += 1
