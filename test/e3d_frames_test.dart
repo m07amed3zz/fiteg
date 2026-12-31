@@ -14,6 +14,7 @@
 // Writes assets/media/e3d_frames/<slug>_1.png .. _3.png
 import 'dart:io';
 import 'dart:typed_data';
+import 'dart:ui' show Size;
 
 import 'package:exercise_player_3d/exercise_player_3d.dart';
 import 'package:fiteg/features/exercises/e3d_map.dart';
