@@ -13,6 +13,7 @@ import 'demo_db.dart';
 import 'exercise_detail_screen.dart';
 import 'core_screen.dart';
 import 'injury_db.dart';
+import 'library_scope.dart';
 import 'injury_screen.dart';
 import 'muscle_groups_screen.dart';
 import '../common/motion.dart';
@@ -238,7 +239,9 @@ class _ExerciseListScreenState extends ConsumerState<ExerciseListScreen> {
                 style: Theme.of(ctx).textTheme.titleMedium,
               ),
             ),
-            for (final i in db.injuries)
+            // Only the injuries that still have something to offer from the
+            // library the app shows; an empty list would be a dead end.
+            for (final i in db.injuries.where((Injury i) => i.suitable.any(inLibrary)))
               ListTile(
                 title: Text(i.name(isArabic)),
                 trailing: const Icon(Icons.chevron_left_rounded),
