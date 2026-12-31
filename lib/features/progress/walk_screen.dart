@@ -94,9 +94,9 @@ class _WalkScreenState extends ConsumerState<WalkScreen> {
               final todayKey = ActivityDao.keyFor(now);
               final today = list.where((d) => d.dateKey == todayKey).firstOrNull;
               final steps = today?.steps ?? 0;
-              final remaining = (dailyGoal - steps).clamp(0, dailyGoal);
+              final remaining = (WalkScreen.dailyGoal - steps).clamp(0, WalkScreen.dailyGoal);
               final weekTotal = list.fold<int>(0, (a, d) => a + d.steps);
-              final weekLeft = (weeklyGoal - weekTotal).clamp(0, weeklyGoal);
+              final weekLeft = (WalkScreen.weeklyGoal - weekTotal).clamp(0, WalkScreen.weeklyGoal);
               final active = list.where((d) => d.steps > 0).length;
               final best = list.isEmpty ? 0 : list.map((d) => d.steps).reduce((a, b) => a > b ? a : b);
               final avg = active == 0 ? 0 : (weekTotal / active).round();
