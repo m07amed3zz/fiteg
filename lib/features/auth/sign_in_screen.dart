@@ -4,9 +4,11 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/auth/google_auth.dart';
 import '../../core/providers.dart';
+import '../../core/sync/sync_controller.dart';
 import '../../core/theme/tokens.dart';
 import '../common/app_background.dart';
 import '../common/motion.dart';
+import '../common/ui.dart';
 
 /// The first thing after the welcome screens: one button, one reason.
 ///

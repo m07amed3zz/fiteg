@@ -12,10 +12,17 @@ import 'walk_screen.dart';
 
 /// The day the progress page is looking at. Every card below reads this one
 /// date, so the whole page moves together when he picks a day.
-final progressDayProvider = StateProvider<DateTime>((ref) {
-  final now = DateTime.now();
-  return DateTime(now.year, now.month, now.day);
-});
+class ProgressDay extends Notifier<DateTime> {
+  @override
+  DateTime build() {
+    final now = DateTime.now();
+    return DateTime(now.year, now.month, now.day);
+  }
+
+  void set(DateTime day) => state = DateTime(day.year, day.month, day.day);
+}
+
+final progressDayProvider = NotifierProvider<ProgressDay, DateTime>(ProgressDay.new);
 
 /// Training for one day: sessions, sets, volume and time.
 final trainingDayProvider = FutureProvider.family<({int sessions, int sets, double volume, int minutes}), DateTime>(
@@ -73,7 +80,7 @@ class ProgressSummary extends ConsumerWidget {
               return ChoiceChip(
                 label: Text(label),
                 selected: selected,
-                onSelected: (_) => ref.read(progressDayProvider.notifier).state = d,
+                onSelected: (_) => ref.read(progressDayProvider.notifier).set(d),
                 labelStyle: text.bodySmall?.copyWith(
                   color: selected ? Brand.ink : scheme.onSurface,
                   fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
@@ -93,8 +100,8 @@ class ProgressSummary extends ConsumerWidget {
           canBack: day.isAfter(DateTime(DateTime.now().year, DateTime.now().month, DateTime.now().day)
               .subtract(const Duration(days: 13))),
           canForward: !isToday,
-          onBack: () => ref.read(progressDayProvider.notifier).state = day.subtract(const Duration(days: 1)),
-          onForward: () => ref.read(progressDayProvider.notifier).state = day.add(const Duration(days: 1)),
+          onBack: () => ref.read(progressDayProvider.notifier).set(day.subtract(const Duration(days: 1))),
+          onForward: () => ref.read(progressDayProvider.notifier).set(day.add(const Duration(days: 1))),
         ),
         const SizedBox(height: Insets.s),
         _Card(
