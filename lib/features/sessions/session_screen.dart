@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/db/dao/session_dao.dart';
 import '../../core/notifications.dart';
 import '../../core/providers.dart';
+import 'set_entry_dialog.dart';
 import '../../core/theme/tokens.dart';
 import '../../l10n/app_localizations.dart';
 import '../common/app_background.dart';
@@ -74,50 +75,20 @@ class _SessionScreenState extends ConsumerState<SessionScreen> {
   }
 
   Future<void> _editSet(SessionView s, SessionExercise ex, LoggedSet? set) async {
-    final weight = TextEditingController(text: set?.weightKg?.toStringAsFixed(1) ?? _suggestedWeight(s, ex).toStringAsFixed(1));
-    final reps = TextEditingController(text: (set?.reps ?? 8).toString());
-    final result = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(set == null ? 'مجموعة جديدة' : 'تعديل المجموعة'),
-        content: Row(
-          children: [
-            Expanded(
-              child: TextField(
-                controller: weight,
-                keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                decoration: const InputDecoration(labelText: 'الوزن (كجم)'),
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: TextField(
-                controller: reps,
-                keyboardType: TextInputType.number,
-                decoration: const InputDecoration(labelText: 'التكرارات'),
-              ),
-            ),
-          ],
-        ),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('إلغاء')),
-          PressScale(child: FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('حفظ'))),
-        ],
-      ),
+    final entry = await showSetEntryDialog(
+      context,
+      weightKg: set?.weightKg ?? _suggestedWeight(s, ex),
+      reps: set?.reps ?? 8,
+      editing: set != null,
     );
-    // The dialog is gone: take what it held, then release the controllers.
-    final weightText = weight.text;
-    final repsText = reps.text;
-    weight.dispose();
-    reps.dispose();
-    if (result != true) return;
-    final w = double.tryParse(weightText.replaceAll(',', '.'));
-    final r = int.tryParse(repsText);
+    if (entry == null) return;
+    final w = entry.weightKg;
+    final r = entry.reps;
     final dao = ref.read(sessionDaoProvider);
     if (set == null) {
       await dao.logSet(sessionExerciseId: ex.id, sessionId: s.id, weightKg: w, reps: r);
     } else {
-      await dao.updateSet(set.id, s.id, weightKg: w, reps: r, clearWeight: w == null, clearReps: r == null);
+      await dao.updateSet(set.id, s.id, weightKg: w, reps: r, clearWeight: false, clearReps: false);
     }
     _refresh();
     _startRest(90);
