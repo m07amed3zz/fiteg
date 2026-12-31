@@ -104,6 +104,7 @@ const Map<String, String> kE3dExerciseIds = <String, String>{
   'upright_row': 'cable-upright-row',
   'walking_lunge': 'dumbbell-walking-lunges',
   'wg_barbell_glute_bridge': 'barbell-glute-bridge',
+  'wg_bicep_curl': 'wide-grip-barbell-curl',
   'wg_bodyweight_squat': 'bodyweight-squat',
   'wg_cable_standing_hip_abduction': 'standing-cable-hip-abduction',
   'wg_doorway_row': 'inverted-row',

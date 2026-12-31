@@ -117,7 +117,8 @@
   "wrist_curl": "dumbbell-wrist-curl",
   "zercher_squat": "zercher-squat",
   "pullup": "pull-ups",
-  "skull_crusher": "ez-bar-skullcrusher"
+  "skull_crusher": "ez-bar-skullcrusher",
+  "wg_bicep_curl": "wide-grip-barbell-curl"
  },
  "detail": {
   "back_extension": {
