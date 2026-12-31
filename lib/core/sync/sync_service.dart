@@ -159,7 +159,11 @@ class SyncService {
     final res = await _client.post(
       Uri.parse('$kSupabaseUrl/rest/v1/docs?on_conflict=user_id,entity,id'),
       headers: {..._headers, 'Prefer': 'resolution=merge-duplicates,return=minimal'},
-      body: jsonEncode(rest.map((d) => d.toRow()).toList()),
+      // user_id goes on the row itself: RLS matches it against auth.uid(), and
+      // the column may have no default on the server.
+      body: jsonEncode(rest
+          .map((d) => <String, dynamic>{...d.toRow(), if (_userId != null) 'user_id': _userId})
+          .toList()),
     );
     if (res.statusCode >= 300) {
       throw SyncException(res.body, status: res.statusCode);
