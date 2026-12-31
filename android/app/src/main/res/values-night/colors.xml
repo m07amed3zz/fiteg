@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The launch field: the dark charcoal of the gym scene, so the
+         window background and the first Flutter frame are one surface. -->
+    <color name="launch_bg">#0B0A08</color>
+    <color name="splash_bg">#0B0A08</color>
+</resources>

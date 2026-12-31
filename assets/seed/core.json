@@ -1,0 +1,53 @@
+{
+ "version": 1,
+ "_note": "الكور بفرعيه. مستثنى بقصد: أي تحميل محوري تقيل أو انثناء محمّل (L5-S1).",
+ "stability": [
+  "bear_crawl",
+  "bird_dog",
+  "dead_bug",
+  "farmer_carry_suitcase",
+  "goblet_carry",
+  "hollow_body_hold",
+  "pallof_press",
+  "plank",
+  "side_plank",
+  "superman_hold",
+  "wg_banded_dead_bug",
+  "wg_banded_pallof_press",
+  "wg_bear_plank",
+  "wg_cable_pallof_hold",
+  "wg_half_kneeling_pallof_press",
+  "wg_hollow_rock",
+  "wg_l_sit_hold",
+  "wg_plank_jack",
+  "wg_plank_shoulder_tap",
+  "wg_side_plank_hip_dip"
+ ],
+ "movement": [
+  "seated_hip_flexor_raise",
+  "wg_banded_woodchop",
+  "wg_bicycle_crunch",
+  "wg_captains_chair_knee_raise",
+  "wg_crunch",
+  "wg_flutter_kick",
+  "wg_half_burpee",
+  "wg_heel_tap",
+  "wg_inchworm",
+  "wg_mountain_climber",
+  "wg_push_up_shoulder_tap",
+  "wg_reverse_crunch",
+  "wg_squat_thrust",
+  "wg_toe_touch",
+  "wg_v_up"
+ ],
+ "_excluded_loaded_flexion": [
+  "ab_wheel_rollout",
+  "cable_crunch",
+  "cable_side_bend",
+  "cable_woodchopper",
+  "weighted_plank",
+  "wg_decline_sit_up",
+  "wg_weighted_crunch",
+  "wg_weighted_russian_twist"
+ ]
+}

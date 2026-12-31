@@ -1,0 +1,77 @@
+name: Build FitEG APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, master]
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.4'
+          channel: stable
+          cache: true
+
+      - name: Fetch the exercise media the archive does not ship
+        run: |
+          python3 -m pip install --quiet pillow
+          python3 tools/tools_fetch_edb_media.py || true
+          python3 tools_assets.py || true
+
+      - name: Make sure every asset folder the pubspec declares exists
+        run: |
+          python3 - <<'PYEOF'
+          import os, re
+          created = []
+          for line in open('pubspec.yaml'):
+              m = re.match(r'\s+-\s+(assets/\S+/)\s*$', line)
+              if not m:
+                  continue
+              d = m.group(1)
+              if not os.path.isdir(d):
+                  os.makedirs(d, exist_ok=True)
+                  created.append(d)
+          print(f'created {len(created)} missing asset folders')
+          PYEOF
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Analyse
+        run: flutter analyze --no-fatal-infos
+
+      - name: Build the release APK (arm64)
+        run: |
+          flutter build apk --release \
+            --target-platform android-arm64 \
+            --split-per-abi
+
+      - name: Check the APK is not marked testOnly
+        run: |
+          set -e
+          APK=$(ls build/app/outputs/flutter-apk/*arm64-v8a*.apk | head -1)
+          echo "APK: $APK"
+          BT=$(ls -d "$ANDROID_SDK_ROOT"/build-tools/* | tail -1)
+          if "$BT/aapt2" dump xmltree --file AndroidManifest.xml "$APK" | grep -qi testOnly; then
+            echo "::error::the APK carries android:testOnly — the installer will refuse it"
+            exit 1
+          fi
+          sha256sum "$APK" | tee apk.sha256
+          ls -la "$APK"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fiteg-apk
+          path: |
+            build/app/outputs/flutter-apk/*arm64-v8a*.apk
+            apk.sha256

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The FIT+ mark as a vector: sharp at any density, no raster asset. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="160dp"
+    android:height="60dp"
+    android:viewportWidth="160"
+    android:viewportHeight="60">
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M8,6 L46,6 L42,18 L22,18 L20,24 L38,24 L34,36 L18,36 L12,54 L0,54 Z" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M52,6 L64,6 L52,54 L40,54 Z" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M74,6 L112,6 L109,18 L96,18 L90,54 L78,54 L84,18 L71,18 Z" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M126,20 L134,20 L134,32 L146,32 L146,40 L134,40 L134,52 L126,52 L126,40 L114,40 L114,32 L126,32 Z" />
+</vector>

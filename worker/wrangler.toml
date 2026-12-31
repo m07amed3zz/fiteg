@@ -1,0 +1,3 @@
+name = "fiteg-photo"
+main = "fiteg-photo.js"
+compatibility_date = "2026-12-01"

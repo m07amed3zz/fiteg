@@ -1,0 +1,1822 @@
+{
+ "note": "The twelve library systems with real structure, mapped to library slugs. days = day templates; days_per_week = sessions per week; rotation explains how templates alternate.",
+ "programs": [
+  {
+   "id": "prog_wendler",
+   "name_ar": "ويندلر ٥/٣/١",
+   "name_en": "Wendler 5/3/1",
+   "source": "Jim Wendler, \"5/3/1: The Simplest and Most Effective Training System\" (2nd ed.)",
+   "scheme": "Four days a week, one main lift a day. Training max = 90% of 1RM. Week 1: 65/75/85% x 5/5/5+. Week 2: 70/80/90% x 3/3/3+. Week 3: 75/85/95% x 5/3/1+. Week 4: deload 40/50/60% x 5/5/5.",
+   "progression": "After each 4-week cycle add 2.5 kg to the upper-body training max and 5 kg to the lower-body one. The last set is a rep-out (+): the reps beyond the minimum are not prescribed.",
+   "days": [
+    {
+     "name_ar": "قرفصاء",
+     "name_en": "Squat day",
+     "exercises": [
+      {
+       "slug": "back_squat",
+       "sets": 3,
+       "repsMin": 5,
+       "repsMax": 5,
+       "intensity": "65-85% of TM, week 3 top set 95% x 1+"
+      },
+      {
+       "slug": "leg_press",
+       "sets": 5,
+       "repsMin": 10,
+       "repsMax": 10,
+       "intensity": "assistance, 50-60% of TM"
+      },
+      {
+       "slug": "leg_curl_lying",
+       "sets": 5,
+       "repsMin": 10,
+       "repsMax": 10,
+       "intensity": "assistance"
+      },
+      {
+       "slug": "hanging_leg_raise",
+       "sets": 5,
+       "repsMin": 10,
+       "repsMax": 15,
+       "intensity": "core"
+      }
+     ]
+    },
+    {
+     "name_ar": "ضغط صدر",
+     "name_en": "Bench day",
+     "exercises": [
+      {
+       "slug": "barbell_bench_press",
+       "sets": 3,
+       "repsMin": 5,
+       "repsMax": 5,
+       "intensity": "65-85% of TM, week 3 top set 95% x 1+"
+      },
+      {
+       "slug": "barbell_row",
+       "sets": 5,
+       "repsMin": 10,
+       "repsMax": 10,
+       "intensity": "assistance (pulling)"
+      },
+      {
+       "slug": "dip_triceps",
+       "sets": 5,
+       "repsMin": 10,
+       "repsMax": 15,
+       "intensity": "assistance"
+      },
+      {
+       "slug": "face_pull",
+       "sets": 3,
+       "repsMin": 12,
+       "repsMax": 15,
+       "intensity": "shoulder health"
+      }
+     ]
+    },
+    {
+     "name_ar": "رفعة ميتة",
+     "name_en": "Deadlift day",
+     "exercises": [
+      {
+       "slug": "deadlift",
+       "sets": 3,
+       "repsMin": 5,
+       "repsMax": 5,
+       "intensity": "65-85% of TM, week 3 top set 95% x 1+"
+      },
+      {
+       "slug": "romanian_deadlift",
+       "sets": 5,
+       "repsMin": 10,
+       "repsMax": 10,
+       "intensity": "assistance, 50-60% of TM"
+      },
+      {
+       "slug": "lat_pulldown",
+       "sets": 5,
+       "repsMin": 10,
+       "repsMax": 12,
+       "intensity": "assistance (pulling)"
+      },
+      {
+       "slug": "ab_wheel_rollout",
+       "sets": 3,
+       "repsMin": 10,
+       "repsMax": 15,
+       "intensity": "core"
+      }
+     ]
+    },
+    {
+     "name_ar": "ضغط كتف",
+     "name_en": "Press day",
+     "exercises": [
+      {
+       "slug": "overhead_press",
+       "sets": 3,
+       "repsMin": 5,
+       "repsMax": 5,
+       "intensity": "65-85% of TM, week 3 top set 95% x 1+"
+      },
+      {
+       "slug": "dumbbell_shoulder_press",
+       "sets": 5,
+       "repsMin": 10,
+       "repsMax": 10,
+       "intensity": "assistance"
+      },
+      {
+       "slug": "chin_up",
+       "sets": 5,
+       "repsMin": 5,
+       "repsMax": 10,
+       "intensity": "assistance (pulling)"
+      },
+      {
+       "slug": "cable_crunch",
+       "sets": 3,
+       "repsMin": 10,
+       "repsMax": 15,
+       "intensity": "core"
+      }
+     ]
+    }
+   ],
+   "placeholders": [],
+   "days_per_week": 4,
+   "slots": 16
+  },
+  {
+   "id": "prog_sl5x5",
+   "name_ar": "سترونج ليفتس ٥×٥",
+   "name_en": "StrongLifts 5x5",
+   "source": "stronglifts.com 5x5 program (Mehdi Hadim)",
+   "scheme": "Three sessions a week, alternating workout A and B. Every barbell lift is 5 sets of 5 except the deadlift (1 set of 5).",
+   "progression": "Start light (empty bar or ~50% of your 5RM). Add 2.5 kg to every lift each session, 5 kg to the deadlift. After three failed sessions in a row on a lift, deload it 10% and work back up.",
+   "days": [
+    {
+     "name_ar": "يوم A",
+     "name_en": "Workout A",
+     "exercises": [
+      {
+       "slug": "back_squat",
+       "sets": 5,
+       "repsMin": 5,
+       "repsMax": 5
+      },
+      {
+       "slug": "barbell_bench_press",
+       "sets": 5,
+       "repsMin": 5,
+       "repsMax": 5
+      },
+      {
+       "slug": "barbell_row",
+       "sets": 5,
+       "repsMin": 5,
+       "repsMax": 5
+      }
+     ]
+    },
+    {
+     "name_ar": "يوم B",
+     "name_en": "Workout B",
+     "exercises": [
+      {
+       "slug": "back_squat",
+       "sets": 5,
+       "repsMin": 5,
+       "repsMax": 5
+      },
+      {
+       "slug": "overhead_press",
+       "sets": 5,
+       "repsMin": 5,
+       "repsMax": 5
+      },
+      {
+       "slug": "deadlift",
+       "sets": 1,
+       "repsMin": 5,
+       "repsMax": 5
+      }
+     ]
+    }
+   ],
+   "rotation": "الأسبوع ١: A / B / A — الأسبوع ٢: B / A / B",
+   "placeholders": [],
+   "days_per_week": 3,
+   "slots": 6
+  },
+  {
+   "id": "prog_ss",
+   "name_ar": "ستارتينج سترينجث",
+   "name_en": "Starting Strength",
+   "source": "Mark Rippetoe, \"Starting Strength\" 3rd ed., the novice (linear) program",
+   "scheme": "Three sessions a week, alternating A and B. Squat every session: 3 sets of 5. Bench and press 3 sets of 5, deadlift 1 set of 5, power clean 5 sets of 3.",
+   "progression": "Add 2.5 kg to the squat, bench and press every session, 5 kg to the deadlift, 2.5 kg to the power clean. When a lift stalls, repeat the weight once, then reset 10% and work back.",
+   "days": [
+    {
+     "name_ar": "يوم A",
+     "name_en": "Workout A",
+     "exercises": [
+      {
+       "slug": "back_squat",
+       "sets": 3,
+       "repsMin": 5,
+       "repsMax": 5
+      },
+      {
+       "slug": "barbell_bench_press",
+       "sets": 3,
+       "repsMin": 5,
+       "repsMax": 5
+      },
+      {
+       "slug": "deadlift",
+       "sets": 1,
+       "repsMin": 5,
+       "repsMax": 5
+      }
+     ]
+    },
+    {
+     "name_ar": "يوم B",
+     "name_en": "Workout B",
+     "exercises": [
+      {
+       "slug": "back_squat",
+       "sets": 3,
+       "repsMin": 5,
+       "repsMax": 5
+      },
+      {
+       "slug": "overhead_press",
+       "sets": 3,
+       "repsMin": 5,
+       "repsMax": 5
+      },
+      {
+       "slug": "power_clean",
+       "sets": 5,
+       "repsMin": 3,
+       "repsMax": 3,
+       "note": "placeholder: no power clean in the library yet"
+      }
+     ]
+    }
+   ],
+   "rotation": "الأسبوع ١: A / B / A — الأسبوع ٢: B / A / B",
+   "placeholders": [
+    "power_clean (5x3) — not in the exercise library; needs adding or a stated substitute"
+   ],
+   "days_per_week": 3,
+   "slots": 6
+  },
+  {
+   "id": "prog_phul",
+   "name_ar": "قوة وتضخيم علوي وسفلي",
+   "name_en": "PHUL (Power Hypertrophy Upper Lower)",
+   "source": "Brandon Campbell / PHUL program (powerbuilding, 4 days)",
+   "scheme": "Four days: upper power, lower power, upper hypertrophy, lower hypertrophy. Power days 3-5 reps heavy, hypertrophy days 8-12.",
+   "progression": "Add 2.5 kg to a barbell lift when the top of the rep range is hit on every set; accessories +2.5 kg or one rep per week.",
+   "days": [
+    {
+     "name_ar": "علوي — قوة",
+     "name_en": "Upper power",
+     "exercises": [
+      {
+       "slug": "barbell_bench_press",
+       "sets": 4,
+       "repsMin": 3,
+       "repsMax": 5
+      },
+      {
+       "slug": "incline_dumbbell_press",
+       "sets": 4,
+       "repsMin": 6,
+       "repsMax": 10
+      },
+      {
+       "slug": "barbell_row",
+       "sets": 4,
+       "repsMin": 3,
+       "repsMax": 5
+      },
+      {
+       "slug": "lat_pulldown",
+       "sets": 4,
+       "repsMin": 6,
+       "repsMax": 10
+      },
+      {
+       "slug": "overhead_press",
+       "sets": 3,
+       "repsMin": 5,
+       "repsMax": 8
+      },
+      {
+       "slug": "barbell_curl",
+       "sets": 3,
+       "repsMin": 6,
+       "repsMax": 10
+      },
+      {
+       "slug": "skull_crusher",
+       "sets": 3,
+       "repsMin": 6,
+       "repsMax": 10
+      }
+     ]
+    },
+    {
+     "name_ar": "سفلي — قوة",
+     "name_en": "Lower power",
+     "exercises": [
+      {
+       "slug": "back_squat",
+       "sets": 4,
+       "repsMin": 3,
+       "repsMax": 5
+      },
+      {
+       "slug": "deadlift",
+       "sets": 3,
+       "repsMin": 3,
+       "repsMax": 5
+      },
+      {
+       "slug": "leg_press",
+       "sets": 4,
+       "repsMin": 10,
+       "repsMax": 15
+      },
+      {
+       "slug": "leg_curl_lying",
+       "sets": 4,
+       "repsMin": 6,
+       "repsMax": 10
+      },
+      {
+       "slug": "standing_calf_raise",
+       "sets": 5,
+       "repsMin": 6,
+       "repsMax": 10
+      }
+     ]
+    },
+    {
+     "name_ar": "علوي — تضخيم",
+     "name_en": "Upper hypertrophy",
+     "exercises": [
+      {
+       "slug": "incline_barbell_press",
+       "sets": 4,
+       "repsMin": 8,
+       "repsMax": 12
+      },
+      {
+       "slug": "cable_fly",
+       "sets": 4,
+       "repsMin": 8,
+       "repsMax": 12
+      },
+      {
+       "slug": "seated_cable_row",
+       "sets": 4,
+       "repsMin": 8,
+       "repsMax": 12
+      },
+      {
+       "slug": "one_arm_dumbbell_row",
+       "sets": 4,
+       "repsMin": 8,
+       "repsMax": 12
+      },
+      {
+       "slug": "lateral_raise",
+       "sets": 4,
+       "repsMin": 8,
+       "repsMax": 12
+      },
+      {
+       "slug": "barbell_curl",
+       "sets": 4,
+       "repsMin": 8,
+       "repsMax": 12
+      },
+      {
+       "slug": "triceps_pushdown",
+       "sets": 4,
+       "repsMin": 8,
+       "repsMax": 12
+      }
+     ]
+    },
+    {
+     "name_ar": "سفلي — تضخيم",
+     "name_en": "Lower hypertrophy",
+     "exercises": [
+      {
+       "slug": "front_squat",
+       "sets": 4,
+       "repsMin": 8,
+       "repsMax": 12
+      },
+      {
+       "slug": "romanian_deadlift",
+       "sets": 4,
+       "repsMin": 8,
+       "repsMax": 12
+      },
+      {
+       "slug": "leg_extension",
+       "sets": 4,
+       "repsMin": 10,
+       "repsMax": 15
+      },
+      {
+       "slug": "leg_curl_lying",
+       "sets": 4,
+       "repsMin": 10,
+       "repsMax": 15
+      },
+      {
+       "slug": "seated_calf_raise",
+       "sets": 5,
+       "repsMin": 8,
+       "repsMax": 12
+      }
+     ]
+    }
+   ],
+   "placeholders": [],
+   "days_per_week": 4,
+   "slots": 24
+  },
+  {
+   "id": "prog_phat",
+   "name_ar": "قوة وتضخيم متبادل",
+   "name_en": "PHAT (Power Hypertrophy Adaptive Training)",
+   "source": "Layne Norton, PHAT (5 days)",
+   "scheme": "Two power days (3-5 reps) then three hypertrophy days (8-12 and higher volume). Speed deadlifts at 65% for 6x3.",
+   "progression": "Power lifts +2.5-5 kg when all sets hit the top rep; hypertrophy work by adding sets or reps first.",
+   "days": [
+    {
+     "name_ar": "علوي — قوة",
+     "name_en": "Upper power",
+     "exercises": [
+      {
+       "slug": "barbell_row",
+       "sets": 3,
+       "repsMin": 3,
+       "repsMax": 5
+      },
+      {
+       "slug": "pullup",
+       "sets": 2,
+       "repsMin": 6,
+       "repsMax": 10
+      },
+      {
+       "slug": "rack_pull",
+       "sets": 3,
+       "repsMin": 3,
+       "repsMax": 5
+      },
+      {
+       "slug": "barbell_bench_press",
+       "sets": 3,
+       "repsMin": 3,
+       "repsMax": 5
+      },
+      {
+       "slug": "dip_triceps",
+       "sets": 2,
+       "repsMin": 6,
+       "repsMax": 10
+      },
+      {
+       "slug": "overhead_press",
+       "sets": 3,
+       "repsMin": 6,
+       "repsMax": 10
+      },
+      {
+       "slug": "barbell_curl",
+       "sets": 2,
+       "repsMin": 6,
+       "repsMax": 10
+      },
+      {
+       "slug": "skull_crusher",
+       "sets": 2,
+       "repsMin": 6,
+       "repsMax": 10
+      }
+     ]
+    },
+    {
+     "name_ar": "سفلي — قوة",
+     "name_en": "Lower power",
+     "exercises": [
+      {
+       "slug": "back_squat",
+       "sets": 3,
+       "repsMin": 3,
+       "repsMax": 5
+      },
+      {
+       "slug": "deadlift",
+       "sets": 6,
+       "repsMin": 3,
+       "repsMax": 3,
+       "intensity": "65% — speed work"
+      },
+      {
+       "slug": "leg_press",
+       "sets": 3,
+       "repsMin": 6,
+       "repsMax": 10
+      },
+      {
+       "slug": "leg_extension",
+       "sets": 2,
+       "repsMin": 6,
+       "repsMax": 10
+      },
+      {
+       "slug": "leg_curl_lying",
+       "sets": 3,
+       "repsMin": 6,
+       "repsMax": 10
+      },
+      {
+       "slug": "standing_calf_raise",
+       "sets": 3,
+       "repsMin": 6,
+       "repsMax": 10
+      },
+      {
+       "slug": "seated_calf_raise",
+       "sets": 2,
+       "repsMin": 6,
+       "repsMax": 10
+      }
+     ]
+    },
+    {
+     "name_ar": "ظهر وكتف — تضخيم",
+     "name_en": "Back and shoulders hypertrophy",
+     "exercises": [
+      {
+       "slug": "barbell_row",
+       "sets": 3,
+       "repsMin": 8,
+       "repsMax": 12
+      },
+      {
+       "slug": "pullup",
+       "sets": 2,
+       "repsMin": 8,
+       "repsMax": 12
+      },
+      {
+       "slug": "seated_cable_row",
+       "sets": 3,
+       "repsMin": 8,
+       "repsMax": 12
+      },
+      {
+       "slug": "lat_pulldown",
+       "sets": 2,
+       "repsMin": 8,
+       "repsMax": 12
+      },
+      {
+       "slug": "snatch_grip_shrug",
+       "sets": 3,
+       "repsMin": 8,
+       "repsMax": 12
+      },
+      {
+       "slug": "face_pull",
+       "sets": 3,
+       "repsMin": 8,
+       "repsMax": 12
+      },
+      {
+       "slug": "lateral_raise",
+       "sets": 3,
+       "repsMin": 8,
+       "repsMax": 12
+      }
+     ]
+    },
+    {
+     "name_ar": "سفلي — تضخيم",
+     "name_en": "Lower hypertrophy",
+     "exercises": [
+      {
+       "slug": "back_squat",
+       "sets": 3,
+       "repsMin": 8,
+       "repsMax": 12
+      },
+      {
+       "slug": "leg_press",
+       "sets": 3,
+       "repsMin": 8,
+       "repsMax": 12
+      },
+      {
+       "slug": "leg_extension",
+       "sets": 3,
+       "repsMin": 8,
+       "repsMax": 12
+      },
+      {
+       "slug": "leg_curl_lying",
+       "sets": 3,
+       "repsMin": 8,
+       "repsMax": 12
+      },
+      {
+       "slug": "standing_calf_raise",
+       "sets": 4,
+       "repsMin": 8,
+       "repsMax": 12
+      },
+      {
+       "slug": "seated_calf_raise",
+       "sets": 3,
+       "repsMin": 8,
+       "repsMax": 12
+      }
+     ]
+    },
+    {
+     "name_ar": "صدر وذراعين — تضخيم",
+     "name_en": "Chest and arms hypertrophy",
+     "exercises": [
+      {
+       "slug": "barbell_bench_press",
+       "sets": 3,
+       "repsMin": 8,
+       "repsMax": 12
+      },
+      {
+       "slug": "incline_dumbbell_press",
+       "sets": 3,
+       "repsMin": 8,
+       "repsMax": 12
+      },
+      {
+       "slug": "cable_fly",
+       "sets": 3,
+       "repsMin": 8,
+       "repsMax": 12
+      },
+      {
+       "slug": "dip_triceps",
+       "sets": 3,
+       "repsMin": 8,
+       "repsMax": 12
+      },
+      {
+       "slug": "barbell_curl",
+       "sets": 3,
+       "repsMin": 8,
+       "repsMax": 12
+      },
+      {
+       "slug": "triceps_pushdown",
+       "sets": 3,
+       "repsMin": 8,
+       "repsMax": 12
+      }
+     ]
+    }
+   ],
+   "placeholders": [],
+   "days_per_week": 5,
+   "slots": 34
+  },
+  {
+   "id": "prog_gvt",
+   "name_ar": "حجم ألماني",
+   "name_en": "German Volume Training",
+   "source": "Charles Poliquin, German Volume Training",
+   "scheme": "One main lift per day at 10 sets of 10 with 60-65% of 1RM and 60-90 s rest, then 3 x 10 for the antagonist and a small accessory block. Four days.",
+   "progression": "When all 10x10 are completed, add 2.5-5 kg next session; if fewer than 10 sets are completed, keep the weight.",
+   "days": [
+    {
+     "name_ar": "صدر وظهر",
+     "name_en": "Chest and back",
+     "exercises": [
+      {
+       "slug": "barbell_bench_press",
+       "sets": 10,
+       "repsMin": 10,
+       "repsMax": 10,
+       "intensity": "60-65% of 1RM"
+      },
+      {
+       "slug": "barbell_row",
+       "sets": 10,
+       "repsMin": 10,
+       "repsMax": 10,
+       "intensity": "60-65% of 1RM"
+      },
+      {
+       "slug": "cable_fly",
+       "sets": 3,
+       "repsMin": 10,
+       "repsMax": 12
+      },
+      {
+       "slug": "lat_pulldown",
+       "sets": 3,
+       "repsMin": 10,
+       "repsMax": 12
+      }
+     ]
+    },
+    {
+     "name_ar": "أرجل",
+     "name_en": "Legs",
+     "exercises": [
+      {
+       "slug": "back_squat",
+       "sets": 10,
+       "repsMin": 10,
+       "repsMax": 10,
+       "intensity": "60-65% of 1RM"
+      },
+      {
+       "slug": "leg_curl_lying",
+       "sets": 10,
+       "repsMin": 10,
+       "repsMax": 10
+      },
+      {
+       "slug": "standing_calf_raise",
+       "sets": 3,
+       "repsMin": 15,
+       "repsMax": 20
+      }
+     ]
+    },
+    {
+     "name_ar": "ذراعين وكتف",
+     "name_en": "Arms and shoulders",
+     "exercises": [
+      {
+       "slug": "overhead_press",
+       "sets": 10,
+       "repsMin": 10,
+       "repsMax": 10,
+       "intensity": "60-65% of 1RM"
+      },
+      {
+       "slug": "chin_up",
+       "sets": 10,
+       "repsMin": 10,
+       "repsMax": 10
+      },
+      {
+       "slug": "lateral_raise",
+       "sets": 3,
+       "repsMin": 12,
+       "repsMax": 15
+      },
+      {
+       "slug": "skull_crusher",
+       "sets": 3,
+       "repsMin": 10,
+       "repsMax": 12
+      }
+     ]
+    },
+    {
+     "name_ar": "أرجل وظهر",
+     "name_en": "Legs and back",
+     "exercises": [
+      {
+       "slug": "romanian_deadlift",
+       "sets": 10,
+       "repsMin": 10,
+       "repsMax": 10,
+       "intensity": "60-65% of 1RM"
+      },
+      {
+       "slug": "leg_press",
+       "sets": 10,
+       "repsMin": 10,
+       "repsMax": 10
+      },
+      {
+       "slug": "seated_calf_raise",
+       "sets": 3,
+       "repsMin": 15,
+       "repsMax": 20
+      }
+     ]
+    }
+   ],
+   "placeholders": [],
+   "days_per_week": 4,
+   "slots": 14
+  },
+  {
+   "id": "prog_texas",
+   "name_ar": "تكساس ميثود",
+   "name_en": "Texas Method",
+   "source": "Glenn Pendlay / Mark Rippetoe, Texas Method (3 days)",
+   "scheme": "Volume day 5x5 at about 90% of the 5RM, recovery day 2x5 at 80% of the volume-day weight, intensity day one top set of 5 at a new 5RM.",
+   "progression": "Add 2.5 kg to the volume-day weight each week while the intensity day keeps setting a 5RM; reset 10% when it stalls twice.",
+   "days": [
+    {
+     "name_ar": "يوم الحجم",
+     "name_en": "Volume day",
+     "exercises": [
+      {
+       "slug": "back_squat",
+       "sets": 5,
+       "repsMin": 5,
+       "repsMax": 5,
+       "intensity": "~90% of 5RM"
+      },
+      {
+       "slug": "barbell_bench_press",
+       "sets": 5,
+       "repsMin": 5,
+       "repsMax": 5,
+       "intensity": "~90% of 5RM"
+      },
+      {
+       "slug": "barbell_row",
+       "sets": 5,
+       "repsMin": 5,
+       "repsMax": 5
+      }
+     ]
+    },
+    {
+     "name_ar": "يوم الاستشفاء",
+     "name_en": "Recovery day",
+     "exercises": [
+      {
+       "slug": "back_squat",
+       "sets": 2,
+       "repsMin": 5,
+       "repsMax": 5,
+       "intensity": "80% of volume day"
+      },
+      {
+       "slug": "overhead_press",
+       "sets": 3,
+       "repsMin": 5,
+       "repsMax": 5,
+       "intensity": "~90% of 5RM"
+      },
+      {
+       "slug": "chin_up",
+       "sets": 3,
+       "repsMin": 8,
+       "repsMax": 10
+      }
+     ]
+    },
+    {
+     "name_ar": "يوم الشدة",
+     "name_en": "Intensity day",
+     "exercises": [
+      {
+       "slug": "back_squat",
+       "sets": 1,
+       "repsMin": 5,
+       "repsMax": 5,
+       "intensity": "new 5RM"
+      },
+      {
+       "slug": "barbell_bench_press",
+       "sets": 1,
+       "repsMin": 5,
+       "repsMax": 5,
+       "intensity": "new 5RM"
+      },
+      {
+       "slug": "deadlift",
+       "sets": 1,
+       "repsMin": 5,
+       "repsMax": 5,
+       "intensity": "new 5RM"
+      }
+     ]
+    }
+   ],
+   "placeholders": [],
+   "days_per_week": 3,
+   "slots": 9
+  },
+  {
+   "id": "prog_ppl",
+   "name_ar": "دفع وسحب وأرجل",
+   "name_en": "Push Pull Legs",
+   "source": "Standard 6-day PPL (push / pull / legs, each twice a week)",
+   "scheme": "Six sessions: push, pull, legs, repeated with different exercise choices in the second half of the week.",
+   "progression": "Double progression: add reps inside the range, then add 2.5 kg and drop back to the bottom of the range.",
+   "days": [
+    {
+     "name_ar": "دفع A",
+     "name_en": "Push A",
+     "exercises": [
+      {
+       "slug": "barbell_bench_press",
+       "sets": 4,
+       "repsMin": 6,
+       "repsMax": 8
+      },
+      {
+       "slug": "incline_dumbbell_press",
+       "sets": 3,
+       "repsMin": 8,
+       "repsMax": 10
+      },
+      {
+       "slug": "lateral_raise",
+       "sets": 4,
+       "repsMin": 12,
+       "repsMax": 15
+      },
+      {
+       "slug": "triceps_pushdown",
+       "sets": 3,
+       "repsMin": 10,
+       "repsMax": 12
+      },
+      {
+       "slug": "dip_triceps",
+       "sets": 3,
+       "repsMin": 8,
+       "repsMax": 10
+      }
+     ]
+    },
+    {
+     "name_ar": "سحب A",
+     "name_en": "Pull A",
+     "exercises": [
+      {
+       "slug": "deadlift",
+       "sets": 3,
+       "repsMin": 5,
+       "repsMax": 5
+      },
+      {
+       "slug": "barbell_row",
+       "sets": 4,
+       "repsMin": 6,
+       "repsMax": 8
+      },
+      {
+       "slug": "lat_pulldown",
+       "sets": 3,
+       "repsMin": 10,
+       "repsMax": 12
+      },
+      {
+       "slug": "face_pull",
+       "sets": 3,
+       "repsMin": 12,
+       "repsMax": 15
+      },
+      {
+       "slug": "barbell_curl",
+       "sets": 3,
+       "repsMin": 8,
+       "repsMax": 12
+      }
+     ]
+    },
+    {
+     "name_ar": "أرجل A",
+     "name_en": "Legs A",
+     "exercises": [
+      {
+       "slug": "back_squat",
+       "sets": 4,
+       "repsMin": 6,
+       "repsMax": 8
+      },
+      {
+       "slug": "romanian_deadlift",
+       "sets": 3,
+       "repsMin": 8,
+       "repsMax": 10
+      },
+      {
+       "slug": "leg_press",
+       "sets": 3,
+       "repsMin": 10,
+       "repsMax": 12
+      },
+      {
+       "slug": "leg_curl_lying",
+       "sets": 3,
+       "repsMin": 10,
+       "repsMax": 12
+      },
+      {
+       "slug": "standing_calf_raise",
+       "sets": 4,
+       "repsMin": 12,
+       "repsMax": 15
+      }
+     ]
+    },
+    {
+     "name_ar": "دفع B",
+     "name_en": "Push B",
+     "exercises": [
+      {
+       "slug": "overhead_press",
+       "sets": 4,
+       "repsMin": 6,
+       "repsMax": 8
+      },
+      {
+       "slug": "incline_barbell_press",
+       "sets": 3,
+       "repsMin": 8,
+       "repsMax": 10
+      },
+      {
+       "slug": "cable_fly",
+       "sets": 3,
+       "repsMin": 12,
+       "repsMax": 15
+      },
+      {
+       "slug": "lateral_raise",
+       "sets": 4,
+       "repsMin": 12,
+       "repsMax": 15
+      },
+      {
+       "slug": "skull_crusher",
+       "sets": 3,
+       "repsMin": 10,
+       "repsMax": 12
+      }
+     ]
+    },
+    {
+     "name_ar": "سحب B",
+     "name_en": "Pull B",
+     "exercises": [
+      {
+       "slug": "pullup",
+       "sets": 4,
+       "repsMin": 6,
+       "repsMax": 10
+      },
+      {
+       "slug": "seated_cable_row",
+       "sets": 4,
+       "repsMin": 8,
+       "repsMax": 10
+      },
+      {
+       "slug": "one_arm_dumbbell_row",
+       "sets": 3,
+       "repsMin": 10,
+       "repsMax": 12
+      },
+      {
+       "slug": "face_pull",
+       "sets": 3,
+       "repsMin": 15,
+       "repsMax": 20
+      },
+      {
+       "slug": "barbell_curl",
+       "sets": 3,
+       "repsMin": 10,
+       "repsMax": 12
+      }
+     ]
+    },
+    {
+     "name_ar": "أرجل B",
+     "name_en": "Legs B",
+     "exercises": [
+      {
+       "slug": "front_squat",
+       "sets": 4,
+       "repsMin": 6,
+       "repsMax": 8
+      },
+      {
+       "slug": "band_hip_thrust",
+       "sets": 3,
+       "repsMin": 8,
+       "repsMax": 10
+      },
+      {
+       "slug": "leg_extension",
+       "sets": 3,
+       "repsMin": 12,
+       "repsMax": 15
+      },
+      {
+       "slug": "leg_curl_lying",
+       "sets": 3,
+       "repsMin": 12,
+       "repsMax": 15
+      },
+      {
+       "slug": "seated_calf_raise",
+       "sets": 4,
+       "repsMin": 15,
+       "repsMax": 20
+      }
+     ]
+    }
+   ],
+   "placeholders": [],
+   "days_per_week": 6,
+   "rotation": "دفع / سحب / أرجل ثم دفع / سحب / أرجل في نفس الأسبوع",
+   "slots": 30
+  },
+  {
+   "id": "prog_ul",
+   "name_ar": "علوي وسفلي",
+   "name_en": "Upper Lower",
+   "source": "Standard 4-day upper / lower split",
+   "scheme": "Two upper and two lower sessions a week, the second pair heavier on the main lift and lighter on accessories.",
+   "progression": "Add 2.5 kg to the main lift when every set reaches the top of the range; accessories by reps first.",
+   "days": [
+    {
+     "name_ar": "علوي A",
+     "name_en": "Upper A",
+     "exercises": [
+      {
+       "slug": "barbell_bench_press",
+       "sets": 4,
+       "repsMin": 6,
+       "repsMax": 8
+      },
+      {
+       "slug": "barbell_row",
+       "sets": 4,
+       "repsMin": 6,
+       "repsMax": 8
+      },
+      {
+       "slug": "overhead_press",
+       "sets": 3,
+       "repsMin": 8,
+       "repsMax": 10
+      },
+      {
+       "slug": "lat_pulldown",
+       "sets": 3,
+       "repsMin": 10,
+       "repsMax": 12
+      },
+      {
+       "slug": "barbell_curl",
+       "sets": 3,
+       "repsMin": 10,
+       "repsMax": 12
+      },
+      {
+       "slug": "triceps_pushdown",
+       "sets": 3,
+       "repsMin": 10,
+       "repsMax": 12
+      }
+     ]
+    },
+    {
+     "name_ar": "سفلي A",
+     "name_en": "Lower A",
+     "exercises": [
+      {
+       "slug": "back_squat",
+       "sets": 4,
+       "repsMin": 6,
+       "repsMax": 8
+      },
+      {
+       "slug": "romanian_deadlift",
+       "sets": 3,
+       "repsMin": 8,
+       "repsMax": 10
+      },
+      {
+       "slug": "leg_press",
+       "sets": 3,
+       "repsMin": 10,
+       "repsMax": 12
+      },
+      {
+       "slug": "standing_calf_raise",
+       "sets": 4,
+       "repsMin": 12,
+       "repsMax": 15
+      }
+     ]
+    },
+    {
+     "name_ar": "علوي B",
+     "name_en": "Upper B",
+     "exercises": [
+      {
+       "slug": "incline_dumbbell_press",
+       "sets": 4,
+       "repsMin": 8,
+       "repsMax": 10
+      },
+      {
+       "slug": "pullup",
+       "sets": 4,
+       "repsMin": 6,
+       "repsMax": 10
+      },
+      {
+       "slug": "lateral_raise",
+       "sets": 4,
+       "repsMin": 12,
+       "repsMax": 15
+      },
+      {
+       "slug": "seated_cable_row",
+       "sets": 3,
+       "repsMin": 10,
+       "repsMax": 12
+      },
+      {
+       "slug": "skull_crusher",
+       "sets": 3,
+       "repsMin": 10,
+       "repsMax": 12
+      }
+     ]
+    },
+    {
+     "name_ar": "سفلي B",
+     "name_en": "Lower B",
+     "exercises": [
+      {
+       "slug": "deadlift",
+       "sets": 3,
+       "repsMin": 5,
+       "repsMax": 5
+      },
+      {
+       "slug": "front_squat",
+       "sets": 3,
+       "repsMin": 8,
+       "repsMax": 10
+      },
+      {
+       "slug": "leg_curl_lying",
+       "sets": 3,
+       "repsMin": 10,
+       "repsMax": 12
+      },
+      {
+       "slug": "seated_calf_raise",
+       "sets": 4,
+       "repsMin": 15,
+       "repsMax": 20
+      }
+     ]
+    }
+   ],
+   "placeholders": [],
+   "days_per_week": 4,
+   "slots": 19
+  },
+  {
+   "id": "prog_bro",
+   "name_ar": "تقسيمة كل عضلة يوم",
+   "name_en": "Bro Split",
+   "source": "Classic 5-day bodybuilding split, one muscle group a day",
+   "scheme": "Chest, back, shoulders, legs, arms. 12-20 sets per muscle a week, all in one session.",
+   "progression": "Double progression inside 8-12 reps; add a set when the top of the range is easy for two weeks.",
+   "days": [
+    {
+     "name_ar": "صدر",
+     "name_en": "Chest",
+     "exercises": [
+      {
+       "slug": "barbell_bench_press",
+       "sets": 4,
+       "repsMin": 6,
+       "repsMax": 10
+      },
+      {
+       "slug": "incline_dumbbell_press",
+       "sets": 4,
+       "repsMin": 8,
+       "repsMax": 12
+      },
+      {
+       "slug": "cable_fly",
+       "sets": 4,
+       "repsMin": 10,
+       "repsMax": 15
+      },
+      {
+       "slug": "dip_chest",
+       "sets": 3,
+       "repsMin": 8,
+       "repsMax": 12
+      }
+     ]
+    },
+    {
+     "name_ar": "ظهر",
+     "name_en": "Back",
+     "exercises": [
+      {
+       "slug": "barbell_row",
+       "sets": 4,
+       "repsMin": 6,
+       "repsMax": 10
+      },
+      {
+       "slug": "lat_pulldown",
+       "sets": 4,
+       "repsMin": 8,
+       "repsMax": 12
+      },
+      {
+       "slug": "seated_cable_row",
+       "sets": 3,
+       "repsMin": 10,
+       "repsMax": 12
+      },
+      {
+       "slug": "one_arm_dumbbell_row",
+       "sets": 3,
+       "repsMin": 10,
+       "repsMax": 12
+      },
+      {
+       "slug": "snatch_grip_shrug",
+       "sets": 3,
+       "repsMin": 12,
+       "repsMax": 15
+      }
+     ]
+    },
+    {
+     "name_ar": "كتف",
+     "name_en": "Shoulders",
+     "exercises": [
+      {
+       "slug": "overhead_press",
+       "sets": 4,
+       "repsMin": 6,
+       "repsMax": 10
+      },
+      {
+       "slug": "dumbbell_shoulder_press",
+       "sets": 3,
+       "repsMin": 8,
+       "repsMax": 12
+      },
+      {
+       "slug": "lateral_raise",
+       "sets": 4,
+       "repsMin": 12,
+       "repsMax": 15
+      },
+      {
+       "slug": "face_pull",
+       "sets": 3,
+       "repsMin": 15,
+       "repsMax": 20
+      }
+     ]
+    },
+    {
+     "name_ar": "أرجل",
+     "name_en": "Legs",
+     "exercises": [
+      {
+       "slug": "back_squat",
+       "sets": 4,
+       "repsMin": 6,
+       "repsMax": 10
+      },
+      {
+       "slug": "leg_press",
+       "sets": 4,
+       "repsMin": 10,
+       "repsMax": 15
+      },
+      {
+       "slug": "leg_extension",
+       "sets": 3,
+       "repsMin": 12,
+       "repsMax": 15
+      },
+      {
+       "slug": "leg_curl_lying",
+       "sets": 3,
+       "repsMin": 12,
+       "repsMax": 15
+      },
+      {
+       "slug": "standing_calf_raise",
+       "sets": 4,
+       "repsMin": 12,
+       "repsMax": 20
+      }
+     ]
+    },
+    {
+     "name_ar": "ذراعين",
+     "name_en": "Arms",
+     "exercises": [
+      {
+       "slug": "barbell_curl",
+       "sets": 4,
+       "repsMin": 8,
+       "repsMax": 12
+      },
+      {
+       "slug": "cable_biceps_21s",
+       "sets": 3,
+       "repsMin": 21,
+       "repsMax": 21
+      },
+      {
+       "slug": "skull_crusher",
+       "sets": 4,
+       "repsMin": 8,
+       "repsMax": 12
+      },
+      {
+       "slug": "triceps_pushdown",
+       "sets": 3,
+       "repsMin": 10,
+       "repsMax": 15
+      }
+     ]
+    }
+   ],
+   "placeholders": [],
+   "days_per_week": 5,
+   "slots": 22
+  },
+  {
+   "id": "prog_arnold",
+   "name_ar": "تقسيمة أرنولد",
+   "name_en": "Arnold Split",
+   "source": "Arnold Schwarzenegger, \"The New Encyclopedia of Modern Bodybuilding\" (six-day split)",
+   "scheme": "Six days: chest+back, shoulders+arms, legs, repeated. High volume, antagonist pairs.",
+   "progression": "Add weight when the top of the rep range is reached on all sets; keep rest short (60-90 s).",
+   "days": [
+    {
+     "name_ar": "صدر وظهر A",
+     "name_en": "Chest and back A",
+     "exercises": [
+      {
+       "slug": "barbell_bench_press",
+       "sets": 4,
+       "repsMin": 8,
+       "repsMax": 12
+      },
+      {
+       "slug": "barbell_row",
+       "sets": 4,
+       "repsMin": 8,
+       "repsMax": 12
+      },
+      {
+       "slug": "incline_dumbbell_press",
+       "sets": 4,
+       "repsMin": 8,
+       "repsMax": 12
+      },
+      {
+       "slug": "lat_pulldown",
+       "sets": 4,
+       "repsMin": 8,
+       "repsMax": 12
+      },
+      {
+       "slug": "cable_fly",
+       "sets": 3,
+       "repsMin": 12,
+       "repsMax": 15
+      }
+     ]
+    },
+    {
+     "name_ar": "كتف وذراعين A",
+     "name_en": "Shoulders and arms A",
+     "exercises": [
+      {
+       "slug": "dumbbell_shoulder_press",
+       "sets": 4,
+       "repsMin": 8,
+       "repsMax": 12
+      },
+      {
+       "slug": "lateral_raise",
+       "sets": 4,
+       "repsMin": 12,
+       "repsMax": 15
+      },
+      {
+       "slug": "barbell_curl",
+       "sets": 4,
+       "repsMin": 8,
+       "repsMax": 12
+      },
+      {
+       "slug": "skull_crusher",
+       "sets": 4,
+       "repsMin": 8,
+       "repsMax": 12
+      },
+      {
+       "slug": "face_pull",
+       "sets": 3,
+       "repsMin": 15,
+       "repsMax": 20
+      }
+     ]
+    },
+    {
+     "name_ar": "أرجل A",
+     "name_en": "Legs A",
+     "exercises": [
+      {
+       "slug": "back_squat",
+       "sets": 4,
+       "repsMin": 8,
+       "repsMax": 12
+      },
+      {
+       "slug": "leg_press",
+       "sets": 4,
+       "repsMin": 10,
+       "repsMax": 15
+      },
+      {
+       "slug": "leg_curl_lying",
+       "sets": 4,
+       "repsMin": 10,
+       "repsMax": 15
+      },
+      {
+       "slug": "standing_calf_raise",
+       "sets": 4,
+       "repsMin": 15,
+       "repsMax": 20
+      }
+     ]
+    },
+    {
+     "name_ar": "صدر وظهر B",
+     "name_en": "Chest and back B",
+     "exercises": [
+      {
+       "slug": "incline_barbell_press",
+       "sets": 4,
+       "repsMin": 8,
+       "repsMax": 12
+      },
+      {
+       "slug": "pullup",
+       "sets": 4,
+       "repsMin": 8,
+       "repsMax": 12
+      },
+      {
+       "slug": "dip_chest",
+       "sets": 3,
+       "repsMin": 10,
+       "repsMax": 15
+      },
+      {
+       "slug": "seated_cable_row",
+       "sets": 4,
+       "repsMin": 10,
+       "repsMax": 12
+      },
+      {
+       "slug": "cable_fly",
+       "sets": 3,
+       "repsMin": 15,
+       "repsMax": 20
+      }
+     ]
+    },
+    {
+     "name_ar": "كتف وذراعين B",
+     "name_en": "Shoulders and arms B",
+     "exercises": [
+      {
+       "slug": "overhead_press",
+       "sets": 4,
+       "repsMin": 8,
+       "repsMax": 12
+      },
+      {
+       "slug": "cable_lateral_raise",
+       "sets": 4,
+       "repsMin": 12,
+       "repsMax": 15
+      },
+      {
+       "slug": "cable_biceps_21s",
+       "sets": 3,
+       "repsMin": 21,
+       "repsMax": 21
+      },
+      {
+       "slug": "triceps_pushdown",
+       "sets": 4,
+       "repsMin": 10,
+       "repsMax": 15
+      }
+     ]
+    },
+    {
+     "name_ar": "أرجل B",
+     "name_en": "Legs B",
+     "exercises": [
+      {
+       "slug": "front_squat",
+       "sets": 4,
+       "repsMin": 8,
+       "repsMax": 12
+      },
+      {
+       "slug": "romanian_deadlift",
+       "sets": 4,
+       "repsMin": 10,
+       "repsMax": 12
+      },
+      {
+       "slug": "leg_extension",
+       "sets": 4,
+       "repsMin": 12,
+       "repsMax": 15
+      },
+      {
+       "slug": "seated_calf_raise",
+       "sets": 4,
+       "repsMin": 15,
+       "repsMax": 20
+      }
+     ]
+    }
+   ],
+   "placeholders": [],
+   "days_per_week": 6,
+   "rotation": "صدر+ظهر / كتف+ذراعين / أرجل ثم تكرارهم في نفس الأسبوع",
+   "slots": 27
+  },
+  {
+   "id": "prog_fullbody",
+   "name_ar": "الجسم كله",
+   "name_en": "Full Body",
+   "source": "Standard 3-day full-body program",
+   "scheme": "Three sessions a week, each one squat/hinge, push, pull and a single-joint finisher.",
+   "progression": "Linear: add 2.5 kg to each main lift every week while all sets of 8 are clean.",
+   "days": [
+    {
+     "name_ar": "الجسم كله A",
+     "name_en": "Full body A",
+     "exercises": [
+      {
+       "slug": "back_squat",
+       "sets": 3,
+       "repsMin": 5,
+       "repsMax": 8
+      },
+      {
+       "slug": "barbell_bench_press",
+       "sets": 3,
+       "repsMin": 5,
+       "repsMax": 8
+      },
+      {
+       "slug": "barbell_row",
+       "sets": 3,
+       "repsMin": 5,
+       "repsMax": 8
+      },
+      {
+       "slug": "lateral_raise",
+       "sets": 3,
+       "repsMin": 12,
+       "repsMax": 15
+      }
+     ]
+    },
+    {
+     "name_ar": "الجسم كله B",
+     "name_en": "Full body B",
+     "exercises": [
+      {
+       "slug": "deadlift",
+       "sets": 3,
+       "repsMin": 5,
+       "repsMax": 5
+      },
+      {
+       "slug": "overhead_press",
+       "sets": 3,
+       "repsMin": 5,
+       "repsMax": 8
+      },
+      {
+       "slug": "lat_pulldown",
+       "sets": 3,
+       "repsMin": 8,
+       "repsMax": 12
+      },
+      {
+       "slug": "leg_curl_lying",
+       "sets": 3,
+       "repsMin": 10,
+       "repsMax": 12
+      }
+     ]
+    },
+    {
+     "name_ar": "الجسم كله C",
+     "name_en": "Full body C",
+     "exercises": [
+      {
+       "slug": "front_squat",
+       "sets": 3,
+       "repsMin": 6,
+       "repsMax": 10
+      },
+      {
+       "slug": "incline_dumbbell_press",
+       "sets": 3,
+       "repsMin": 8,
+       "repsMax": 10
+      },
+      {
+       "slug": "seated_cable_row",
+       "sets": 3,
+       "repsMin": 8,
+       "repsMax": 12
+      },
+      {
+       "slug": "standing_calf_raise",
+       "sets": 3,
+       "repsMin": 12,
+       "repsMax": 15
+      }
+     ]
+    }
+   ],
+   "placeholders": [],
+   "days_per_week": 3,
+   "slots": 12
+  }
+ ],
+ "missing_exercise": {
+  "slug": "power_clean",
+  "ar": "باور كلين",
+  "en": "Power clean",
+  "primary": "upper_back",
+  "secondary": [
+   "glutes",
+   "hamstrings",
+   "quads",
+   "traps"
+  ],
+  "equipment": "barbell",
+  "pattern": "olympic_pull",
+  "mechanic": "compound",
+  "difficulty": 4,
+  "steps_ar": "ابدأ بالبار على الأرض، امسك أوسع من الكتف شوية. اسحب من الأرض بسرعة وأنت بتفرد الرجلين والظهر، ولما البار يوصل لمنتصف الفخذ اندفع بيه لفوق بكتفك ولف الكوع تحته بسرعة عشان تستقبله على كتفك الأمامي في وضع نصف سكوات.",
+  "steps_en": "Start with the bar on the floor, grip just outside the shoulders. Pull fast off the floor, extend hips and knees, and as the bar passes mid-thigh drive it up and whip the elbows under to catch it on the front of the shoulders in a quarter squat.",
+  "breath_ar": "شهيق قبل السحب، وزفير بعد ما تستقر في وضع الاستقبال.",
+  "breath_en": "Inhale before the pull, exhale once you are stable in the catch.",
+  "mistakes_ar": "السحب بالدراعين بدل الرجلين، وعدم لف الكوع تحت البار بسرعة، والاستقبال بظهر مقوّس.",
+  "mistakes_en": "Pulling with the arms instead of the legs, not whipping the elbows under fast enough, catching with an arched back.",
+  "why": "Starting Strength workout B is built on the power clean: 5 sets of 3. Without it the program is not the program."
+ }
+}
