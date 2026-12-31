@@ -9,7 +9,7 @@ class AppDatabase {
   AppDatabase._(this.db);
   final Database db;
 
-  static const int schemaVersion = 5;
+  static const int schemaVersion = 6;
   static const String _seedAsset = 'assets/seed/exercises.json';
   static const String _foodsAsset = 'assets/seed/foods.json';
   static const String _programsAsset = 'assets/seed/programs.json';
@@ -81,6 +81,17 @@ class AppDatabase {
       await step('CREATE TABLE IF NOT EXISTS food_servings ('
           'id TEXT PRIMARY KEY, food_id TEXT NOT NULL REFERENCES foods(id) ON DELETE CASCADE, '
           'label TEXT NOT NULL, grams REAL NOT NULL, sort INTEGER NOT NULL DEFAULT 0)');
+    }
+    if (from < 6) {
+      // Sleep stages and the source that measured them: a night is only worth
+      // charting when we know where its numbers came from.
+      await step('ALTER TABLE sleep_logs ADD COLUMN deep_min INTEGER NOT NULL DEFAULT 0');
+      await step('ALTER TABLE sleep_logs ADD COLUMN light_min INTEGER NOT NULL DEFAULT 0');
+      await step('ALTER TABLE sleep_logs ADD COLUMN rem_min INTEGER NOT NULL DEFAULT 0');
+      await step('ALTER TABLE sleep_logs ADD COLUMN awake_min INTEGER NOT NULL DEFAULT 0');
+      await step('ALTER TABLE sleep_logs ADD COLUMN in_bed_min INTEGER NOT NULL DEFAULT 0');
+      await step('ALTER TABLE sleep_logs ADD COLUMN efficiency INTEGER');
+      await step("ALTER TABLE sleep_logs ADD COLUMN source TEXT NOT NULL DEFAULT 'manual'");
     }
     if (from < 5) {
       // The ready-made program library: both names, both covers, and the
@@ -695,6 +706,13 @@ class AppDatabase {
       bedtime INTEGER,
       wake_time INTEGER,
       duration_min INTEGER,
+      deep_min INTEGER NOT NULL DEFAULT 0,
+      light_min INTEGER NOT NULL DEFAULT 0,
+      rem_min INTEGER NOT NULL DEFAULT 0,
+      awake_min INTEGER NOT NULL DEFAULT 0,
+      in_bed_min INTEGER NOT NULL DEFAULT 0,
+      efficiency INTEGER,
+      source TEXT NOT NULL DEFAULT 'manual',
       quality INTEGER,
       note TEXT
     )''',

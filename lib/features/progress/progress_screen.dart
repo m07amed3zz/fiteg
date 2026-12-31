@@ -3,11 +3,13 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/format/ar_num.dart';
+import '../../core/db/dao/sleep_dao.dart';
 import '../../core/providers.dart';
 import '../../core/theme/tokens.dart';
 import '../common/app_background.dart';
 import '../common/motion.dart';
 import '../common/ui.dart';
+import 'sleep_screen.dart';
 
 /// Training progress: weekly volume, personal records and recent sessions.
 class ProgressScreen extends ConsumerWidget {
@@ -46,6 +48,43 @@ child: Scaffold(
                       style: text.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
                     ),
                   ],
+                ),
+              ),
+              const SizedBox(height: Insets.m),
+              Reveal(
+                delay: 30,
+                child: Consumer(
+                  builder: (context, ref, _) {
+                    final nights = ref.watch(sleepNightsProvider).asData?.value ?? const <SleepNight>[];
+                    final last = nights.isEmpty ? null : nights.last;
+                    return AppCard(
+                      onTap: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(builder: (_) => const SleepScreen()),
+                      ),
+                      padding: const EdgeInsets.all(Insets.l),
+                      child: Row(
+                        children: [
+                          IconBadge(icon: LucideIcons.timer, color: scheme.primary),
+                          const SizedBox(width: Insets.m),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text('النوم', style: text.titleSmall),
+                                Text(
+                                  last == null
+                                      ? 'لسه مفيش ليالي مسجلة'
+                                      : 'آخر ليلة ${last.sleepMin ~/ 60} س ${(last.sleepMin % 60).toString().padLeft(2, '0')} د · كفاءة ${last.efficiency ?? 0}%',
+                                  style: text.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
+                                ),
+                              ],
+                            ),
+                          ),
+                          Icon(LucideIcons.chevronLeft, size: 18, color: scheme.onSurfaceVariant),
+                        ],
+                      ),
+                    );
+                  },
                 ),
               ),
               const SizedBox(height: Insets.l),

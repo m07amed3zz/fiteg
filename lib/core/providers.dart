@@ -7,6 +7,7 @@ import 'db/dao/nutrition_dao.dart';
 import 'db/dao/profile_dao.dart';
 import 'db/dao/program_dao.dart';
 import 'db/dao/session_dao.dart';
+import 'db/dao/sleep_dao.dart';
 import 'db/dao/settings_dao.dart';
 import '../features/exercises/library_scope.dart';
 import 'models/models.dart';
@@ -118,6 +119,11 @@ final nutritionDayProvider = FutureProvider.family<DayTotals, DateTime>(
 final foodSearchProvider = FutureProvider.family<List<Food>, String>((ref, q) => ref.watch(nutritionDaoProvider).searchFoods(q));
 
 final sessionDaoProvider = Provider<SessionDao>((ref) => SessionDao(ref.watch(appDatabaseProvider)));
+
+final sleepDaoProvider = Provider<SleepDao>((ref) => SleepDao(ref.watch(appDatabaseProvider)));
+
+/// The last seven nights, oldest first. Empty until something measures a night.
+final sleepNightsProvider = FutureProvider<List<SleepNight>>((ref) => ref.watch(sleepDaoProvider).recent(7));
 
 /// The workout in progress, if any. Re-read after every write so the UI and
 /// the database never drift apart.
