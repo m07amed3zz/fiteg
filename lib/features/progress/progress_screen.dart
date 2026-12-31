@@ -3,6 +3,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/format/ar_num.dart';
+import '../../core/db/dao/activity_dao.dart';
 import '../../core/db/dao/sleep_dao.dart';
 import '../../core/providers.dart';
 import '../../core/theme/tokens.dart';
@@ -10,6 +11,7 @@ import '../common/app_background.dart';
 import '../common/motion.dart';
 import '../common/ui.dart';
 import 'sleep_screen.dart';
+import 'walk_screen.dart';
 
 /// Training progress: weekly volume, personal records and recent sessions.
 class ProgressScreen extends ConsumerWidget {
@@ -75,6 +77,44 @@ child: Scaffold(
                                   last == null
                                       ? 'لسه مفيش ليالي مسجلة'
                                       : 'آخر ليلة ${last.sleepMin ~/ 60} س ${(last.sleepMin % 60).toString().padLeft(2, '0')} د · كفاءة ${last.efficiency ?? 0}%',
+                                  style: text.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
+                                ),
+                              ],
+                            ),
+                          ),
+                          Icon(LucideIcons.chevronLeft, size: 18, color: scheme.onSurfaceVariant),
+                        ],
+                      ),
+                    );
+                  },
+                ),
+              ),
+              const SizedBox(height: Insets.s),
+              Reveal(
+                delay: 35,
+                child: Consumer(
+                  builder: (context, ref, _) {
+                    final days = ref.watch(activityDaysProvider).asData?.value ?? const <ActivityDay>[];
+                    final todayKey = ActivityDao.keyFor(DateTime.now());
+                    final today = days.where((d) => d.dateKey == todayKey).firstOrNull;
+                    return AppCard(
+                      onTap: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(builder: (_) => const WalkScreen()),
+                      ),
+                      padding: const EdgeInsets.all(Insets.l),
+                      child: Row(
+                        children: [
+                          IconBadge(icon: LucideIcons.personStanding, color: scheme.primary),
+                          const SizedBox(width: Insets.m),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text('المشي والجري', style: text.titleSmall),
+                                Text(
+                                  today == null || today.steps == 0
+                                      ? 'لسه مفيش خطوات النهارده'
+                                      : '${today.steps} خطوة النهارده · ${(today.distanceM / 1000).toStringAsFixed(1)} كم تقديري',
                                   style: text.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
                                 ),
                               ],

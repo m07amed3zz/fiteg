@@ -9,7 +9,7 @@ class AppDatabase {
   AppDatabase._(this.db);
   final Database db;
 
-  static const int schemaVersion = 6;
+  static const int schemaVersion = 7;
   static const String _seedAsset = 'assets/seed/exercises.json';
   static const String _foodsAsset = 'assets/seed/foods.json';
   static const String _programsAsset = 'assets/seed/programs.json';
@@ -81,6 +81,16 @@ class AppDatabase {
       await step('CREATE TABLE IF NOT EXISTS food_servings ('
           'id TEXT PRIMARY KEY, food_id TEXT NOT NULL REFERENCES foods(id) ON DELETE CASCADE, '
           'label TEXT NOT NULL, grams REAL NOT NULL, sort INTEGER NOT NULL DEFAULT 0)');
+    }
+    if (from < 7) {
+      // Walking and running: one row per day, plus the sessions started here.
+      await step('CREATE TABLE IF NOT EXISTS activity_days ('
+          'date_key TEXT PRIMARY KEY, steps INTEGER NOT NULL DEFAULT 0, '
+          'distance_m REAL NOT NULL DEFAULT 0, active_min INTEGER NOT NULL DEFAULT 0, '
+          "kcal INTEGER NOT NULL DEFAULT 0, source TEXT NOT NULL DEFAULT 'manual')");
+      await step('CREATE TABLE IF NOT EXISTS walk_sessions ('
+          'id TEXT PRIMARY KEY, started_at INTEGER NOT NULL, minutes INTEGER NOT NULL DEFAULT 0, '
+          "distance_m REAL NOT NULL DEFAULT 0, kind TEXT NOT NULL DEFAULT 'walk')");
     }
     if (from < 6) {
       // Sleep stages and the source that measured them: a night is only worth
@@ -699,6 +709,21 @@ class AppDatabase {
       taken_at INTEGER NOT NULL,
       file_path TEXT NOT NULL,
       note TEXT
+    )''',
+    '''CREATE TABLE activity_days (
+      date_key TEXT PRIMARY KEY,
+      steps INTEGER NOT NULL DEFAULT 0,
+      distance_m REAL NOT NULL DEFAULT 0,
+      active_min INTEGER NOT NULL DEFAULT 0,
+      kcal INTEGER NOT NULL DEFAULT 0,
+      source TEXT NOT NULL DEFAULT 'manual'
+    )''',
+    '''CREATE TABLE walk_sessions (
+      id TEXT PRIMARY KEY,
+      started_at INTEGER NOT NULL,
+      minutes INTEGER NOT NULL DEFAULT 0,
+      distance_m REAL NOT NULL DEFAULT 0,
+      kind TEXT NOT NULL DEFAULT 'walk'
     )''',
     '''CREATE TABLE sleep_logs (
       id TEXT PRIMARY KEY,
