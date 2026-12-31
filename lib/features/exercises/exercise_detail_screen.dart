@@ -355,7 +355,7 @@ final AssetExerciseDataSource _e3dSource = AssetExerciseDataSource(prefix: 'asse
 /// rest fall back to the clip frames the media pack already ships.
 String? _phaseArt(Exercise exercise, int index) {
   if (kE3dExerciseIds[exercise.slug] != null) {
-    return 'assets/media/e3d_frames/${exercise.slug}_$index.png';
+    return 'assets/media/e3d_frames/${exercise.slug}_$index.webp';
   }
   return DemoDb.frameAt(exercise.slug, index);
 }

@@ -40,6 +40,8 @@ jobs:
           PYEOF
       - name: Capture the screens
         run: |
+          flutter test test/e3d_frames_test.dart || true
+          python3 tools/compress_e3d_frames.py
           flutter test test/shot_screens_test.dart --update-goldens
           flutter test test/shot_phases_test.dart --update-goldens
           flutter test test/shot_set_dialog_test.dart --update-goldens

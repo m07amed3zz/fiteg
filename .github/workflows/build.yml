@@ -76,6 +76,7 @@ jobs:
         timeout-minutes: 25
         run: |
           flutter test test/e3d_frames_test.dart
+          python3 tools/compress_e3d_frames.py
           ls assets/media/e3d_frames | wc -l
           ls assets/media/e3d_thumbs | wc -l
 
