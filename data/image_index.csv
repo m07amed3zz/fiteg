@@ -51,7 +51,7 @@
 50,كيتل بل سوينج,Kettlebell swing,kettlebell_swing,موجودة,050_كيتل_بل_سوينج.gif
 51,ثراستر بالدمبل,Dumbbell thruster,thruster_dumbbell,ناقصة,
 52,نتر الدمبل,Dumbbell clean,clean_dumbbell,موجودة,052_نتر_الدمبل.gif
-53,رفع كتف بقبضة واسعة,Snatch-grip shrug,snatch_grip_shrug,ناقصة,
+53,رفع كتف بقبضة واسعة,Snatch-grip shrug,snatch_grip_shrug,موجودة,snatch_grip_shrug.gif
 54,بنش بتوقف,Paused bench press,paused_bench,موجودة,054_بنش_بتوقف.gif
 55,سحب واسع على البنش,Wide-grip cable row,cable_bench_row_wide,موجودة,055_سحب_واسع_على_البنش.gif
 56,سحب راكع بالكابل,Kneeling cable row,cable_row_kneeling,موجودة,cable_row_kneeling.gif
@@ -136,7 +136,7 @@
 135,سحب من الراك,Rack pull,rack_pull,موجودة,135_سحب_من_الراك.gif
 136,ثني أرجل قاعد,Seated leg curl,seated_leg_curl,موجودة,136_ثني_أرجل_قاعد.gif
 137,جسر المؤخرة,Glute bridge,glute_bridge,موجودة,137_جسر_المؤخرة.gif
-138,نورديك كيرل,Nordic hamstring curl,nordic_curl,ناقصة,
+138,نورديك كيرل,Nordic hamstring curl,nordic_curl,موجودة,nordic_curl.gif
 139,ضربة خلفية بالكابل,Cable glute kickback,cable_kickback,موجودة,139_ضربة_خلفية_بالكابل.gif
 140,رفع سمانة على جهاز الأرجل,Calf raise on leg press,calf_press_leg_press,موجودة,140_رفع_سمانة_على_جهاز_الأرجل.gif
 141,ضغط لاندمين,Landmine press,landmine_press,ناقصة,
@@ -168,7 +168,7 @@
 167,سكوات سميث,Smith machine squat,smith_squat,موجودة,167_سكوات_سميث.gif
 168,رفع كتف على بنش مايل,Incline bench shrug,dumbbell_shrug_incline,موجودة,168_رفع_كتف_على_بنش_مايل.gif
 169,ضغط قبضة ضيقة,Close-grip push-up,close_grip_pushup,موجودة,close_grip_pushup.gif
-170,طعن للخلف,Reverse lunge,reverse_lunge,ناقصة,
+170,طعن للخلف,Reverse lunge,reverse_lunge,موجودة,reverse_lunge.gif
 171,دفع حوض برجل واحدة,Single-leg hip thrust,hip_thrust_single_leg,موجودة,171_دفع_حوض_برجل_واحدة.gif
 172,سحب الحبل بين الرجلين,Cable pull-through,cable_pull_through,موجودة,172_سحب_الحبل_بين_الرجلين.gif
 173,سحب أرضي بذراع واحدة,Single-arm seated row,seated_row_single_arm,موجودة,173_سحب_أرضي_بذراع_واحدة.gif
@@ -227,11 +227,11 @@
 226,سحب دمبل منحني,Dumbbell Bent Over Row,wg_dumbbell_bent_over_row,موجودة,226_سحب_دمبل_منحني.gif
 227,عقلة بوزن,Weighted Pull-up,wg_weighted_pull_up,موجودة,227_عقلة_بوزن.gif
 228,بايسبس كيرل,Dumbbell seated curl,wg_bicep_curl,موجودة,228_بايسبس_كيرل.gif
-229,جري,Running,wg_running,ناقصة,
+229,جري,Running,wg_running,موجودة,wg_running.gif
 230,مشي,Walking,wg_walking,موجودة,230_مشي.gif
-231,دراجة,Cycling,wg_cycling,ناقصة,
+231,دراجة,Cycling,wg_cycling,موجودة,wg_cycling.gif
 232,تجديف,Rowing,wg_rowing,ناقصة,
-233,جهاز السلالم,Stair Climber,wg_stair_climber,ناقصة,
+233,جهاز السلالم,Stair Climber,wg_stair_climber,موجودة,wg_stair_climber.gif
 234,بنش مقلوب بالدمبل,Decline Dumbbell Press,wg_decline_dumbbell_press,موجودة,234_بنش_مقلوب_بالدمبل.gif
 235,غطس بوزن,Weighted Dip,wg_weighted_dip,موجودة,wg_weighted_dip.gif
 236,ضغط كتف واقف بالدمبل,Standing Dumbbell Press,wg_standing_dumbbell_press,موجودة,236_ضغط_كتف_واقف_بالدمبل.gif
@@ -271,23 +271,23 @@
 270,هامر بالحبل,Rope Hammer Curl,wg_rope_hammer_curl,موجودة,270_هامر_بالحبل.gif
 271,سكل كراشر بدمبلين,Two Dumbbell Skullcrusher,wg_dumbbell_skull_crusher,موجودة,271_سكل_كراشر_بدمبلين.gif
 272,سكل كراشر بدمبل واحد,Single Dumbbell Skullcrusher,wg_single_dumbbell_skullcrusher,موجودة,272_سكل_كراشر_بدمبل_واحد.gif
-273,تمديد الرسغ,Wrist Extension,wg_wrist_extension,ناقصة,
+273,تمديد الرسغ,Wrist Extension,wg_wrist_extension,موجودة,wg_wrist_extension.gif
 274,كرنش,Tuck crunch,wg_crunch,موجودة,274_كرنش.gif
 275,كرنش عكسي,Reverse Crunch,wg_reverse_crunch,موجودة,275_كرنش_عكسي.gif
 276,كرنش الدراجة,Bicycle Crunch,wg_bicycle_crunch,موجودة,276_كرنش_الدراجة.gif
 277,متسلق الجبال,Mountain Climber,wg_mountain_climber,موجودة,277_متسلق_الجبال.gif
 278,ضغط بالوف نصف راكع,Half-Kneeling Pallof Press,wg_half_kneeling_pallof_press,ناقصة,
 279,ثبات بالوف بالكابل,Cable Pallof Hold,wg_cable_pallof_hold,ناقصة,
-280,رفع ركبة على كرسي الكابتن,Captain's Chair Knee Raise,wg_captains_chair_knee_raise,ناقصة,
+280,رفع ركبة على كرسي الكابتن,Captain's Chair Knee Raise,wg_captains_chair_knee_raise,موجودة,wg_captains_chair_knee_raise.gif
 281,جلوس مقلوب,Decline Sit-Up,wg_decline_sit_up,موجودة,281_جلوس_مقلوب.gif
 282,كرنش بوزن,Weighted Crunch,wg_weighted_crunch,موجودة,282_كرنش_بوزن.gif
 283,لف روسي بوزن,Weighted Russian Twist,wg_weighted_russian_twist,موجودة,283_لف_روسي_بوزن.gif
 284,جهاز الإليبتكال,Elliptical,wg_elliptical,موجودة,wg_elliptical.gif
 285,سباحة,Swimming,wg_swimming,ناقصة,
 286,دراجة أسولت,Assault Bike,wg_assault_bike,ناقصة,
-287,جهاز سكي إرج,SkiErg,wg_skierg,ناقصة,
+287,جهاز سكي إرج,SkiErg,wg_skierg,موجودة,wg_skierg.gif
 288,هايكنج,Hiking,wg_hiking,ناقصة,
-289,حبال القتال,Battle Ropes,wg_battle_ropes,ناقصة,
+289,حبال القتال,Battle Ropes,wg_battle_ropes,موجودة,wg_battle_ropes.gif
 290,ضغط على الركب,Knee Push-up,wg_knee_push_up,موجودة,290_ضغط_على_الركب.gif
 291,ضغط واسع,Wide Push-up,wg_wide_push_up,موجودة,291_ضغط_واسع.gif
 292,ضغط بايك بقدم مرفوعة,Feet-Elevated Pike Push-up,wg_feet_elevated_pike_push_up,موجودة,292_ضغط_بايك_بقدم_مرفوعة.gif
@@ -345,7 +345,7 @@
 344,في أب,V-Up,wg_v_up,موجودة,wg_v_up.gif
 345,رفرفة الأرجل,Flutter Kick,wg_flutter_kick,موجودة,wg_flutter_kick.gif
 346,لمس الأصابع,Toe Touch,wg_toe_touch,موجودة,346_لمس_الأصابع.gif
-347,لمس الكعب,Heel Tap,wg_heel_tap,ناقصة,
+347,لمس الكعب,Heel Tap,wg_heel_tap,موجودة,wg_heel_tap.gif
 348,بلانك بلمس الكتف,Plank Shoulder Tap,wg_plank_shoulder_tap,موجودة,348_بلانك_بلمس_الكتف.gif
 349,بلانك بالنط,Plank Jack,wg_plank_jack,ناقصة,
 350,بلانك الدب,Bear Plank,wg_bear_plank,ناقصة,
@@ -367,7 +367,7 @@
 366,دوائر الدراعين,Arm Circles,wg_arm_circles,ناقصة,
 367,أفضل تمدد في العالم,World's Greatest Stretch,wg_worlds_greatest_stretch,موجودة,367_أفضل_تمدد_في_العالم.gif
 368,تمرين أرجل حرة,Leg Swings,wg_leg_swings_stretch,ناقصة,
-369,لف الجذع,Torso Twists,wg_torso_twist_stretch,ناقصة,
+369,لف الجذع,Torso Twists,wg_torso_twist_stretch,موجودة,wg_torso_twist_stretch.gif
 370,تمدد صدر على الباب,Doorway Chest Stretch,wg_doorway_chest_stretch,موجودة,370_تمدد_صدر_على_الباب.gif
 371,وضعية الطفل,Child's Pose,wg_childs_pose,ناقصة,
 372,تمدد ثني الحوض راكع,Kneeling Hip Flexor Stretch,wg_kneeling_hip_flexor_stretch,موجودة,372_تمدد_ثني_الحوض_راكع.gif

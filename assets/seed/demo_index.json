@@ -289,6 +289,18 @@
   "hyperextension_45": "assets/media/edb/hyperextension_45.gif",
   "leg_press_calf_single": "assets/media/edb/leg_press_calf_single.gif",
   "dumbbell_scapular_shrug": "assets/media/edb/dumbbell_scapular_shrug.gif",
-  "wg_glute_focused_back_extension": "assets/media/edb/wg_glute_focused_back_extension.gif"
+  "wg_glute_focused_back_extension": "assets/media/edb/wg_glute_focused_back_extension.gif",
+  "snatch_grip_shrug": "assets/media/edb/snatch_grip_shrug.gif",
+  "nordic_curl": "assets/media/edb/nordic_curl.gif",
+  "reverse_lunge": "assets/media/edb/reverse_lunge.gif",
+  "wg_running": "assets/media/edb/wg_running.gif",
+  "wg_cycling": "assets/media/edb/wg_cycling.gif",
+  "wg_stair_climber": "assets/media/edb/wg_stair_climber.gif",
+  "wg_wrist_extension": "assets/media/edb/wg_wrist_extension.gif",
+  "wg_captains_chair_knee_raise": "assets/media/edb/wg_captains_chair_knee_raise.gif",
+  "wg_skierg": "assets/media/edb/wg_skierg.gif",
+  "wg_battle_ropes": "assets/media/edb/wg_battle_ropes.gif",
+  "wg_heel_tap": "assets/media/edb/wg_heel_tap.gif",
+  "wg_torso_twist_stretch": "assets/media/edb/wg_torso_twist_stretch.gif"
  }
 }
