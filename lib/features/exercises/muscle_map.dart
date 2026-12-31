@@ -5,6 +5,20 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/theme/tokens.dart';
 import 'body_paths.dart';
 
+/// Data codes the drawing has no separate shape for, folded onto the nearest
+/// shape it does have. The highlight is still anatomically right: the lats are
+/// drawn as part of the upper-back block, the side delt as part of the shoulder.
+const Map<String, String> kMuscleAliases = {
+  'lats': 'upper_back',
+  'shoulders_side': 'shoulders_front',
+  'adductors': 'abductors',
+};
+
+/// Targets that are not muscles at all: a body map would say nothing about them.
+const Set<String> kNonMuscleTargets = {'cardio', 'mobility'};
+
+bool isMuscleTarget(String code) => !kNonMuscleTargets.contains(code);
+
 /// The muscles an exercise trains, on a real anatomy outline.
 ///
 /// The two figures come from react-body-highlighter (MIT): its SVG polygon
@@ -194,6 +208,8 @@ class _BodyPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final frame = _frameFor(paths, size);
+    final primaryKey = kMuscleAliases[primary] ?? primary;
+    final secondaryKeys = {for (final c in secondary) kMuscleAliases[c] ?? c};
 
     final stroke = Paint()
       ..style = PaintingStyle.stroke
@@ -207,9 +223,9 @@ class _BodyPainter extends CustomPainter {
 
     paths.forEach((code, polygons) {
       final fill = Paint()..style = PaintingStyle.fill;
-      if (code == primary) {
+      if (code == primaryKey) {
         fill.color = primaryColor.withValues(alpha: 0.55 + 0.45 * highlight);
-      } else if (secondary.contains(code)) {
+      } else if (secondaryKeys.contains(code)) {
         fill.color = secondaryColor.withValues(alpha: 0.9 * highlight);
       } else {
         fill.color = base;
@@ -224,7 +240,7 @@ class _BodyPainter extends CustomPainter {
         path.close();
         canvas.drawPath(path, fill);
         canvas.drawPath(path, stroke);
-        if (code == primary) canvas.drawPath(path, selectedStroke);
+        if (code == primaryKey) canvas.drawPath(path, selectedStroke);
       }
     });
   }

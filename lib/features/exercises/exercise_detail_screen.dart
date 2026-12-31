@@ -16,6 +16,8 @@ import '../sessions/session_screen.dart';
 import 'art_frames.dart';
 import 'demo_db.dart';
 import 'exercise_art_fallback.dart';
+import 'anatomy_map.dart';
+import 'muscle_map.dart';
 import 'repdb.dart';
 
 /// One exercise, laid out the way the mockup showed it: the clip on top, the
@@ -153,37 +155,30 @@ class ExerciseDetailScreen extends ConsumerWidget {
                   padding: const EdgeInsets.all(Insets.m),
                   child: Column(
                     children: [
-                      RepDbMuscleMap(
-                        primary: e.primaryMuscle,
-                        secondary: e.secondaryMuscles,
-                        primaryColor: primaryTone,
-                        secondaryColor: secondaryTone,
-                        height: 250,
-                      ),
+                      if (isMuscleTarget(e.primaryMuscle))
+                        AnatomyMap(
+                          primary: e.primaryMuscle,
+                          secondary: e.secondaryMuscles,
+                          primaryColor: primaryTone,
+                          secondaryColor: secondaryTone,
+                          height: 250,
+                        )
+                      else
+                        _NoMuscleBlock(kind: e.primaryMuscle, isArabic: isArabic),
                       const SizedBox(height: Insets.s),
-                      _MuscleRow(
-                        tone: primaryTone,
-                        label: isArabic ? 'أساسية' : 'Primary',
-                        name: _muscle(e.primaryMuscle, muscles, isArabic),
-                        tinted: RepDb.hasLayerFor(e.primaryMuscle),
-                      ),
-                      for (final m in e.secondaryMuscles.take(3))
+                      if (isMuscleTarget(e.primaryMuscle)) ...[
                         _MuscleRow(
-                          tone: secondaryTone,
-                          label: isArabic ? 'ثانوية' : 'Secondary',
-                          name: _muscle(m, muscles, isArabic),
-                          tinted: RepDb.hasLayerFor(m),
+                          tone: primaryTone,
+                          label: isArabic ? 'أساسية' : 'Primary',
+                          name: _muscle(e.primaryMuscle, muscles, isArabic),
                         ),
-                      if (RepDb.anyUntinted([e.primaryMuscle, ...e.secondaryMuscles]))
-                        Padding(
-                          padding: const EdgeInsets.only(top: 6),
-                          child: Text(
-                            isArabic
-                                ? 'النقطة الرمادية = عضلة مستهدفة لكن الرسم لا يلوّنها.'
-                                : 'Grey dot: a target muscle the drawing cannot colour.',
-                            style: text.labelSmall?.copyWith(color: scheme.onSurfaceVariant, letterSpacing: 0),
+                        for (final m in e.secondaryMuscles.take(3))
+                          _MuscleRow(
+                            tone: secondaryTone,
+                            label: isArabic ? 'ثانوية' : 'Secondary',
+                            name: _muscle(m, muscles, isArabic),
                           ),
-                        ),
+                      ],
                     ],
                   ),
                 ),
@@ -624,12 +619,62 @@ class _PhaseCard extends StatelessWidget {
   }
 }
 
+/// A movement whose target is not a muscle. A body map would be a lie here, so
+/// the card says plainly what the session trains instead of drawing nothing.
+class _NoMuscleBlock extends StatelessWidget {
+  const _NoMuscleBlock({required this.kind, required this.isArabic});
+
+  final String kind;
+  final bool isArabic;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final text = Theme.of(context).textTheme;
+    final flexibility = kind == 'mobility';
+    final title = flexibility
+        ? (isArabic ? 'تمرين مرونة' : 'Flexibility work')
+        : (isArabic ? 'تمرين لياقة قلبية' : 'Cardio work');
+    final body = flexibility
+        ? (isArabic ? 'مش بيستهدف عضلة معيّنة — بيوسّع المدى الحركي.' : 'It does not target one muscle; it widens your range of motion.')
+        : (isArabic ? 'مش بيستهدف عضلة معيّنة — بيشتغل على القلب والتنفس.' : 'It does not target one muscle; it trains the heart and breathing.');
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: Insets.m, vertical: Insets.l),
+      decoration: BoxDecoration(
+        color: scheme.surfaceContainerHighest.withValues(alpha: 0.45),
+        borderRadius: BorderRadius.circular(Radii.card),
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 44,
+            height: 44,
+            decoration: BoxDecoration(color: scheme.surface, shape: BoxShape.circle),
+            child: Icon(flexibility ? LucideIcons.stretchHorizontal : LucideIcons.heartPulse,
+                size: 22, color: scheme.onSurfaceVariant),
+          ),
+          const SizedBox(width: Insets.m),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(title, style: text.titleSmall?.copyWith(color: scheme.onSurface)),
+                const SizedBox(height: 2),
+                Text(body, style: text.bodySmall?.copyWith(color: scheme.onSurfaceVariant)),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class _MuscleRow extends StatelessWidget {
-  const _MuscleRow({required this.tone, required this.label, required this.name, this.tinted = true});
+  const _MuscleRow({required this.tone, required this.label, required this.name});
   final Color tone;
   final String label;
   final String name;
-  final bool tinted;
 
   @override
   Widget build(BuildContext context) {
@@ -644,11 +689,11 @@ class _MuscleRow extends StatelessWidget {
             height: 9,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: tinted ? tone : scheme.onSurfaceVariant.withValues(alpha: 0.45),
+              color: tone,
             ),
           ),
           const SizedBox(width: 8),
-          Text(label, style: text.labelMedium?.copyWith(letterSpacing: 0, color: tinted ? tone : scheme.onSurfaceVariant)),
+          Text(label, style: text.labelMedium?.copyWith(letterSpacing: 0, color: tone)),
           const SizedBox(width: 8),
           Expanded(
             child: Text(

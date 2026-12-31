@@ -1,0 +1,53 @@
+{
+ "source": "Open-Muscle-Map (MIT)",
+ "size": 900,
+ "views": {
+  "front": [
+   "anterior_deltoid",
+   "biceps_brachii",
+   "brachialis",
+   "external_oblique",
+   "fibularis_group",
+   "forearm_flexors",
+   "gastrocnemius",
+   "hip_adductors",
+   "iliopsoas",
+   "lateral_deltoid",
+   "patella_region",
+   "patellar_tendon_region",
+   "pectoralis_major",
+   "rectus_abdominis",
+   "rectus_femoris",
+   "sartorius",
+   "serratus_anterior",
+   "soleus",
+   "sternocleidomastoid",
+   "tensor_fasciae_latae",
+   "tibialis_anterior",
+   "trapezius",
+   "vastus_lateralis",
+   "vastus_medialis"
+  ],
+  "rear": [
+   "achilles_tendon",
+   "biceps_femoris",
+   "erector_spinae",
+   "external_oblique",
+   "forearm_extensors",
+   "gastrocnemius",
+   "gluteus_maximus",
+   "gluteus_medius",
+   "hip_adductors",
+   "iliotibial_tract",
+   "lateral_deltoid",
+   "latissimus_dorsi",
+   "medial_hamstrings",
+   "popliteal_region",
+   "posterior_deltoid",
+   "posterior_rotator_cuff",
+   "soleus",
+   "trapezius",
+   "triceps_brachii"
+  ]
+ }
+}

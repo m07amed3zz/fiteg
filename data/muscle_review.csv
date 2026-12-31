@@ -1,0 +1,119 @@
+num,ar,en,ours_primary,ours_secondary,theirs_primary,theirs_secondary,matched_by,verdict
+22,سحب كابل من فوق,Standing cable pullover,lats,abs triceps,abs,shoulders_front,review,needs_review
+32,النط على صندوق,Box jump,quads,glutes calves,hamstrings,abductors adductors calves glutes quads,review,needs_review
+42,بايسبس عكسي قاعد,Seated reverse curl,forearms,biceps,hamstrings,,review,needs_review
+45,رفرفة خلفية كابل بذراع واحدة,Single-arm cable reverse fly,shoulders_rear,,chest,,review,needs_review
+51,ثراستر بالدمبل,Dumbbell thruster,quads,shoulders_front glutes,quads,calves glutes hamstrings,review,needs_review
+60,سكل كراشر على بنش مايل,Incline skull crusher,triceps,,triceps,,review,needs_review
+89,رفرفة خلفية بالدمبل,Bent-over dumbbell reverse fly,shoulders_rear,upper_back,upper_back,biceps lats shoulders_front,review,needs_review
+105,المشي بالدمبل,Farmer's carry,forearms,traps abs glutes,forearms,abs glutes hamstrings lower_back quads traps,review,needs_review
+111,تمديد أسفل الظهر,Back extension,lower_back,glutes hamstrings,quads,,review,needs_review
+127,ثني الرقبة,Neck curl,traps,,traps,,review,needs_review
+141,ضغط لاندمين,Landmine press,shoulders_front,chest triceps abs,chest,shoulders_front triceps,review,needs_review
+144,رفرفة أمامية بالكابل,Cable front raise,shoulders_front,,chest,,review,needs_review
+162,تعليق على البار,Dead hang,forearms,lats traps,abs,,review,needs_review
+168,رفع كتف على بنش مايل,Incline bench shrug,traps,upper_back,upper_back,lats shoulders_front,review,needs_review
+170,طعن للخلف,Reverse lunge,quads,glutes hamstrings,shoulders_front,,review,needs_review
+183,ميل جانبي بالكابل,Cable side bend,obliques,abs,abs,lower_back,review,needs_review
+193,ثني الأصابع بطبق,Plate pinch hold,forearms,,forearms,,review,needs_review
+203,مشي المزارع بالكيتل,Kettlebell farmer walk,forearms,traps abs glutes,abs,hamstrings shoulders_front,review,needs_review
+208,سحب عالي للكتف الخلفي,High rear-delt row,shoulders_rear,upper_back traps,shoulders_front,biceps lats upper_back,review,needs_review
+221,رفعة ميتة بحقيبة,Suitcase deadlift,obliques,glutes lower_back,quads,forearms glutes hamstrings lower_back traps,review,needs_review
+229,جري,Running,quads,cardio,quads,hamstrings calves shoulders_front traps,review,needs_review
+233,جهاز السلالم,Stair Climber,quads,cardio,quads,chest hamstrings shoulders_front,review,needs_review
+254,ضربة مؤخرة بالجهاز,Machine Glute Kickback,glutes,hamstrings,glutes,hamstrings,review,needs_review
+258,طعن خلفي سميث,Smith Machine Reverse Lunge,quads,glutes hamstrings abs,calves,,review,needs_review
+266,سكوات لاندمين,Landmine Squat,quads,glutes abs,abs,glutes lower_back shoulders_front,review,needs_review
+272,سكل كراشر بدمبل واحد,Single Dumbbell Skullcrusher,triceps,shoulders_front,shoulders_front,forearms traps,review,needs_review
+284,جهاز الإليبتكال,Elliptical,quads,cardio,quads,calves glutes hamstrings,review,needs_review
+318,طعن جانبي,Lateral Lunge,quads,glutes hamstrings abs,adductors,abductors calves glutes hamstrings quads,review,needs_review
+328,مشي الفخذ الخلفي نائم,Lying Hamstring Walkout,hamstrings,glutes abs,hamstrings,calves,review,needs_review
+338,تبعيد الفخذ واقف بالمطاط,Banded Standing Hip Abduction,glutes,abs,adductors,,review,needs_review
+339,تبعيد الفخذ قاعد بالمطاط,Banded Seated Hip Abduction,glutes,abs,adductors,,review,needs_review
+381,دفع ترايسبس بذراع واحدة بالكابل,Single-arm cable pushdown,triceps,,chest,,review,needs_review
+6,جهاز الفراشة,Pec deck machine,chest,shoulders_front,,,,no_match
+8,غطس على المتوازي للصدر,Chest dip,chest,triceps shoulders_front,,,,no_match
+34,مشي على مشاية مايلة,Incline treadmill walk,glutes,calves quads,,,,no_match
+41,بايسبس 21,Cable 21s,biceps,,,,,no_match
+49,دوران الكتف الخارجي,External shoulder rotation,shoulders_rear,,,,,no_match
+55,سحب واسع على البنش,Wide-grip cable row,upper_back,lats shoulders_rear,,,,no_match
+63,سحب من فوق بالجهاز,Machine pullover,lats,chest,,,,no_match
+66,طعن متقاطع,Curtsy lunge,glutes,quads adductors,,,,no_match
+67,رفع الحوض برجل واحدة على البنش,Single-leg hip thrust (bench),glutes,abs hamstrings,,,,no_match
+68,دفع حوض بالمطاط,Band Hip Thrusts On Knees,glutes,hamstrings,,,,no_match
+69,سحب بين الرجلين برجل واحدة,Single-leg cable pull-through,hamstrings,glutes abs,,,,no_match
+72,بلانك بوزن,Weighted plank,abs,obliques glutes,,,,no_match
+73,ثبات الجسم المجوف,Hollow body hold,abs,obliques quads,,,,no_match
+82,تبعيد الفخذ بالجهاز,Hip abduction machine,glutes,abductors,,,,no_match
+90,سحب رأسي ضيق,Cable upright row,shoulders_side,traps shoulders_rear,,,,no_match
+103,غطس على المتوازي للترايسبس,Triceps dip,triceps,chest shoulders_front,,,,no_match
+109,بلانك جانبي,Side plank,obliques,abs glutes,,,,no_match
+124,قطع الخشب بالكابل,Cable woodchopper,obliques,abs shoulders_front,,,,no_match
+126,عجلة البطن,Ab wheel rollout,abs,obliques lats,,,,no_match
+128,فراشة عكسية,Reverse pec deck,shoulders_rear,upper_back,,,,no_match
+147,الجلوس على الحيطة,Wall sit,quads,glutes,,,,no_match
+156,الوقوف على اليدين,Wall handstand hold,shoulders_front,abs traps triceps,,,,no_match
+164,طائر وكلب,Bird dog,lower_back,abs glutes,,,,no_match
+165,نطة الحبل,Jump rope,calves,quads abs,,,,no_match
+179,بلانك كوبنهاجن,Copenhagen plank,adductors,obliques abs,,,,no_match
+180,حمل حقيبة بيد واحدة,Suitcase carry,obliques,forearms traps,,,,no_match
+181,حمل الكيتل على الصدر,Goblet carry,abs,forearms glutes,,,,no_match
+190,سحب كروك,Kroc row,lats,upper_back forearms,,,,no_match
+207,تفتيح كابل مايل,Low-to-high cable fly,chest,shoulders_front,,,,no_match
+212,ضغط من خلف الراس,Behind-the-neck press,shoulders_side,shoulders_front triceps,,,,no_match
+220,انزلاق على الحيطة,Wall slide,shoulders_rear,traps upper_back,,,,no_match
+224,ضرب بالمطرقة,Sledgehammer slam,obliques,abs shoulders_front,,,,no_match
+232,تجديف,Rowing,upper_back,quads cardio,,,,no_match
+242,عقلة قبضة سفلية بمساعدة,Assisted Chin-up,biceps,lats,,,,no_match
+243,عقلة قبضة سفلية بوزن,Weighted Chin-up,biceps,lats,,,,no_match
+262,سكوات مشقوق بقدم مرفوعة,Front-Foot Elevated Split Squat,quads,glutes abs,,,,no_match
+263,طعن خلفي بمدى زايد,Deficit Reverse Lunge,glutes,quads hamstrings abs,,,,no_match
+268,تمديد ظهر للمؤخرة,Glute-Focused Back Extension,glutes,hamstrings lower_back,,,,no_match
+271,سكل كراشر بدمبلين,Two Dumbbell Skullcrusher,triceps,shoulders_front,,,,no_match
+273,تمديد الرسغ,Wrist Extension,forearms,,,,,no_match
+279,ثبات بالوف بالكابل,Cable Pallof Hold,abs,glutes shoulders_front,,,,no_match
+285,سباحة,Swimming,upper_back,shoulders_front cardio,,,,no_match
+286,دراجة أسولت,Assault Bike,quads,cardio shoulders_front,,,,no_match
+287,جهاز سكي إرج,SkiErg,upper_back,triceps abs cardio,,,,no_match
+292,ضغط بايك بقدم مرفوعة,Feet-Elevated Pike Push-up,shoulders_front,triceps chest abs,,,,no_match
+297,ضغط بلمس الكتف,Push-up Shoulder Tap,abs,chest shoulders_front triceps,,,,no_match
+299,مشي على الحيطة,Wall Walk,shoulders_front,abs chest triceps,,,,no_match
+303,سحب بالفوطة,Towel Row,upper_back,biceps upper_back abs,,,,no_match
+304,رفع Y على البطن,Prone Y Raise,upper_back,shoulders_rear shoulders_front,,,,no_match
+305,رفع T على البطن,Prone T Raise,upper_back,shoulders_rear shoulders_front,,,,no_match
+306,تعليق نشط,Active Hang,lats,upper_back forearms abs,,,,no_match
+317,طعن أمامي,Forward Lunge,quads,glutes hamstrings abs,,,,no_match
+320,نزول من صندوق,Step-Down,quads,glutes hamstrings calves,,,,no_match
+322,دفع الضفدع,Frog Pump,glutes,hamstrings,,,,no_match
+323,ضربة الحمار,Donkey Kick,glutes,hamstrings abs,,,,no_match
+324,صنبور الحريق,Fire Hydrant,glutes,abs,,,,no_match
+325,المحارة,Clamshell,glutes,abs,,,,no_match
+326,دوران الحوض,Hip Airplane,glutes,hamstrings abs,,,,no_match
+327,تبعيد الفخذ على الجنب,Side-Lying Hip Abduction,glutes,abs,,,,no_match
+332,دفع الضفدع بالمطاط,Banded Frog Pump,glutes,hamstrings,,,,no_match
+333,المحارة بالمطاط,Banded Clamshell,glutes,abs,,,,no_match
+335,ضربة الحمار بالمطاط,Banded Donkey Kick,glutes,hamstrings abs,,,,no_match
+336,صنبور الحريق بالمطاط,Banded Fire Hydrant,glutes,abs,,,,no_match
+337,ضربة خلفية بالمطاط,Banded Kickback,glutes,hamstrings abs,,,,no_match
+341,قطع الخشب بالمطاط,Banded Woodchop,abs,shoulders_front glutes,,,,no_match
+342,ديد بج بالمطاط,Banded Dead Bug,abs,glutes shoulders_front,,,,no_match
+343,تأرجح الجسم المجوف,Hollow Rock,abs,quads,,,,no_match
+344,في أب,V-Up,abs,quads,,,,no_match
+347,لمس الكعب,Heel Tap,abs,,,,,no_match
+348,بلانك بلمس الكتف,Plank Shoulder Tap,abs,shoulders_front chest,,,,no_match
+351,مشي السلطعون,Crab Walk,triceps,glutes abs shoulders_front,,,,no_match
+353,ثبات L,L-Sit Hold,abs,triceps quads shoulders_front,,,,no_match
+354,بلانك جانبي بغمس الحوض,Side Plank Hip Dip,abs,shoulders_front glutes,,,,no_match
+355,علم التنين,Dragon Flag,abs,lats quads,,,,no_match
+357,نصف بيربي,Half Burpee,abs,quads shoulders_front cardio,,,,no_match
+358,سكوات ثراست,Squat Thrust,abs,quads shoulders_front cardio,,,,no_match
+361,نطة المتزلج,Skater Hop,quads,glutes calves cardio,,,,no_match
+362,خطوات جانبية سريعة,Lateral Shuffle,quads,glutes calves cardio,,,,no_match
+363,خطوات سريعة,Fast Feet,calves,quads cardio,,,,no_match
+364,سبرول,Sprawl,quads,abs shoulders_front cardio,,,,no_match
+365,نطة الفقمة,Seal Jack,chest,shoulders_front quads cardio,,,,no_match
+368,تمرين أرجل حرة,Leg Swings,mobility,glutes hamstrings quads,,,,no_match
+369,لف الجذع,Torso Twists,mobility,abs upper_back,,,,no_match
+375,انحناء أمامي قاعد,Seated Forward Fold,hamstrings,upper_back calves mobility,,,,no_match
+378,تمدد الفراشة,Butterfly Stretch,glutes,adductors mobility,,,,no_match
+379,تفتيح صدر على الفراشة,Pec deck fly,chest,shoulders_front,,,,no_match
