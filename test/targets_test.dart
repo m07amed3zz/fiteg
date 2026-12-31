@@ -53,7 +53,7 @@ void main() {
     final db = await AppDatabase.openWith(databaseFactoryFfi);
     final dao = ProfileDao(db);
     await dao.save(Profile(
-      displayName: 'محمد',
+      displayName: 'مستخدم',
       gender: 'male',
       heightCm: 178,
       weightKg: 82,

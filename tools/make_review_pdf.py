@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """A review book: one row per exercise, its picture, and its muscle map.
 
-Mohamed checks every picture against its exercise, so the page has to carry
+Every picture is checked against its exercise by hand, so the page has to carry
 both at once: the number he quotes back, the Arabic name, the picture the app
 shows, and the anatomical map with the primary muscle in orange and the helpers
 in turquoise. Rows are 4 to a page so they stay readable on a phone.

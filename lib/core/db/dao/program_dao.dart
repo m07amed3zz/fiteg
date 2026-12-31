@@ -101,8 +101,8 @@ class ProgramDay {
   List<String> get exerciseNames => [for (final e in exercises) e.nameAr];
 }
 
-/// A ready-made program: the twelve systems in the library, plus the one
-/// Mohamed trains now. Covers are 4:5 cards, one per language.
+/// A ready-made program: the twelve training systems in the library, plus the
+/// built-in rotation the app ships. Covers are 4:5 cards, one per language.
 class Program {
   Program({
     required this.id,

@@ -46,24 +46,42 @@ android {
     }
 
     signingConfigs {
+        // A release key never lives in this repository. Put your own keystore
+        // behind android/key.properties (git-ignored) to sign release builds:
+        //   storeFile=../keystore/release.keystore
+        //   storePassword=...
+        //   keyAlias=...
+        //   keyPassword=...
+        // Without that file the release build is signed with the standard Android
+        // debug key, which is enough to install on your own phone.
         create("release") {
-            // The project's own key (keystore/debug.keystore, alias androiddebugkey).
-            // The same key on every build lets a new APK install over the previous one
-            // instead of failing with a signature mismatch and needing an uninstall.
-            storeFile = file("../../keystore/debug.keystore")
-            storePassword = "android"
-            keyAlias = "androiddebugkey"
-            keyPassword = "android"
+            val propsFile = rootProject.file("key.properties")
+            if (propsFile.exists()) {
+                val props = java.util.Properties().apply { propsFile.inputStream().use { load(it) } }
+                storeFile = file(props.getProperty("storeFile"))
+                storePassword = props.getProperty("storePassword")
+                keyAlias = props.getProperty("keyAlias")
+                keyPassword = props.getProperty("keyPassword")
+            } else {
+                val debug = signingConfigs.getByName("debug")
+                storeFile = debug.storeFile
+                storePassword = debug.storePassword
+                keyAlias = debug.keyAlias
+                keyPassword = debug.keyPassword
+            }
         }
     }
 
     buildTypes {
         release {
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("release")
-            // R8 needs more memory than this build box has; the APK is for one
-            // person's phone, so shrinking is skipped until the release keystore
-            // and a bigger build machine exist.
+            // Your own key when key.properties exists, the debug key otherwise.
+            signingConfig = if (rootProject.file("key.properties").exists()) {
+                signingConfigs.getByName("release")
+            } else {
+                signingConfigs.getByName("debug")
+            }
+            // Shrinking is off so the build fits a small machine; turn it on
+            // when you build on something with more memory.
             isMinifyEnabled = false
             isShrinkResources = false
         }

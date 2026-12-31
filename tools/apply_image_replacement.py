@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Put a replacement exercise picture in the app, by the number Mohamed reviewed.
+"""Put a replacement exercise picture in the app, by its review number.
 
 The number is the one in `data/image_index.csv` (1–381, the order of
 `assets/seed/exercises.json`). Nothing else identifies an exercise: numbers are

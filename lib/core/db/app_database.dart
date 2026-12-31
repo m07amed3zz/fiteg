@@ -242,9 +242,9 @@ class AppDatabase {
     });
   }
 
-  /// Mohamed's own 12-week, five-day program, in his rotation order. Stored
+  /// The built-in 12-week, five-day program, in rotation order. Stored
   /// once; a session started from a day is ordered by the primary-muscle-first
-  /// rule in SessionDao, so the stored order stays the one he trains.
+  /// rule in SessionDao, so the stored order is the one the program prescribes.
   Future<void> _seedPrograms(Transaction txn, Map<String, Object?> data) async {
     final programs = (data['programs'] as List<Object?>?)?.cast<Map<String, Object?>>() ?? const [];
     if (programs.isEmpty) return;

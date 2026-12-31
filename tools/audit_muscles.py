@@ -130,7 +130,7 @@ def main():
             'matched_by': how if match else '', 'verdict': verdict,
         })
 
-    # the review numbering is the one Mohamed quotes
+    # the review numbering is the one the review sheet uses
     idx = {r['slug']: r['رقم'] for r in csv.DictReader(open(os.path.join(ROOT, 'data/image_index.csv'), encoding='utf-8-sig'))}
     for r in rows:
         r['num'] = idx.get(r['slug'], '')

@@ -129,7 +129,7 @@ void main() {
       db = await AppDatabase.openWith(databaseFactoryFfi);
       settings = await SettingsDao(db).load();
       await ProfileDao(db).save(Profile(
-        displayName: 'محمد',
+        displayName: 'مستخدم',
         gender: 'male',
         heightCm: 178,
         weightKg: 82,
@@ -301,7 +301,7 @@ void main() {
       db = await AppDatabase.openWith(databaseFactoryFfi);
       settings = (await SettingsDao(db).load()).copyWith(themeMode: 'dark');
       await ProfileDao(db).save(Profile(
-        displayName: 'محمد',
+        displayName: 'مستخدم',
         gender: 'male',
         heightCm: 178,
         weightKg: 82,
