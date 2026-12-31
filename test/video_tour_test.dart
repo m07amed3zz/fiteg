@@ -14,7 +14,7 @@ import 'package:fiteg/core/theme/app_theme.dart';
 import 'package:fiteg/features/exercises/exercise_list_screen.dart';
 import 'package:fiteg/features/exercises/muscle_groups_screen.dart';
 import 'package:fiteg/l10n/app_localizations.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
