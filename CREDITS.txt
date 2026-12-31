@@ -1,0 +1,73 @@
+FitEG — everything the app is built on
+======================================
+
+1) PACKAGES (Dart / Flutter)
+----------------------------
+flutter, flutter_localizations      BSD-3-Clause   https://flutter.dev            UI framework, Arabic localisation
+material_ui                         BSD-3-Clause   https://pub.dev/packages/material_ui      Material widgets import surface
+cupertino_icons                     MIT            https://pub.dev/packages/cupertino_icons  iOS style icons
+flutter_riverpod                    MIT            https://pub.dev/packages/flutter_riverpod  state management
+go_router                           BSD-3-Clause   https://pub.dev/packages/go_router         navigation routes
+sqflite                             BSD-2-Clause   https://pub.dev/packages/sqflite           local SQLite database
+path                                BSD-3-Clause   https://pub.dev/packages/path              file paths
+path_provider                       BSD-3-Clause   https://pub.dev/packages/path_provider     app folders
+fl_chart                            MIT            https://pub.dev/packages/fl_chart          progress charts
+intl                                BSD-3-Clause   https://pub.dev/packages/intl              numbers, dates, Arabic formatting
+forui                               MIT            https://pub.dev/packages/forui             Inter font asset + widget polish
+flutter_animate                     MIT            https://pub.dev/packages/flutter_animate   screen reveals and motion
+lucide_icons_flutter                ISC            https://pub.dev/packages/lucide_icons_flutter  icon set
+video_player                        BSD-3-Clause   https://pub.dev/packages/video_player      exercise demo clips
+lottie                              MIT            https://pub.dev/packages/lottie            loading animations
+animations                          BSD-3-Clause   https://pub.dev/packages/animations        shared-axis page transitions
+shimmer                             BSD-3-Clause   https://pub.dev/packages/shimmer           skeleton loading
+confetti                            MIT            https://pub.dev/packages/confetti          session finish celebration
+flutter_local_notifications         BSD-3-Clause   https://pub.dev/packages/flutter_local_notifications  rest timer + reminders
+timezone                            BSD-2-Clause   https://pub.dev/packages/timezone          scheduled notification time zone
+flutter_timezone                    MIT            https://pub.dev/packages/flutter_timezone  device time zone
+http                                BSD-3-Clause   https://pub.dev/packages/http              sync and photo-food calls
+health                              MIT            https://pub.dev/packages/health            Health Connect steps and sleep
+pedometer                           MIT            https://pub.dev/packages/pedometer         step counter sensor
+flutter_datetime_picker_plus        MIT            https://pub.dev/packages/flutter_datetime_picker_plus  date pickers
+image_picker                        Apache-2.0     https://pub.dev/packages/image_picker      gallery photo for food
+exercise_player_3d                  MIT            https://pub.dev/packages/exercise_player_3d  the 3D exercise player and thumbnail renderer
+
+dev: flutter_test (BSD-3), sqflite_common_ffi (BSD-2), flutter_lints (BSD-3)
+
+2) DATA, IMAGES AND 3D CONTENT
+------------------------------
+exercise_player_3d_data (rigs, clips, skins, equipment, catalog)
+                                    MIT            https://github.com/lerpof/exercise_player_3d_data
+                                    every 3D exercise: hero, library thumbnail, phase frames
+gym3d equipment meshes              MIT            https://github.com/lerpof/gym3d (bundled via the pack above, licence file gym3d-LICENSE.txt)
+ExerciseDB media (demo clips)       ExerciseDB licence  https://exercisedb.io
+                                    the animated exercise clips cut into phase frames for exercises with no 3D clip
+Pexels photographs                  Pexels License https://www.pexels.com/license/
+                                    screen backdrops (assets/bg): photos 13106632, 1552106, 13885345, 13756380
+                                    (photographers: Airam Dato-on, Leon Mart, Jonathan Borba, Bonaventure Fernandez)
+Cairo font                          SIL OFL 1.1    https://fonts.google.com/specimen/Cairo
+Noto Sans Arabic                    SIL OFL 1.1    https://fonts.google.com/noto/specimen/Noto+Sans+Arabic
+Inter (via forui)                   SIL OFL 1.1    https://rsms.me/inter/
+Material Icons                      Apache-2.0     https://fonts.google.com/icons
+FitEG emoji subset (FitEGEmoji.ttf) built from Noto Emoji, SIL OFL 1.1  https://fonts.google.com/noto/specimen/Noto+Emoji
+Program covers (assets/covers)      drawn for FitEG by the build scripts in this repository
+Food and exercise seed data         written for FitEG (assets/seed/*.json)
+Muscle map artwork                  drawn in this repository (assets/muscle_map)
+
+3) SERVICES
+-----------
+Supabase                            https://supabase.com   backup of the training days (PostgREST + auth)
+Google Sign-In                      https://developers.google.com/identity   account used for the backup
+Google Gemini API (gemini-3.8-flash) https://ai.google.dev   Arabic names for food duplicates, build time only
+Cloudflare Workers                  https://workers.cloudflare.com   the photo-food recognition proxy
+
+4) TOOLS
+---------
+Flutter / Dart SDK                  BSD-3-Clause   https://flutter.dev
+GitHub Actions                      https://github.com/features/actions   builds the APK and the screenshots
+actions/checkout, setup-java, subosito/flutter-action, upload-artifact   MIT
+Android SDK build-tools (apksigner, zipalign)   Apache-2.0   https://developer.android.com
+Python 3 with Pillow                HPND (Pillow)  https://python-pillow.org   asset scripts in tools/
+ffmpeg                              LGPL/GPL       https://ffmpeg.org   demo video stitching in CI
+
+Nothing in this list is GPL-licensed code copied into the app; ExerciseDB media is used
+under its own licence, and the 3D pack, its equipment meshes and the app code are MIT.
