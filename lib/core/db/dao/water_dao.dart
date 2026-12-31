@@ -15,6 +15,13 @@ class WaterDao {
     return (rows.first['amount_ml'] as num?)?.toDouble() ?? 0;
   }
 
+  /// Water for one specific day, in glasses.
+  Future<double> forDay(DateTime day) async {
+    final rows = await _db.db.query('water_logs', where: 'date_key = ?', whereArgs: [keyFor(day)], limit: 1);
+    if (rows.isEmpty) return 0;
+    return (rows.first['amount_ml'] as num?)?.toDouble() ?? 0;
+  }
+
   Future<void> add(double ml) async {
     final key = keyFor(DateTime.now());
     await _db.db.rawInsert(

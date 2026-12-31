@@ -457,6 +457,28 @@ class SessionDao {
     );
   }
 
+  /// One day's training, counted over the sessions that day whether or not
+  /// they were finished: a logged set is real training.
+  Future<({int sessions, int sets, double volume, int minutes})> daySummary(DateTime day) async {
+    final start = DateTime(day.year, day.month, day.day).millisecondsSinceEpoch;
+    final end = start + const Duration(days: 1).inMilliseconds;
+    final rows = await _d.rawQuery('''
+      SELECT COUNT(*) AS n, COALESCE(SUM(total_sets), 0) AS s, COALESCE(SUM(total_volume_kg), 0) AS v,
+             COALESCE(SUM(COALESCE(ended_at, updated_at) - started_at), 0) AS ms
+      FROM sessions
+      WHERE (status = 'completed' OR status = 'in_progress') AND deleted_at IS NULL
+        AND started_at >= ? AND started_at < ?
+    ''', [start, end]);
+    final r = rows.first;
+    final ms = ((r['ms'] as num?) ?? 0).toInt();
+    return (
+      sessions: (r['n'] as int?) ?? 0,
+      sets: ((r['s'] as num?) ?? 0).toInt(),
+      volume: ((r['v'] as num?) ?? 0).toDouble(),
+      minutes: ms <= 0 ? 0 : (ms / 60000).round(),
+    );
+  }
+
   /// Volume trained per day for the last [days] days (progress charts).
   Future<Map<DateTime, double>> volumeByDay(int days) async {
     final since = DateTime.now().subtract(Duration(days: days)).millisecondsSinceEpoch;
