@@ -8,12 +8,12 @@
 7,تمرين الضغط,Push-up,pushup,موجودة,007_تمرين_الضغط.gif
 8,غطس على المتوازي للصدر,Chest dip,dip_chest,موجودة,008_غطس_على_المتوازي_للصدر.gif
 9,سحب بار منحني,Barbell bent-over row,barbell_row,موجودة,009_سحب_بار_منحني.gif
-10,سحب أمامي عالي,Lat pulldown,lat_pulldown,ناقصة,
-11,سحب أرضي بالكابل,Seated cable row,seated_cable_row,ناقصة,
+10,سحب أمامي عالي,Lat pulldown,lat_pulldown,موجودة,lat_pulldown.gif
+11,سحب أرضي بالكابل,Seated cable row,seated_cable_row,موجودة,seated_cable_row.gif
 12,سحب دمبل بذراع واحدة,One-arm dumbbell row,one_arm_dumbbell_row,موجودة,012_سحب_دمبل_بذراع_واحدة.gif
 13,عقلة,Pull-up,pullup,موجودة,013_عقلة.gif
 14,الرفعة الميتة,Conventional deadlift,deadlift,موجودة,014_الرفعة_الميتة.gif
-15,رفعة رومانية,Romanian deadlift,romanian_deadlift,ناقصة,
+15,رفعة رومانية,Romanian deadlift,romanian_deadlift,موجودة,romanian_deadlift.gif
 16,سحب للحافة العالية,Face pull,face_pull,ناقصة,
 17,ضغط كتف بالجهاز,Machine shoulder press,machine_shoulder_press,موجودة,017_ضغط_كتف_بالجهاز.gif
 18,رفرفة جانبية بميل,Lean-away lateral raise,dumbbell_lean_away_lateral,موجودة,018_رفرفة_جانبية_بميل.gif
@@ -21,13 +21,13 @@
 20,رفعة ميتة بالتراب بار,Trap bar deadlift,trap_bar_deadlift,موجودة,020_رفعة_ميتة_بالتراب_بار.gif
 21,سكوات زيرشر,Zercher squat,zercher_squat,موجودة,021_سكوات_زيرشر.gif
 22,سحب كابل من فوق,Standing cable pullover,cable_pullover_standing,ناقصة,
-23,سحب أمامي راكع بذراع واحدة,Kneeling single-arm pulldown,one_arm_pulldown_kneeling,ناقصة,
+23,سحب أمامي راكع بذراع واحدة,Kneeling single-arm pulldown,one_arm_pulldown_kneeling,موجودة,one_arm_pulldown_kneeling.gif
 24,جود مورنينج بالمطاط,Band good morning,seated_good_morning_band,موجودة,024_جود_مورنينج_بالمطاط.gif
 25,رفع الفخذ الخلفي على الجهاز,Glute-ham raise,glute_ham_raise,موجودة,025_رفع_الفخذ_الخلفي_على_الجهاز.gif
 26,تمديد عكسي,Reverse hyperextension,reverse_hyperextension,موجودة,026_تمديد_عكسي.gif
 27,تمديد الحوض بالكابل,Cable hip extension,cable_hip_extension,موجودة,027_تمديد_الحوض_بالكابل.gif
 28,رفع الرجل قدام,Standing hip flexion,standing_hip_flexion,ناقصة,
-29,دفع أرجل برجل واحدة,Single-leg press,single_leg_press,ناقصة,
+29,دفع أرجل برجل واحدة,Single-leg press,single_leg_press,موجودة,single_leg_press.gif
 30,رفع سمانة على الحيطة,Wall calf raise,wall_calf_raise,موجودة,030_رفع_سمانة_على_الحيطة.gif
 31,سكوات بالنط,Jump squat,jump_squat,موجودة,031_سكوات_بالنط.gif
 32,النط على صندوق,Box jump,box_jump,موجودة,032_النط_على_صندوق.gif
@@ -37,7 +37,7 @@
 36,ضغط أرضي بالدمبل,Dumbbell floor press,floor_press_dumbbell,موجودة,036_ضغط_أرضي_بالدمبل.gif
 37,ضغط بمدى زايد,Deficit push-up,deficit_pushup,موجودة,037_ضغط_بمدى_زايد.gif
 38,ضغط صدر بالمطاط,Band chest press,band_chest_press,موجودة,038_ضغط_صدر_بالمطاط.gif
-39,سحب أمامي بالمطاط,Band lat pulldown,band_pulldown,ناقصة,
+39,سحب أمامي بالمطاط,Band lat pulldown,band_pulldown,موجودة,band_pulldown.gif
 40,سحب الوجه بالمطاط,Band face pull,band_face_pull,ناقصة,
 41,بايسبس 21,Cable 21s,cable_biceps_21s,موجودة,041_بايسبس_21.gif
 42,بايسبس عكسي قاعد,Seated reverse curl,seated_reverse_curl,موجودة,042_بايسبس_عكسي_قاعد.gif
@@ -45,7 +45,7 @@
 44,ترايسبس دمبل بذراع واحدة,Single-arm overhead extension,single_arm_overhead_triceps,موجودة,044_ترايسبس_دمبل_بذراع_واحدة.gif
 45,رفرفة خلفية كابل بذراع واحدة,Single-arm cable reverse fly,cable_reverse_fly_single,موجودة,045_رفرفة_خلفية_كابل_بذراع_واحدة.gif
 46,ضغط هامر مايل,Incline hammer press,incline_hammer_press,موجودة,046_ضغط_هامر_مايل.gif
-47,تمديد الظهر على الجهاز,45-degree back extension,hyperextension_45,ناقصة,
+47,تمديد الظهر على الجهاز,45-degree back extension,hyperextension_45,موجودة,hyperextension_45.gif
 48,تمديد الرقبة,Neck extension,seated_neck_extension,موجودة,048_تمديد_الرقبة.gif
 49,دوران الكتف الخارجي,External shoulder rotation,cuban_rotation,موجودة,049_دوران_الكتف_الخارجي.gif
 50,كيتل بل سوينج,Kettlebell swing,kettlebell_swing,موجودة,050_كيتل_بل_سوينج.gif
@@ -54,16 +54,16 @@
 53,رفع كتف بقبضة واسعة,Snatch-grip shrug,snatch_grip_shrug,ناقصة,
 54,بنش بتوقف,Paused bench press,paused_bench,موجودة,054_بنش_بتوقف.gif
 55,سحب واسع على البنش,Wide-grip cable row,cable_bench_row_wide,موجودة,055_سحب_واسع_على_البنش.gif
-56,سحب راكع بالكابل,Kneeling cable row,cable_row_kneeling,ناقصة,
+56,سحب راكع بالكابل,Kneeling cable row,cable_row_kneeling,موجودة,cable_row_kneeling.gif
 57,سحب بار على بنش مايل,Incline bench barbell row,incline_bench_row_barbell,موجودة,057_سحب_بار_على_بنش_مايل.gif
 58,سحب جهاز بذراع واحدة,Single-arm machine row,single_arm_machine_row,موجودة,058_سحب_جهاز_بذراع_واحدة.gif
 59,بايسبس كابل من ورا الجسم,Behind-the-back cable curl,behind_back_cable_curl,موجودة,059_بايسبس_كابل_من_ورا_الجسم.gif
 60,سكل كراشر على بنش مايل,Incline skull crusher,incline_skull_crusher,ناقصة,
 61,غطس بجهاز مساعد,Assisted dip machine,dip_machine_assisted,موجودة,061_غطس_بجهاز_مساعد.gif
-62,عقلة بمساعدة,Assisted pull-up,pullup_assisted,ناقصة,
+62,عقلة بمساعدة,Assisted pull-up,pullup_assisted,موجودة,pullup_assisted.gif
 63,سحب من فوق بالجهاز,Machine pullover,machine_pullover,موجودة,063_سحب_من_فوق_بالجهاز.gif
-64,سمانة برجل واحدة على الجهاز,Single-leg calf press,leg_press_calf_single,ناقصة,
-65,سكوات القوزاق,Cossack squat,cossack_squat,ناقصة,
+64,سمانة برجل واحدة على الجهاز,Single-leg calf press,leg_press_calf_single,موجودة,leg_press_calf_single.gif
+65,سكوات القوزاق,Cossack squat,cossack_squat,موجودة,cossack_squat.gif
 66,طعن متقاطع,Curtsy lunge,curtsy_lunge,موجودة,066_طعن_متقاطع.gif
 67,رفع الحوض برجل واحدة على البنش,Single-leg hip thrust (bench),sl_hip_thrust_bench,ناقصة,
 68,دفع حوض بالمطاط,Band Hip Thrusts On Knees,band_hip_thrust,موجودة,068_دفع_حوض_بالمطاط.gif
@@ -97,16 +97,16 @@
 96,هامر كيرل,Hammer curl,hammer_curl,موجودة,096_هامر_كيرل.gif
 97,بايسبس على المسند,Preacher curl,preacher_curl,موجودة,097_بايسبس_على_المسند.gif
 98,بايسبس كابل,Cable curl,cable_curl,موجودة,098_بايسبس_كابل.gif
-99,بنش قبضة ضيقة,Close-grip bench press,close_grip_bench,ناقصة,
+99,بنش قبضة ضيقة,Close-grip bench press,close_grip_bench,موجودة,close_grip_bench.gif
 100,تمديد ترايسبس بالكابل,Cable triceps pushdown,triceps_pushdown,موجودة,100_تمديد_ترايسبس_بالكابل.gif
 101,تمديد ترايسبس فوق الراس,Overhead triceps extension,overhead_triceps_extension,موجودة,101_تمديد_ترايسبس_فوق_الراس.gif
 102,سكل كراشر,EZ-bar skull crusher,skull_crusher,ناقصة,
 103,غطس على المتوازي للترايسبس,Triceps dip,dip_triceps,موجودة,103_غطس_على_المتوازي_للترايسبس.gif
 104,ثني الرسغ,Wrist curl,wrist_curl,موجودة,104_ثني_الرسغ.gif
-105,المشي بالدمبل,Farmer's carry,farmer_carry,ناقصة,
+105,المشي بالدمبل,Farmer's carry,farmer_carry,موجودة,farmer_carry.gif
 106,بلانك,Plank,plank,موجودة,106_بلانك.gif
 107,رفع أرجل معلق,Hanging leg raise,hanging_leg_raise,موجودة,107_رفع_أرجل_معلق.gif
-108,كرنش بالكابل,Cable crunch,cable_crunch,ناقصة,
+108,كرنش بالكابل,Cable crunch,cable_crunch,موجودة,cable_crunch.gif
 109,بلانك جانبي,Side plank,side_plank,موجودة,109_بلانك_جانبي.gif
 110,لف روسي,Russian twist,russian_twist,موجودة,110_لف_روسي.gif
 111,تمديد أسفل الظهر,Back extension,back_extension,موجودة,111_تمديد_أسفل_الظهر.gif
@@ -115,8 +115,8 @@
 114,كروس أوفر عالي,High cable crossover,cable_crossover,موجودة,114_كروس_أوفر_عالي.gif
 115,سحب تي بار,T-bar row,t_bar_row,موجودة,115_سحب_تي_بار.gif
 116,سحب أرضي بالجهاز,Seated machine row,machine_row,موجودة,116_سحب_أرضي_بالجهاز.gif
-117,عقلة قبضة ضيقة,Chin-up,chin_up,ناقصة,
-118,سحب أفقي بوزن الجسم,Inverted row,inverted_row,ناقصة,
+117,عقلة قبضة ضيقة,Chin-up,chin_up,موجودة,chin_up.gif
+118,سحب أفقي بوزن الجسم,Inverted row,inverted_row,موجودة,inverted_row.gif
 119,جود مورنينج,Barbell good morning,hip_hinge_good_morning,موجودة,119_جود_مورنينج.gif
 120,رفعة سومو,Sumo deadlift,sumo_deadlift,موجودة,120_رفعة_سومو.gif
 121,هاك سكوات,Hack squat machine,hack_squat,موجودة,121_هاك_سكوات.gif
@@ -167,7 +167,7 @@
 166,بنش سميث,Smith machine bench press,smith_bench_press,موجودة,166_بنش_سميث.gif
 167,سكوات سميث,Smith machine squat,smith_squat,موجودة,167_سكوات_سميث.gif
 168,رفع كتف على بنش مايل,Incline bench shrug,dumbbell_shrug_incline,موجودة,168_رفع_كتف_على_بنش_مايل.gif
-169,ضغط قبضة ضيقة,Close-grip push-up,close_grip_pushup,ناقصة,
+169,ضغط قبضة ضيقة,Close-grip push-up,close_grip_pushup,موجودة,close_grip_pushup.gif
 170,طعن للخلف,Reverse lunge,reverse_lunge,ناقصة,
 171,دفع حوض برجل واحدة,Single-leg hip thrust,hip_thrust_single_leg,موجودة,171_دفع_حوض_برجل_واحدة.gif
 172,سحب الحبل بين الرجلين,Cable pull-through,cable_pull_through,موجودة,172_سحب_الحبل_بين_الرجلين.gif
@@ -181,7 +181,7 @@
 180,حمل حقيبة بيد واحدة,Suitcase carry,farmer_carry_suitcase,ناقصة,
 181,حمل الكيتل على الصدر,Goblet carry,goblet_carry,ناقصة,
 182,رفع ركبة معلق,Hanging knee raise,hanging_knee_raise,موجودة,182_رفع_ركبة_معلق.gif
-183,ميل جانبي بالكابل,Cable side bend,cable_side_bend,ناقصة,
+183,ميل جانبي بالكابل,Cable side bend,cable_side_bend,موجودة,cable_side_bend.gif
 184,رفع أصابع القدم,Seated toe raise,seated_toe_raise,موجودة,184_رفع_أصابع_القدم.gif
 185,ضغط مايل,Incline push-up,incline_pushup,موجودة,185_ضغط_مايل.gif
 186,ضغط منحدر,Decline push-up,decline_pushup,موجودة,186_ضغط_منحدر.gif
@@ -207,7 +207,7 @@
 206,ضغط صدر واقف بالكابل,Standing cable chest press,cable_chest_press_standing,موجودة,206_ضغط_صدر_واقف_بالكابل.gif
 207,تفتيح كابل مايل,Low-to-high cable fly,incline_cable_fly,موجودة,207_تفتيح_كابل_مايل.gif
 208,سحب عالي للكتف الخلفي,High rear-delt row,rear_delt_row_high,موجودة,208_سحب_عالي_للكتف_الخلفي.gif
-209,رفع لوح الكتف,Scapular shrug,dumbbell_scapular_shrug,ناقصة,
+209,رفع لوح الكتف,Scapular shrug,dumbbell_scapular_shrug,موجودة,dumbbell_scapular_shrug.gif
 210,ضغط كوبي,Cuban press,cuban_press,موجودة,210_ضغط_كوبي.gif
 211,ضغط برادفورد,Bradford press,bradford_press,موجودة,211_ضغط_برادفورد.gif
 212,ضغط من خلف الراس,Behind-the-neck press,behind_neck_press,موجودة,212_ضغط_من_خلف_الراس.gif
@@ -222,7 +222,7 @@
 221,رفعة ميتة بحقيبة,Suitcase deadlift,suitcase_deadlift,ناقصة,
 222,ضغط بالوف,Pallof press,pallof_press,موجودة,222_ضغط_بالوف.gif
 223,زحف الدب,Bear crawl,bear_crawl,موجودة,223_زحف_الدب.gif
-224,ضرب بالمطرقة,Sledgehammer slam,sledgehammer_slam,ناقصة,
+224,ضرب بالمطرقة,Sledgehammer slam,sledgehammer_slam,موجودة,sledgehammer_slam.gif
 225,ضغط بوزن,Weighted Push-up,wg_weighted_push_up,موجودة,225_ضغط_بوزن.gif
 226,سحب دمبل منحني,Dumbbell Bent Over Row,wg_dumbbell_bent_over_row,موجودة,226_سحب_دمبل_منحني.gif
 227,عقلة بوزن,Weighted Pull-up,wg_weighted_pull_up,موجودة,227_عقلة_بوزن.gif
@@ -233,7 +233,7 @@
 232,تجديف,Rowing,wg_rowing,ناقصة,
 233,جهاز السلالم,Stair Climber,wg_stair_climber,ناقصة,
 234,بنش مقلوب بالدمبل,Decline Dumbbell Press,wg_decline_dumbbell_press,موجودة,234_بنش_مقلوب_بالدمبل.gif
-235,غطس بوزن,Weighted Dip,wg_weighted_dip,ناقصة,
+235,غطس بوزن,Weighted Dip,wg_weighted_dip,موجودة,wg_weighted_dip.gif
 236,ضغط كتف واقف بالدمبل,Standing Dumbbell Press,wg_standing_dumbbell_press,موجودة,236_ضغط_كتف_واقف_بالدمبل.gif
 237,رفرفة جانبية بالجهاز,Machine Lateral Raise,wg_machine_lateral_raise,موجودة,237_رفرفة_جانبية_بالجهاز.gif
 238,رفرفة أمامية بطبق,Plate Front Raise,wg_plate_front_raise,موجودة,238_رفرفة_أمامية_بطبق.gif
@@ -266,7 +266,7 @@
 265,طعن متقاطع بالدمبل,Dumbbell Curtsy Lunge,wg_dumbbell_curtsy_lunge,موجودة,265_طعن_متقاطع_بالدمبل.gif
 266,سكوات لاندمين,Landmine Squat,wg_landmine_squat,موجودة,266_سكوات_لاندمين.gif
 267,رفعة رومانية لاندمين,Landmine Romanian Deadlift,wg_landmine_romanian_deadlift,ناقصة,
-268,تمديد ظهر للمؤخرة,Glute-Focused Back Extension,wg_glute_focused_back_extension,ناقصة,
+268,تمديد ظهر للمؤخرة,Glute-Focused Back Extension,wg_glute_focused_back_extension,موجودة,wg_glute_focused_back_extension.gif
 269,بايسبس بالبار المتعرج,EZ-Bar Curl,wg_ez_bar_curl,موجودة,269_بايسبس_بالبار_المتعرج.gif
 270,هامر بالحبل,Rope Hammer Curl,wg_rope_hammer_curl,موجودة,270_هامر_بالحبل.gif
 271,سكل كراشر بدمبلين,Two Dumbbell Skullcrusher,wg_dumbbell_skull_crusher,موجودة,271_سكل_كراشر_بدمبلين.gif
@@ -282,7 +282,7 @@
 281,جلوس مقلوب,Decline Sit-Up,wg_decline_sit_up,موجودة,281_جلوس_مقلوب.gif
 282,كرنش بوزن,Weighted Crunch,wg_weighted_crunch,موجودة,282_كرنش_بوزن.gif
 283,لف روسي بوزن,Weighted Russian Twist,wg_weighted_russian_twist,موجودة,283_لف_روسي_بوزن.gif
-284,جهاز الإليبتكال,Elliptical,wg_elliptical,ناقصة,
+284,جهاز الإليبتكال,Elliptical,wg_elliptical,موجودة,wg_elliptical.gif
 285,سباحة,Swimming,wg_swimming,ناقصة,
 286,دراجة أسولت,Assault Bike,wg_assault_bike,ناقصة,
 287,جهاز سكي إرج,SkiErg,wg_skierg,ناقصة,
@@ -314,8 +314,8 @@
 313,سكوات برجل واحدة (بستول),Pistol Squat,wg_pistol_squat,موجودة,313_سكوات_برجل_واحدة_(بستول).gif
 314,بستول بمساعدة,Assisted Pistol Squat,wg_assisted_pistol_squat,موجودة,314_بستول_بمساعدة.gif
 315,سكوات الجمبري,Shrimp Squat,wg_shrimp_squat,ناقصة,
-316,سيسي سكوات,Sissy Squat,wg_sissy_squat,ناقصة,
-317,طعن أمامي,Forward Lunge,wg_forward_lunge,ناقصة,
+316,سيسي سكوات,Sissy Squat,wg_sissy_squat,موجودة,wg_sissy_squat.gif
+317,طعن أمامي,Forward Lunge,wg_forward_lunge,موجودة,wg_forward_lunge.gif
 318,طعن جانبي,Lateral Lunge,wg_lateral_lunge,موجودة,318_طعن_جانبي.gif
 319,سكوات المتزلج,Skater Squat,wg_skater_squat,ناقصة,
 320,نزول من صندوق,Step-Down,wg_step_down,ناقصة,
@@ -332,18 +332,18 @@
 331,جسر مؤخرة بالمطاط,Banded Glute Bridge,wg_banded_glute_bridge,موجودة,331_جسر_مؤخرة_بالمطاط.gif
 332,دفع الضفدع بالمطاط,Banded Frog Pump,wg_banded_frog_pump,ناقصة,
 333,المحارة بالمطاط,Banded Clamshell,wg_banded_clamshell,ناقصة,
-334,سكوات بالمطاط,Banded Squat,wg_banded_squat,ناقصة,
+334,سكوات بالمطاط,Banded Squat,wg_banded_squat,موجودة,wg_banded_squat.gif
 335,ضربة الحمار بالمطاط,Banded Donkey Kick,wg_banded_donkey_kick,ناقصة,
 336,صنبور الحريق بالمطاط,Banded Fire Hydrant,wg_banded_fire_hydrant,ناقصة,
 337,ضربة خلفية بالمطاط,Banded Kickback,wg_banded_kickback,ناقصة,
 338,تبعيد الفخذ واقف بالمطاط,Banded Standing Hip Abduction,wg_banded_standing_hip_abduction,ناقصة,
 339,تبعيد الفخذ قاعد بالمطاط,Banded Seated Hip Abduction,wg_banded_seated_hip_abduction,موجودة,339_تبعيد_الفخذ_قاعد_بالمطاط.gif
-340,ضغط بالوف بالمطاط,Band vertical pallof press,wg_banded_pallof_press,ناقصة,
+340,ضغط بالوف بالمطاط,Band vertical pallof press,wg_banded_pallof_press,موجودة,wg_banded_pallof_press.gif
 341,قطع الخشب بالمطاط,Banded Woodchop,wg_banded_woodchop,ناقصة,
 342,ديد بج بالمطاط,Banded Dead Bug,wg_banded_dead_bug,موجودة,342_ديد_بج_بالمطاط.gif
 343,تأرجح الجسم المجوف,Hollow Rock,wg_hollow_rock,ناقصة,
-344,في أب,V-Up,wg_v_up,ناقصة,
-345,رفرفة الأرجل,Flutter Kick,wg_flutter_kick,ناقصة,
+344,في أب,V-Up,wg_v_up,موجودة,wg_v_up.gif
+345,رفرفة الأرجل,Flutter Kick,wg_flutter_kick,موجودة,wg_flutter_kick.gif
 346,لمس الأصابع,Toe Touch,wg_toe_touch,موجودة,346_لمس_الأصابع.gif
 347,لمس الكعب,Heel Tap,wg_heel_tap,ناقصة,
 348,بلانك بلمس الكتف,Plank Shoulder Tap,wg_plank_shoulder_tap,موجودة,348_بلانك_بلمس_الكتف.gif
@@ -359,7 +359,7 @@
 358,سكوات ثراست,Squat Thrust,wg_squat_thrust,ناقصة,
 359,رفع الركب العالي,High Knees,wg_high_knees,موجودة,359_رفع_الركب_العالي.gif
 360,نطة جاك,Jumping Jack,wg_jumping_jack,ناقصة,
-361,نطة المتزلج,Skater Hop,wg_skater_hop,ناقصة,
+361,نطة المتزلج,Skater Hop,wg_skater_hop,موجودة,wg_skater_hop.gif
 362,خطوات جانبية سريعة,Lateral Shuffle,wg_lateral_shuffle,ناقصة,
 363,خطوات سريعة,Fast Feet,wg_fast_feet,ناقصة,
 364,سبرول,Sprawl,wg_sprawl,ناقصة,
