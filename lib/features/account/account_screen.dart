@@ -354,6 +354,8 @@ class _GoogleAccountCardState extends ConsumerState<_GoogleAccountCard> {
 
   Future<void> _signOut() async {
     await ref.read(syncControllerProvider.notifier).signOut();
+    await ref.read(settingsDaoProvider).save('signed_in', '0');
+    ref.invalidate(signedInProvider);
     if (!mounted) return;
     setState(() => _account = null);
   }

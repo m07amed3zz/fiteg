@@ -6,6 +6,7 @@ import '../../core/providers.dart';
 import '../../l10n/app_localizations.dart';
 import '../onboarding/onboarding_screen.dart';
 import '../account/account_screen.dart';
+import '../auth/sign_in_screen.dart';
 import '../common/app_background.dart';
 import '../exercises/exercise_list_screen.dart';
 import '../home/home_screen.dart';
@@ -38,6 +39,12 @@ class _AppShellState extends ConsumerState<AppShell> {
     // First launch: the questionnaire comes before the tabs, once.
     if (onboarding.asData?.value.completed == false) {
       return OnboardingScreen(onDone: () => ref.invalidate(onboardingProvider));
+    }
+    // Then the account: signing in is what backs the days up, so it comes
+    // before the tabs. A phone that already signed in opens straight here.
+    final signedIn = ref.watch(signedInProvider);
+    if (signedIn.asData?.value == false) {
+      return SignInScreen(onSignedIn: () => ref.invalidate(signedInProvider));
     }
     return Scaffold(
       backgroundColor: Colors.transparent,

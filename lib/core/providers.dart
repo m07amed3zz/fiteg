@@ -151,6 +151,14 @@ final todayTrainingProvider = FutureProvider<TodayTraining>((ref) => ref.watch(s
 
 final recentSessionsProvider = FutureProvider<List<SessionView>>((ref) => ref.watch(sessionDaoProvider).recent(10));
 
+/// Whether a Google account has been connected on this phone. The sign-in
+/// screen sits in front of the tabs until this is true, and once it is, the app
+/// opens straight onto the tabs.
+final signedInProvider = FutureProvider<bool>((ref) async {
+  final raw = await ref.watch(settingsDaoProvider).get('signed_in');
+  return raw == '1';
+});
+
 final settingsProvider = NotifierProvider<SettingsController, AppSettings>(SettingsController.new);
 
 final exerciseFilterProvider = NotifierProvider<ExerciseFilterController, ExerciseFilter>(ExerciseFilterController.new);
