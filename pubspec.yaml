@@ -57,6 +57,8 @@ dependencies:
   timezone: ^0.10.0
   flutter_timezone: ^4.1.1
   http: ^1.2.2
+  health: ^14.0.0
+  pedometer: ^4.2.0
   flutter_datetime_picker_plus: ^3.0.1
   image_picker: ^1.2.4
 

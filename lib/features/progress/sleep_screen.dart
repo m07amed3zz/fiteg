@@ -14,7 +14,7 @@ import '../common/ui.dart';
 /// The stage card is always on screen: a night nobody measured still shows the
 /// card with the line that says where stages come from, instead of a chart of
 /// invented numbers.
-class SleepScreen extends ConsumerWidget {
+class SleepScreen extends ConsumerStatefulWidget {
   const SleepScreen({super.key});
 
   static const List<String> _months = [
@@ -23,7 +23,46 @@ class SleepScreen extends ConsumerWidget {
   ];
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<SleepScreen> createState() => _SleepScreenState();
+}
+
+class _SleepScreenState extends ConsumerState<SleepScreen> {
+  bool _busy = false;
+
+  /// Health Connect is optional. Asking, then reading, is one tap; a phone
+  /// without it keeps whatever was typed in by hand.
+  Future<void> _refresh() async {
+    if (_busy) return;
+    setState(() => _busy = true);
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      final health = ref.read(healthServiceProvider);
+      final granted = await health.connect();
+      final written = await health.syncRecent();
+      ref.invalidate(sleepNightsProvider);
+      messenger.showSnackBar(SnackBar(
+        content: Text(!granted
+            ? 'مفيش تصريح من Health Connect. تقدر تسجّل الليلة بإيدك.'
+            : (written > 0 ? 'اتقرأ $written سجل من الصحة.' : 'مفيش ليالي جديدة في Health Connect.')),
+      ));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _addManually() async {
+    final night = await showModalBottomSheet<SleepNight>(
+      context: context,
+      isScrollControlled: true,
+      builder: (_) => const _ManualNightSheet(),
+    );
+    if (night == null) return;
+    await ref.read(sleepDaoProvider).save(night);
+    ref.invalidate(sleepNightsProvider);
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
     final nights = ref.watch(sleepNightsProvider);
@@ -32,7 +71,24 @@ class SleepScreen extends ConsumerWidget {
       scene: true,
       child: Scaffold(
         backgroundColor: Colors.transparent,
-        appBar: AppBar(backgroundColor: Colors.transparent, elevation: 0),
+        appBar: AppBar(
+          backgroundColor: Colors.transparent,
+          elevation: 0,
+          actions: [
+            IconButton(
+              onPressed: _busy ? null : _refresh,
+              icon: _busy
+                  ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                  : const Icon(LucideIcons.activity, size: 20),
+              tooltip: 'اقرأ من الصحة',
+            ),
+            IconButton(
+              onPressed: _addManually,
+              icon: const Icon(LucideIcons.plus, size: 20),
+              tooltip: 'سجّل ليلة',
+            ),
+          ],
+        ),
         body: SafeArea(
           top: false,
           child: nights.when(
@@ -49,16 +105,16 @@ class SleepScreen extends ConsumerWidget {
                   Reveal(
                     delay: 20,
                     child: Text(
-                      'آخر ${list.length} ليالي · ${_months[now.month - 1]} ${now.year}',
+                      'آخر ${list.length} ليالي · ${SleepScreen._months[now.month - 1]} ${now.year}',
                       style: text.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
                     ),
                   ),
                   const SizedBox(height: Insets.l),
-                  Reveal(delay: 40, child: _HeroCard(night: last, months: _months)),
+                  Reveal(delay: 40, child: _HeroCard(night: last, months: SleepScreen._months)),
                   const SizedBox(height: Insets.l),
                   Reveal(delay: 60, child: _StagesCard(night: last)),
                   const SizedBox(height: Insets.l),
-                  Reveal(delay: 80, child: _WeekCard(nights: list, months: _months)),
+                  Reveal(delay: 80, child: _WeekCard(nights: list, months: SleepScreen._months)),
                 ],
               );
             },
@@ -401,6 +457,100 @@ class _WeekCard extends StatelessWidget {
               ),
               Expanded(child: StatTile(value: '$consistency%', label: 'الانتظام', alignment: CrossAxisAlignment.center)),
             ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+
+/// A night typed in by hand: when he went to bed and when he woke. Stages stay
+/// empty because nothing measured them, and the stage card says so.
+class _ManualNightSheet extends StatefulWidget {
+  const _ManualNightSheet();
+
+  @override
+  State<_ManualNightSheet> createState() => _ManualNightSheetState();
+}
+
+class _ManualNightSheetState extends State<_ManualNightSheet> {
+  TimeOfDay _bed = const TimeOfDay(hour: 23, minute: 30);
+  TimeOfDay _wake = const TimeOfDay(hour: 7, minute: 30);
+
+  Future<void> _pick({required bool bed}) async {
+    final picked = await showTimePicker(
+      context: context,
+      initialTime: bed ? _bed : _wake,
+      helpText: bed ? 'وقت النوم' : 'وقت الصحوة',
+    );
+    if (picked == null) return;
+    setState(() => bed ? _bed = picked : _wake = picked);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    final scheme = Theme.of(context).colorScheme;
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+
+    // Bedtime is on the evening before the morning it is filed under.
+    DateTime bedtime() => DateTime(today.year, today.month, today.day - 1, _bed.hour, _bed.minute);
+    DateTime wake() => DateTime(today.year, today.month, today.day, _wake.hour, _wake.minute);
+
+    final minutes = wake().difference(bedtime()).inMinutes;
+    final valid = minutes > 0 && minutes <= 16 * 60;
+
+    return Padding(
+      padding: EdgeInsets.fromLTRB(Insets.page, Insets.l, Insets.page, Insets.page + MediaQuery.of(context).viewInsets.bottom),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('سجّل ليلة', style: text.titleMedium),
+          const SizedBox(height: Insets.s),
+          Text(
+            'المراحل مش هتتحسب من الإدخال اليدوي — بتيجي من ساعة أو Health Connect.',
+            style: text.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
+          ),
+          const SizedBox(height: Insets.m),
+          Row(
+            children: [
+              Expanded(
+                child: OutlinedButton(
+                  onPressed: () => _pick(bed: true),
+                  child: Text('نم ${_bed.format(context)}'),
+                ),
+              ),
+              const SizedBox(width: Insets.m),
+              Expanded(
+                child: OutlinedButton(
+                  onPressed: () => _pick(bed: false),
+                  child: Text('صحو ${_wake.format(context)}'),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: Insets.m),
+          Text(
+            valid ? 'إجمالي ${minutes ~/ 60} س ${(minutes % 60).toString().padLeft(2, '0')} د' : 'الوقت مش منطقي — راجع الساعتين.',
+            style: text.bodySmall?.copyWith(color: valid ? scheme.onSurfaceVariant : scheme.error),
+          ),
+          const SizedBox(height: Insets.l),
+          SizedBox(
+            width: double.infinity,
+            child: FilledButton(
+              onPressed: valid
+                  ? () => Navigator.of(context).pop(SleepNight(
+                        dateKey: SleepDao.keyFor(today),
+                        bedtime: bedtime(),
+                        wakeTime: wake(),
+                        source: 'manual',
+                      ))
+                  : null,
+              child: const Text('احفظ'),
+            ),
           ),
         ],
       ),

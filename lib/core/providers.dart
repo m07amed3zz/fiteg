@@ -8,6 +8,7 @@ import 'db/dao/profile_dao.dart';
 import 'db/dao/program_dao.dart';
 import 'db/dao/session_dao.dart';
 import 'db/dao/activity_dao.dart';
+import 'health/health_service.dart';
 import 'db/dao/sleep_dao.dart';
 import 'db/dao/settings_dao.dart';
 import '../features/exercises/library_scope.dart';
@@ -122,6 +123,12 @@ final foodSearchProvider = FutureProvider.family<List<Food>, String>((ref, q) =>
 final sessionDaoProvider = Provider<SessionDao>((ref) => SessionDao(ref.watch(appDatabaseProvider)));
 
 final activityDaoProvider = Provider<ActivityDao>((ref) => ActivityDao(ref.watch(appDatabaseProvider)));
+
+final healthServiceProvider = Provider<HealthService>((ref) => HealthService(
+      activity: ref.watch(activityDaoProvider),
+      sleep: ref.watch(sleepDaoProvider),
+      settings: ref.watch(settingsDaoProvider),
+    ));
 
 /// The last seven days of walking, oldest first.
 final activityDaysProvider = FutureProvider<List<ActivityDay>>((ref) => ref.watch(activityDaoProvider).recent(7));

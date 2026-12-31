@@ -30,8 +30,11 @@ class SleepNight {
   final int? efficiency;
   final String source;
 
-  int get sleepMin => deepMin + lightMin + remMin;
-  bool get hasStages => deepMin + lightMin + remMin + awakeMin > 0;
+  bool get hasStages => deepMin + lightMin + remMin > 0;
+
+  /// Total sleep. A night typed in by hand carries no stages, so its total is
+  /// the time in bed minus the minutes awake; a measured night adds its stages.
+  int get sleepMin => hasStages ? deepMin + lightMin + remMin : (inBedMin - awakeMin).clamp(0, 24 * 60);
 
   DateTime get date {
     final p = dateKey.split('-');

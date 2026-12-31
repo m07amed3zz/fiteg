@@ -14,7 +14,7 @@ import '../common/ui.dart';
 /// Steps, distance and active minutes come from the phone. Distance is an
 /// estimate derived from steps, so it is labelled as one; nothing here is
 /// measured when nothing measured it.
-class WalkScreen extends ConsumerWidget {
+class WalkScreen extends ConsumerStatefulWidget {
   const WalkScreen({super.key});
 
   static const List<String> _months = [
@@ -25,7 +25,43 @@ class WalkScreen extends ConsumerWidget {
   static const int weeklyGoal = 70000;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<WalkScreen> createState() => _WalkScreenState();
+}
+
+class _WalkScreenState extends ConsumerState<WalkScreen> {
+  bool _busy = false;
+
+  /// Reads the phone. Health Connect first; if it has nothing, the step
+  /// counter. Both are optional and either can say no without breaking the page.
+  Future<void> _refresh() async {
+    if (_busy) return;
+    setState(() => _busy = true);
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      final health = ref.read(healthServiceProvider);
+      await health.connect();
+      var written = await health.syncRecent();
+      final days = await ref.read(activityDaoProvider).recent(1);
+      final today = days.where((d) => d.dateKey == ActivityDao.keyFor(DateTime.now())).firstOrNull;
+      if (today == null || today.steps == 0) {
+        final steps = await health.pedometerToday();
+        if (steps != null) {
+          await health.savePedometerSteps(steps);
+          written++;
+        }
+      }
+      ref.invalidate(activityDaysProvider);
+      ref.invalidate(lastWalkProvider);
+      messenger.showSnackBar(SnackBar(
+        content: Text(written > 0 ? 'اتقرأ $written يوم من الصحة.' : 'مفيش بيانات جديدة. اتأكد إن Health Connect متاح ومصرح للتطبيق.'),
+      ));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
     final days = ref.watch(activityDaysProvider);
@@ -35,7 +71,19 @@ class WalkScreen extends ConsumerWidget {
       scene: true,
       child: Scaffold(
         backgroundColor: Colors.transparent,
-        appBar: AppBar(backgroundColor: Colors.transparent, elevation: 0),
+        appBar: AppBar(
+          backgroundColor: Colors.transparent,
+          elevation: 0,
+          actions: [
+            IconButton(
+              onPressed: _busy ? null : _refresh,
+              icon: _busy
+                  ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                  : const Icon(LucideIcons.activity, size: 20),
+              tooltip: 'اقرأ من الصحة',
+            ),
+          ],
+        ),
         body: SafeArea(
           top: false,
           child: days.when(
@@ -61,7 +109,7 @@ class WalkScreen extends ConsumerWidget {
                   const SizedBox(height: Insets.xs),
                   Reveal(
                     delay: 20,
-                    child: Text('النهارده · ${now.day} ${_months[now.month - 1]}',
+                    child: Text('النهارده · ${now.day} ${WalkScreen._months[now.month - 1]}',
                         style: text.bodySmall?.copyWith(color: scheme.onSurfaceVariant)),
                   ),
                   const SizedBox(height: Insets.l),
@@ -84,7 +132,7 @@ class WalkScreen extends ConsumerWidget {
                       children: [
                         Expanded(
                           child: OutlinedButton(
-                            onPressed: () => _startSession(context, 'run'),
+                            onPressed: () => _startSession('run'),
                             style: OutlinedButton.styleFrom(padding: const EdgeInsets.symmetric(vertical: 18)),
                             child: const Text('ابدأ جري'),
                           ),
@@ -93,7 +141,7 @@ class WalkScreen extends ConsumerWidget {
                         Expanded(
                           flex: 2,
                           child: FilledButton(
-                            onPressed: () => _startSession(context, 'walk'),
+                            onPressed: () => _startSession('walk'),
                             style: FilledButton.styleFrom(padding: const EdgeInsets.symmetric(vertical: 18)),
                             child: const Text('ابدأ مشي'),
                           ),
@@ -116,7 +164,7 @@ class WalkScreen extends ConsumerWidget {
     );
   }
 
-  void _startSession(BuildContext context, String kind) {
+  void _startSession(String kind) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(kind == 'run' ? 'تتبع الجري محتاج عداد الخطوات — لسه مش متوصل.' : 'تتبع المشي محتاج عداد الخطوات — لسه مش متوصل.'),
