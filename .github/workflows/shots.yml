@@ -16,6 +16,7 @@ jobs:
           java-version: '17'
       - uses: subosito/flutter-action@v2
         with:
+          flutter-version: '3.50.4'
           channel: stable
       - name: Install dependencies
         run: flutter pub get
@@ -23,11 +24,7 @@ jobs:
         timeout-minutes: 8
         run: |
           python3 -m pip install --quiet pillow
-          python3 tools/tools_fetch_edb_media.py
           python3 tools_assets.py
-      - name: Cut the exercise phase frames (edb_frames)
-        timeout-minutes: 6
-        run: python3 tools/make_edb_frames.py
       - name: Make sure every asset folder the pubspec declares exists
         run: |
           python3 - <<'PYEOF'
@@ -38,12 +35,29 @@ jobs:
                   os.makedirs(m.group(1), exist_ok=True)
           print('asset folders ready')
           PYEOF
+      - name: Fetch the 3D exercise clips
+        timeout-minutes: 12
+        run: |
+          dart run exercise_player_3d:dataset fetch \
+            --exercises "$(cat data/e3d_ids.txt)" \
+            --sex male \
+            --out assets/e3d
+      - name: Render the pictures from the 3D clips
+        timeout-minutes: 45
+        run: |
+          flutter test test/e3d_frames_test.dart
+          python3 tools/make_thumbs.py
       - name: Capture the screens
+        # A screen that fails must not stop the ones after it.
+        shell: bash {0}
         run: |
           flutter test test/shot_screens_test.dart --update-goldens
           flutter test test/shot_phases_test.dart --update-goldens
           flutter test test/shot_set_dialog_test.dart --update-goldens
           flutter test test/shot_shell_test.dart --update-goldens
+          flutter test test/shot_sleep_test.dart --update-goldens
+          flutter test test/shot_walk_test.dart --update-goldens
+          flutter test test/shot_all_screens_test.dart --update-goldens
           ls -l test/shots || true
       - uses: actions/upload-artifact@v4
         if: always()

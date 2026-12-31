@@ -2,7 +2,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:exercise_player_3d/exercise_player_3d.dart' hide Exercise;
 import 'package:material_ui/material_ui.dart';
-import 'package:video_player/video_player.dart';
 
 import '../../core/format/ar_num.dart';
 import '../../core/models/models.dart';
@@ -14,9 +13,7 @@ import '../common/app_background.dart';
 import '../common/motion.dart';
 import '../common/ui.dart';
 import '../sessions/session_screen.dart';
-import 'art_frames.dart';
 import 'e3d_map.dart';
-import 'demo_db.dart';
 import 'exercise_art_fallback.dart';
 import 'anatomy_map.dart';
 import 'muscle_map.dart';
@@ -65,18 +62,17 @@ class ExerciseDetailScreen extends ConsumerWidget {
           ],
         ),
         body: FutureBuilder<void>(
-          future: Future.wait([RepDb.ensureLoaded(), DemoDb.ensureLoaded()]),
+          future: RepDb.ensureLoaded(),
           builder: (context, assets) => exercise.when(
           data: (e) {
             if (e == null) return Center(child: Text(l.errorTitle));
-            final clip = RepDb.clipFor(e.slug);
             final steps = _steps(e, isArabic);
             final breathing = e.breathing(isArabic).trim();
             final mistakes = _mistakes(e, isArabic);
             return ListView(
               padding: const EdgeInsets.fromLTRB(Insets.page, Insets.xs, Insets.page, 32),
               children: [
-                _Hero(exercise: e, clip: clip, poster: RepDb.posterFor(e.slug)),
+                _Hero(exercise: e),
                 const SizedBox(height: Insets.l),
                 Text(
                   e.name(isArabic),
@@ -291,13 +287,6 @@ class ExerciseDetailScreen extends ConsumerWidget {
                   icon: const Icon(LucideIcons.plus, size: 20),
                   label: Text(isArabic ? 'أضف إلى تمرين' : 'Add to workout'),
                 ),
-                const SizedBox(height: Insets.s),
-                Center(
-                  child: Text(
-                    clip != null ? RepDb.credit : '',
-                    style: text.labelSmall?.copyWith(color: scheme.onSurfaceVariant, letterSpacing: 0),
-                  ),
-                ),
               ],
             );
           },
@@ -349,67 +338,21 @@ class ExerciseDetailScreen extends ConsumerWidget {
 /// One source shared by every detail screen; the clips load from the bundle.
 final AssetExerciseDataSource _e3dSource = AssetExerciseDataSource(prefix: 'assets/e3d');
 
-/// The phase picture for [exercise] at phase [index] (1..3).
-///
-/// An exercise with a 3D clip uses the frames rendered from that clip; the
-/// rest fall back to the clip frames the media pack already ships.
+/// The phase picture for [exercise] at phase [index] (1..3), rendered from its
+/// 3D clip. Null when the exercise has no 3D model.
 String? _phaseArt(Exercise exercise, int index) {
-  if (kE3dExerciseIds[exercise.slug] != null) {
-    return 'assets/media/e3d_frames/${exercise.slug}_$index.png';
-  }
-  return DemoDb.frameAt(exercise.slug, index);
+  if (kE3dExerciseIds[exercise.slug] == null) return null;
+  return 'assets/media/e3d_frames/${exercise.slug}_$index.png';
 }
 
-class _Hero extends StatefulWidget {
-  const _Hero({required this.exercise, required this.clip, this.poster});
+class _Hero extends StatelessWidget {
+  const _Hero({required this.exercise});
   final Exercise exercise;
-  final String? clip;
-  final String? poster;
-
-  @override
-  State<_Hero> createState() => _HeroState();
-}
-
-class _HeroState extends State<_Hero> {
-  VideoPlayerController? _video;
-  bool _ready = false;
-
-  @override
-  void initState() {
-    super.initState();
-    final clip = widget.clip;
-    if (clip == null) return;
-    final controller = VideoPlayerController.asset(clip);
-    _video = controller;
-    controller
-        .initialize()
-        .then((_) {
-          if (!mounted) return;
-          controller.setLooping(true);
-          controller.setVolume(0);
-          controller.play();
-          setState(() => _ready = true);
-        })
-        .catchError((Object e) {
-          // A clip that will not play leaves the still frame in place, and its
-          // controller is released here because dispose only sees what we keep.
-          controller.dispose();
-          if (mounted) setState(() => _video = null);
-        });
-  }
-
-  @override
-  void dispose() {
-    _video?.dispose();
-    super.dispose();
-  }
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
     final text = Theme.of(context).textTheme;
-    final video = _video;
-    final e3dId = kE3dExerciseIds[widget.exercise.slug];
+    final e3dId = kE3dExerciseIds[exercise.slug];
     if (e3dId != null) {
       return ClipRRect(
         borderRadius: BorderRadius.circular(Radii.card),
@@ -426,8 +369,8 @@ class _HeroState extends State<_Hero> {
                 // The player tints the worked muscles with this one colour;
                 // FitEG's primary-muscle orange keeps the screen on-brand.
                 accent: const Color(0xFFFF7A1A),
-                loadingBuilder: (BuildContext context) => _still(scheme),
-                errorBuilder: (BuildContext context, Object error) => _still(scheme),
+                loadingBuilder: (BuildContext context) => _still(),
+                errorBuilder: (BuildContext context, Object error) => _still(),
               ),
               Positioned(
                 top: 12,
@@ -446,109 +389,14 @@ class _HeroState extends State<_Hero> {
         ),
       );
     }
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(Radii.card),
-      child: AspectRatio(
-        aspectRatio: 1.15,
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            ColoredBox(
-              // The pack's line art is white: its plate stays dark in both
-              // themes so the figure never disappears into the surface.
-              color: const Color(0xFF14151A),
-              child: video != null && _ready
-                  ? FittedBox(
-                      fit: BoxFit.cover,
-                      child: SizedBox(
-                        width: video.value.size.width,
-                        height: video.value.size.height,
-                        child: VideoPlayer(video),
-                      ),
-                    )
-                  : _still(scheme),
-            ),
-            if (widget.clip != null)
-              Positioned(
-                top: 12,
-                right: 12,
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                  decoration: BoxDecoration(
-                    color: Colors.black.withValues(alpha: 0.55),
-                    borderRadius: BorderRadius.circular(Radii.pill),
-                  ),
-                  child: Text('3D', style: text.labelSmall?.copyWith(color: Colors.white, letterSpacing: 0.5)),
-                ),
-              ),
-            if (video != null && _ready)
-              Positioned(
-                left: 12,
-                bottom: 12,
-                child: GestureDetector(
-                  onTap: () {
-                    if (video.value.isPlaying) {
-                      video.pause();
-                    } else {
-                      video.play();
-                    }
-                    setState(() {});
-                  },
-                  child: Container(
-                    width: 38,
-                    height: 38,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: Colors.black.withValues(alpha: 0.55),
-                    ),
-                    child: Icon(
-                      video.value.isPlaying ? LucideIcons.pause : LucideIcons.play,
-                      size: 18,
-                      color: Colors.white,
-                    ),
-                  ),
-                ),
-              ),
-          ],
-        ),
-      ),
-    );
+    return ExerciseArtFallback(exercise: exercise, height: 230);
   }
 
-  Widget _still(ColorScheme scheme) {
-    // A real frame from the clip, so the card never shows an empty box while
-    // the video warms up (or when the pack has no clip at all).
-    final poster = widget.poster;
-    if (poster != null) {
-      return Padding(
-        padding: const EdgeInsets.all(Insets.m),
-        child: Image.asset(
-          poster,
-          fit: BoxFit.contain,
-          errorBuilder: (_, _, _) => ExerciseArtFallback(exercise: widget.exercise, height: 230),
-        ),
-      );
-    }
-    // A photographed demo (start and end of the movement) comes first: a real
-    // person beats a drawing for showing how the movement is performed.
-    // A bundled demo clip, kept small and centred: ExerciseDB frames are
-    // 180x180, so filling the hero would only stretch them soft.
-    if (DemoDb.hasDemo(widget.exercise.slug)) {
-      return Center(
-        child: DemoThumb(slug: widget.exercise.slug, size: 190, padding: 10),
-      );
-    }
-    final art = widget.exercise.mediaPath;
-    if (art != null && art.isNotEmpty) {
-      // Animated, whole and untinted: the three frames of the pack's card.
-      return ArtFrames(
-        mediaPath: art,
-        tile: Colors.transparent,
-        radius: 0,
-        padding: Insets.l,
-      );
-    }
-    return ExerciseArtFallback(exercise: widget.exercise, height: 230);
+  Widget _still() {
+    final thumb = e3dThumbFor(exercise.slug);
+    final fallback = ExerciseArtFallback(exercise: exercise, height: 230);
+    if (thumb == null) return fallback;
+    return Image.asset(thumb, fit: BoxFit.contain, errorBuilder: (_, _, _) => fallback);
   }
 }
 
@@ -609,8 +457,7 @@ class _PhaseCard extends StatelessWidget {
             height: 74,
             decoration: BoxDecoration(
               // Line art is white, so its plate is dark in both themes; a
-              // still from an EDB clip is drawn on white and keeps the same
-              // light plate the clip uses elsewhere.
+              // 3D still keeps a light plate.
               color: lightPlate ? const Color(0xFFF7F4EF) : const Color(0xFF14151A),
               borderRadius: BorderRadius.circular(Radii.chip),
             ),

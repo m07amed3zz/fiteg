@@ -284,8 +284,7 @@ class _MuscleExercises extends ConsumerWidget {
                                   child: Image.asset(
                                     shown[i].mediaPath!,
                                     fit: BoxFit.contain,
-                                    color: scheme.onSurface.withValues(alpha: 0.92),
-                                    colorBlendMode: BlendMode.srcIn,
+                                    errorBuilder: (_, _, _) => Icon(LucideIcons.dumbbell, color: scheme.primary, size: 22),
                                   ),
                                 ),
                         ),

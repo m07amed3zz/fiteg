@@ -27,20 +27,7 @@ jobs:
         timeout-minutes: 8
         run: |
           python3 -m pip install --quiet pillow
-          python3 tools/tools_fetch_edb_media.py
           python3 tools_assets.py
-
-      - name: Cut the exercise phase frames (edb_frames)
-        timeout-minutes: 6
-        run: python3 tools/make_edb_frames.py
-
-      - name: Drop the pictures of exercises the app no longer shows
-        timeout-minutes: 5
-        run: python3 tools/prune_library.py
-
-      - name: Re-encode the demo clips as animated WebP (APK size)
-        timeout-minutes: 10
-        run: python3 tools/compress_demos.py
 
       - name: Make sure every asset folder the pubspec declares exists
         run: |
@@ -73,9 +60,10 @@ jobs:
           ls assets/e3d/clips | wc -l
 
       - name: Render the movement phases from the 3D clips
-        timeout-minutes: 25
+        timeout-minutes: 45
         run: |
           flutter test test/e3d_frames_test.dart
+          python3 tools/make_thumbs.py
           ls assets/media/e3d_frames | wc -l
           ls assets/media/e3d_thumbs | wc -l
 
@@ -90,7 +78,6 @@ jobs:
         timeout-minutes: 15
         run: |
           set +e
-          flutter test test/shot_face_pull_test.dart --update-goldens
           flutter test test/shot_e3d_test.dart --update-goldens
           flutter test test/shot_sleep_test.dart --update-goldens
           flutter test test/shot_walk_test.dart --update-goldens

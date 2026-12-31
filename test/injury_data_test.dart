@@ -37,17 +37,4 @@ void main() {
       expect(all.where((s) => names[s]!.contains(banned)), isEmpty, reason: 'core still has $banned');
     }
   });
-
-  test('every exercise with a demo clip has its three phase frames', () {
-    final index = json.decode(File('assets/seed/demo_index.json').readAsStringSync()) as Map<String, dynamic>;
-    final clips = (index['exercises'] as Map).cast<String, dynamic>();
-    for (final path in clips.values) {
-      expect(File(path as String).existsSync(), isTrue, reason: 'missing clip $path');
-      final id = path.split('/').last.replaceAll('.gif', '');
-      for (final i in [1, 2, 3]) {
-        final frame = 'assets/media/edb_frames/${id}_$i.webp';
-        expect(File(frame).existsSync(), isTrue, reason: 'missing frame $frame');
-      }
-    }
-  });
 }

@@ -119,3 +119,7 @@ const Map<String, String> kE3dExerciseIds = <String, String>{
   'wrist_curl': 'dumbbell-wrist-curl',
   'zercher_squat': 'zercher-squat',
 };
+
+/// The still of an exercise's 3D model, or null when it has no model.
+String? e3dThumbFor(String? slug) =>
+    kE3dExerciseIds.containsKey(slug) ? 'assets/media/e3d_thumbs/$slug.webp' : null;

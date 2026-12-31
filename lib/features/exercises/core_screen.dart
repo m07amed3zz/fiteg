@@ -45,9 +45,6 @@ class _CoreScreenState extends ConsumerState<CoreScreen> with SingleTickerProvid
   @override
   void initState() {
     super.initState();
-    DemoDb.ensureLoaded().then((_) {
-      if (mounted) setState(() {});
-    });
   }
 
   @override

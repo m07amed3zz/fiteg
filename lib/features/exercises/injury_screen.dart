@@ -31,9 +31,6 @@ class _InjuryScreenState extends ConsumerState<InjuryScreen> with SingleTickerPr
   void initState() {
     super.initState();
     // Row thumbnails use the bundled clips, which sit behind a JSON index.
-    DemoDb.ensureLoaded().then((_) {
-      if (mounted) setState(() {});
-    });
   }
 
   @override

@@ -8,7 +8,6 @@ import '../../core/providers.dart';
 import '../../core/theme/tokens.dart';
 import '../../l10n/app_localizations.dart';
 import '../common/ui.dart';
-import 'art_frames.dart';
 import 'demo_db.dart';
 import 'exercise_detail_screen.dart';
 import 'core_screen.dart';
@@ -32,11 +31,7 @@ class _ExerciseListScreenState extends ConsumerState<ExerciseListScreen> {
   @override
   void initState() {
     super.initState();
-    // Demo clips are bundled assets behind a JSON index; load it once so the
     // row thumbnails animate instead of falling back to an icon.
-    DemoDb.ensureLoaded().then((_) {
-      if (mounted) setState(() {});
-    });
   }
 
   @override

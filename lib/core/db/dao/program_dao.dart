@@ -2,6 +2,7 @@ import 'package:sqflite/sqflite.dart';
 
 import '../app_database.dart';
 import '../../format/ar_num.dart';
+import '../../../features/exercises/e3d_map.dart';
 
 /// One exercise inside a program day, with the prescription the library
 /// ships: how many sets and the rep window.
@@ -236,7 +237,7 @@ class ProgramDao {
                 sets: r['target_sets'] as int?,
                 repsMin: r['reps_min'] as int?,
                 repsMax: r['reps_max'] as int?,
-                mediaPath: r['media_path'] as String?,
+                mediaPath: e3dThumbFor((r['exercise_id'] as String).replaceFirst('ex_', '')),
                 muscleCode: (r['primary_muscle_code'] as String?) ?? '',
                 muscleAr: (r['muscle_ar'] as String?) ?? '',
                 muscleEn: (r['muscle_en'] as String?) ?? '',
