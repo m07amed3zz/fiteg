@@ -324,19 +324,17 @@ class _ExerciseCard extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: Insets.m, vertical: Insets.m),
       child: Row(
         children: [
-          // One frame for every row: the bundled clip when there is one, the
-          // app's own line art otherwise, both inside the same light plate.
+          // One frame for every row, always from a 3D model. An exercise with
+          // no model of its own falls back to the muscle map, which is honest
+          // and deliberate: never a white icon and never 2D line art next to
+          // rows that show the model.
           DemoFrame(
             slug: exercise.slug,
             size: 62,
-            // An exercise with no drawing shows the muscle map instead: it is
-            // anatomically true and never pretends to be a photo of the move.
-            fallback: exercise.mediaPath == null
-                ? Padding(
-                    padding: const EdgeInsets.all(2),
-                    child: MuscleThumb(muscle: exercise.primaryMuscle, size: 56),
-                  )
-                : ArtFrames(mediaPath: exercise.mediaPath, size: 54, padding: 2, tile: Colors.transparent),
+            fallback: Padding(
+              padding: const EdgeInsets.all(2),
+              child: MuscleThumb(muscle: exercise.primaryMuscle, size: 56),
+            ),
           ),
           const SizedBox(width: Insets.m),
           Expanded(

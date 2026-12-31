@@ -618,7 +618,7 @@ class _PhaseCard extends StatelessWidget {
                 ? Center(
                     child: fallback == null
                         ? Icon(LucideIcons.personStanding, size: 22, color: scheme.primary)
-                        : ExerciseArtFallback(exercise: fallback!, compact: true),
+                        : MuscleThumb(muscle: fallback!.primaryMuscle, size: 62),
                   )
                 : Padding(
                     padding: const EdgeInsets.all(4),
@@ -627,7 +627,7 @@ class _PhaseCard extends StatelessWidget {
                       fit: BoxFit.contain,
                       errorBuilder: (_, _, _) => fallback == null
                           ? Icon(LucideIcons.personStanding, size: 22, color: scheme.primary)
-                          : Center(child: ExerciseArtFallback(exercise: fallback!, compact: true)),
+                          : Center(child: MuscleThumb(muscle: fallback!.primaryMuscle, size: 62)),
                     ),
                   ),
           ),
