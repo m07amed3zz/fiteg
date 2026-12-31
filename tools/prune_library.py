@@ -24,6 +24,18 @@ def main() -> int:
         print('no mapped exercises; refusing to prune')
         return 1
 
+    # Anything a program can open still needs its picture, even when the
+    # library no longer lists it.
+    programs_path = os.path.join(ROOT, 'assets/seed/programs.json')
+    if os.path.exists(programs_path):
+        progs = json.load(open(programs_path)).get('programs', [])
+        for prog in progs:
+            for day in prog.get('days', []):
+                for slot in day.get('exercises', []):
+                    slug = slot.get('slug')
+                    if slug:
+                        keep.add(slug)
+
     # 1) The demo index: only the exercises the app shows.
     index_path = os.path.join(ROOT, 'assets/seed/demo_index.json')
     data = json.load(open(index_path))
