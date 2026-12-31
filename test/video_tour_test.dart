@@ -94,6 +94,9 @@ void main() {
     // and an empty home screen shows the opposite.
     await tester.runAsync(() async {
       final int now = DateTime.now().millisecondsSinceEpoch;
+      // A diary row without a food id is dropped by the day totals, which join
+      // the food table; give the demo meals a real one.
+      final String foodId = (await db.db.query('foods', columns: <String>['id'], limit: 1)).first['id'] as String;
       final String today = DateTime.now().toIso8601String().substring(0, 10);
       final List<List<Object>> meals = <List<Object>>[
         <Object>['breakfast', 520.0, 30.0, 55.0, 14.0],
@@ -105,6 +108,7 @@ void main() {
           'id': 'demo-meal-$i',
           'date_key': today,
           'meal_slot': meals[i][0],
+          'food_id': foodId,
           'qty_grams': 300,
           'snapshot_kcal': meals[i][1],
           'snapshot_protein': meals[i][2],
