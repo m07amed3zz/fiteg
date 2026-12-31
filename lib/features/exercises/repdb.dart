@@ -3,6 +3,8 @@ import 'dart:convert';
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:material_ui/material_ui.dart';
 
+import 'anim3d.dart';
+
 /// Clips from the free RepDB pack (CC BY-NC 4.0), mapped onto our exercises.
 ///
 /// The pack covers 30 movements; the rest of the catalogue has no clip and the
@@ -22,18 +24,23 @@ class RepDb {
   }
 
   /// Asset path for this exercise's clip, or null when the pack has none.
+  ///
+  /// The CC0 3D pack (assets/media/edb/<slug>.mp4) wins when it covers the
+  /// exercise; otherwise the RepDB clip is used.
   static String? clipFor(String slug) {
+    if (kAnim3dSlugs.contains(slug)) return 'assets/media/edb/$slug.mp4';
     final id = _clips?[slug];
     return id == null ? null : 'assets/repdb/clips/$id.mp4';
   }
 
   /// First frame of the clip, used as the card's poster.
   static String? posterFor(String slug) {
+    if (kAnim3dSlugs.contains(slug)) return 'assets/media/edb/$slug.webp';
     final id = _clips?[slug];
     return id == null ? null : 'assets/repdb/posters/$id.webp';
   }
 
-  static const String credit = 'RepDB — CC BY-NC 4.0';
+  static const String credit = '3D clips — CC0 · RepDB — CC BY-NC 4.0';
 
   static Set<String>? _layerFiles;
 
