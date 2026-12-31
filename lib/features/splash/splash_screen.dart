@@ -89,11 +89,13 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
                 colors: [
-                  SplashScreen.charcoal.withValues(alpha: 0.45),
-                  SplashScreen.charcoal.withValues(alpha: 0.82),
-                  SplashScreen.charcoal,
+                  // Light enough at the top that the gym photo actually
+                  // reads on a phone; the wordmark sits on a darker middle.
+                  SplashScreen.charcoal.withValues(alpha: 0.18),
+                  SplashScreen.charcoal.withValues(alpha: 0.55),
+                  SplashScreen.charcoal.withValues(alpha: 0.92),
                 ],
-                stops: const [0, 0.62, 1],
+                stops: const [0, 0.58, 1],
               ),
             ),
           ),
