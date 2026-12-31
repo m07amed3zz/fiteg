@@ -98,8 +98,13 @@ void main() {
         ),
       );
       await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 1200)));
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 600));
+      // Reveal fades its children in; without pumping through the animation the
+      // capture is the bare background.
+      for (int i = 0; i < 20; i++) {
+        await tester.pump(const Duration(milliseconds: 120));
+        await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 10)));
+      }
+      await tester.pump(const Duration(milliseconds: 400));
       await expectLater(
         find.byType(MaterialApp),
         matchesGoldenFile('shots/walk_${dark ? 'dark' : 'light'}.png'),
