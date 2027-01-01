@@ -22,9 +22,13 @@ class AppBackground extends StatefulWidget {
   /// cycle. The scrim on top is the same either way, so rows stay readable.
   final bool scene;
 
-  static const String sceneAsset = 'assets/bg/program_scene.jpg';
+  /// The one backdrop the whole app uses. Swapping this file swaps the
+  /// background on every screen: splash, tabs, program pages.
+  static const String heroAsset = 'assets/bg/hero.jpg';
 
-  static const _shots = ['assets/bg/gym_1.jpg', 'assets/bg/gym_2.jpg', 'assets/bg/gym_3.jpg'];
+  static const String sceneAsset = heroAsset;
+
+  static const _shots = [heroAsset];
 
   @override
   State<AppBackground> createState() => _AppBackgroundState();
@@ -76,6 +80,8 @@ class _AppBackgroundState extends State<AppBackground> with SingleTickerProvider
 
   void _startCycle() {
     _swap?.cancel();
+    // One backdrop means nothing to cycle to.
+    if (AppBackground._shots.length < 2) return;
     _swap = Timer(const Duration(seconds: 9), () {
       if (!mounted) return;
       setState(() => _index = (_index + 1) % AppBackground._shots.length);

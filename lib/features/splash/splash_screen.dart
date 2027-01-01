@@ -21,7 +21,7 @@ class SplashScreen extends StatefulWidget {
   static const Color amber = Color(0xFFE8A33D);
   /// The scene: the illustration half of a program cover, which is the app's
   /// own dark gym art — no new artwork, no video.
-  static const String scene = 'assets/bg/program_scene.jpg';
+  static const String scene = 'assets/bg/hero.jpg';
 
   @override
   State<SplashScreen> createState() => _SplashScreenState();
