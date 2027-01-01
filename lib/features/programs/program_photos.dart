@@ -2,13 +2,14 @@
 ///
 /// The user's cards already carry the program's name, its muscles and its day
 /// count inside the picture, so a card shows the artwork and adds no title of
-/// its own. A program that has both an Arabic card and an English one shows
-/// the Arabic one first and flips to the English one with the arrow, whatever
-/// language the app is in; a single photo shows without arrows.
+/// its own. Every program has an Arabic card and an English one: the Arabic
+/// shows first and the arrows flip to the English and back.
 ///
-/// The files live in `assets/covers/photos/`, named `<slug>_<lang>.jpg`.
+/// The files live in `assets/covers/photos/`, named `<slug>_<lang>.jpg`. The
+/// hollow square the card template used for its separators was replaced with a
+/// dot in every Arabic card before it was packed.
 class ProgramPhotos {
-  const ProgramPhotos({this.ar = const <String>[], this.en = const <String>[]});
+  const ProgramPhotos({required this.ar, required this.en});
 
   final List<String> ar;
   final List<String> en;
@@ -18,18 +19,8 @@ class ProgramPhotos {
 }
 
 const Map<String, ProgramPhotos> kProgramPhotos = <String, ProgramPhotos>{
-  'prog_wendler': ProgramPhotos(
-    ar: ['assets/covers/photos/wendler_ar.jpg'],
-    en: ['assets/covers/photos/wendler_en.jpg'],
-  ),
-  'prog_fullbody': ProgramPhotos(
-    ar: ['assets/covers/photos/fullbody_ar.jpg'],
-    en: ['assets/covers/photos/fullbody_en.jpg'],
-  ),
-  'prog_phul': ProgramPhotos(
-    ar: ['assets/covers/photos/phul_ar.jpg'],
-  ),
   'prog_ppl': ProgramPhotos(
+    ar: ['assets/covers/photos/ppl_ar.jpg'],
     en: ['assets/covers/photos/ppl_en.jpg'],
   ),
   'prog_ul': ProgramPhotos(
@@ -38,17 +29,31 @@ const Map<String, ProgramPhotos> kProgramPhotos = <String, ProgramPhotos>{
   ),
   'prog_arnold': ProgramPhotos(
     ar: ['assets/covers/photos/arnold_ar.jpg'],
+    en: ['assets/covers/photos/arnold_en.jpg'],
+  ),
+  'prog_fullbody': ProgramPhotos(
+    ar: ['assets/covers/photos/fullbody_ar.jpg'],
+    en: ['assets/covers/photos/fullbody_en.jpg'],
   ),
   'prog_bro': ProgramPhotos(
     ar: ['assets/covers/photos/bro_ar.jpg'],
     en: ['assets/covers/photos/bro_en.jpg'],
   ),
+  'prog_phul': ProgramPhotos(
+    ar: ['assets/covers/photos/phul_ar.jpg'],
+    en: ['assets/covers/photos/phul_en.jpg'],
+  ),
   'prog_phat': ProgramPhotos(
     ar: ['assets/covers/photos/phat_ar.jpg'],
     en: ['assets/covers/photos/phat_en.jpg'],
   ),
+  'prog_wendler': ProgramPhotos(
+    ar: ['assets/covers/photos/wendler_ar.jpg'],
+    en: ['assets/covers/photos/wendler_en.jpg'],
+  ),
   'prog_sl5x5': ProgramPhotos(
     ar: ['assets/covers/photos/sl5x5_ar.jpg'],
+    en: ['assets/covers/photos/sl5x5_en.jpg'],
   ),
   'prog_ss': ProgramPhotos(
     ar: ['assets/covers/photos/ss_ar.jpg'],
@@ -67,3 +72,19 @@ const Map<String, ProgramPhotos> kProgramPhotos = <String, ProgramPhotos>{
 /// The slides for [programId], or an empty list when it has no photos yet.
 List<String> programPhotos(String programId) =>
     kProgramPhotos[programId]?.slides ?? const <String>[];
+
+/// The library's programs in the order the cards are drawn.
+const List<String> kLibraryProgramIds = <String>[
+  'prog_ppl',
+  'prog_ul',
+  'prog_arnold',
+  'prog_fullbody',
+  'prog_bro',
+  'prog_phul',
+  'prog_phat',
+  'prog_wendler',
+  'prog_sl5x5',
+  'prog_ss',
+  'prog_gvt',
+  'prog_texas',
+];
