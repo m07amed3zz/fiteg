@@ -14,6 +14,7 @@ import '../common/motion.dart';
 import '../common/ui.dart';
 import '../sessions/session_screen.dart';
 import 'e3d_map.dart';
+import 'e3d_live_thumb.dart';
 import 'e3d_skeleton.dart';
 import 'e3d_theme.dart';
 import 'anatomy_map.dart';
@@ -331,8 +332,6 @@ class ExerciseDetailScreen extends ConsumerWidget {
 }
 
 /// One source shared by every detail screen; the clips load from the bundle.
-final AssetExerciseDataSource _e3dSource = AssetExerciseDataSource(prefix: 'assets/e3d');
-
 /// The phase picture for [exercise] at phase [index] (1..3), rendered from its
 /// 3D clip. Null when the exercise has no 3D model.
 String? _phaseArt(Exercise exercise, int index) {
@@ -358,7 +357,7 @@ class _Hero extends StatelessWidget {
             children: [
               const ColoredBox(color: Color(0xFF14151A)),
               ExercisePlayer3D(
-                dataSource: _e3dSource,
+                dataSource: e3dSource,
                 exerciseId: e3dId,
                 theme: kE3dTheme,
                 // The player tints the worked muscles with this one colour;

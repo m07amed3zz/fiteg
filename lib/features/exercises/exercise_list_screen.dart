@@ -1,5 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/models/models.dart';
@@ -27,14 +29,23 @@ class ExerciseListScreen extends ConsumerStatefulWidget {
 class _ExerciseListScreenState extends ConsumerState<ExerciseListScreen> {
   final _searchController = TextEditingController();
 
-  @override
-  void initState() {
-    super.initState();
-    // row thumbnails animate instead of falling back to an icon.
+  /// True while the list is moving: the row models hold their pose so a flick
+  /// stays smooth, and they pick the movement up again when it settles.
+  bool _scrolling = false;
+  Timer? _settle;
+
+  void _onScroll(ScrollNotification n) {
+    if (n is! ScrollStartNotification && n is! ScrollUpdateNotification) return;
+    if (!_scrolling) setState(() => _scrolling = true);
+    _settle?.cancel();
+    _settle = Timer(const Duration(milliseconds: 220), () {
+      if (mounted) setState(() => _scrolling = false);
+    });
   }
 
   @override
   void dispose() {
+    _settle?.cancel();
     _searchController.dispose();
     super.dispose();
   }
@@ -184,7 +195,12 @@ class _ExerciseListScreenState extends ConsumerState<ExerciseListScreen> {
                   if (items.isEmpty) {
                     return EmptyState(icon: Icons.search_off_rounded, title: l.noResults, body: l.searchExercises);
                   }
-                  return ListView.separated(
+                  return NotificationListener<ScrollNotification>(
+                    onNotification: (n) {
+                      _onScroll(n);
+                      return false;
+                    },
+                    child: ListView.separated(
                     padding: const EdgeInsets.fromLTRB(Insets.page, Insets.s, Insets.page, 28),
                     itemCount: items.length,
                     separatorBuilder: (_, _) => const SizedBox(height: Insets.s),
@@ -201,7 +217,9 @@ class _ExerciseListScreenState extends ConsumerState<ExerciseListScreen> {
                         ref.invalidate(exerciseByIdProvider(items[i].id));
                       },
                       onTap: () => Navigator.of(context).push(sharedAxisRoute(ExerciseDetailScreen(exerciseId: items[i].id))),
+                      playing: !_scrolling,
                     )),
+                  ),
                   );
                 },
                 loading: () => const SkeletonList(),
@@ -302,12 +320,20 @@ class _ExerciseListScreenState extends ConsumerState<ExerciseListScreen> {
 }
 
 class _ExerciseCard extends StatelessWidget {
-  const _ExerciseCard({required this.exercise, required this.isArabic, required this.muscleLabel, required this.onToggleFavorite, required this.onTap});
+  const _ExerciseCard({
+    required this.exercise,
+    required this.isArabic,
+    required this.muscleLabel,
+    required this.onToggleFavorite,
+    required this.onTap,
+    this.playing = true,
+  });
   final Exercise exercise;
   final bool isArabic;
   final String muscleLabel;
   final VoidCallback onToggleFavorite;
   final VoidCallback onTap;
+  final bool playing;
 
   @override
   Widget build(BuildContext context) {
@@ -322,7 +348,7 @@ class _ExerciseCard extends StatelessWidget {
           // no model of its own falls back to the muscle map, which is honest
           // and deliberate: never a white icon and never 2D line art next to
           // rows that show the model.
-          DemoFrame(slug: exercise.slug, size: 62),
+          DemoFrame(slug: exercise.slug, size: 62, playing: playing),
           const SizedBox(width: Insets.m),
           Expanded(
             child: Column(
