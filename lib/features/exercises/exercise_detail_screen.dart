@@ -368,7 +368,7 @@ class _Hero extends StatelessWidget {
                 // colours. The old muscle-map drawing used to sit here and
                 // flashed for a moment before the 3D model replaced it.
                 loadingBuilder: (BuildContext context) => const E3dSkeleton(),
-                errorBuilder: (BuildContext context, Object error) => const E3dSkeleton(still: true),
+                errorBuilder: (BuildContext context, Object error) => const E3dPlaceholder(),
               ),
               Positioned(
                 top: 12,
@@ -387,7 +387,7 @@ class _Hero extends StatelessWidget {
         ),
       );
     }
-    return const E3dSkeleton(still: true);
+    return const E3dPlaceholder();
   }
 
 }
@@ -434,7 +434,7 @@ class _PhaseCard extends StatelessWidget {
 
   /// What the tile shows with no still: the same plate the hero uses, so the
   /// old pack drawings never come back on this screen.
-  Widget _plate() => const E3dSkeletonTile(size: 52, radius: 8);
+  Widget _plate() => const E3dPlaceholderTile(size: 52, radius: 8);
 
   @override
   Widget build(BuildContext context) {

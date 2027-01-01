@@ -363,14 +363,14 @@ class _AnimatedThumbState extends State<_AnimatedThumb> {
     final frames = _frames;
     if (frames.isEmpty) {
       // No still for this exercise: the same loading plate as everywhere else.
-      return const E3dSkeletonTile(size: 44, radius: 6);
+      return const E3dPlaceholderTile(size: 44, radius: 6);
     }
     return Image.asset(
       frames[_frame],
       fit: BoxFit.contain,
       gaplessPlayback: true,
       cacheWidth: 160,
-      errorBuilder: (context, _, _) => const E3dSkeletonTile(size: 44, radius: 6),
+      errorBuilder: (context, _, _) => const E3dPlaceholderTile(size: 44, radius: 6),
     );
   }
 }

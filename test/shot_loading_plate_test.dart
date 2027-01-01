@@ -51,9 +51,11 @@ void main() {
                 children: [
                   E3dSkeletonTile(size: 62, radius: 14),
                   SizedBox(width: 16),
-                  E3dSkeletonTile(size: 52, radius: 8),
+                  E3dPlaceholderTile(size: 62, radius: 14),
                   SizedBox(width: 16),
                   E3dSkeletonTile(size: 44, radius: 8),
+                  SizedBox(width: 16),
+                  E3dPlaceholderTile(size: 44, radius: 8),
                 ],
               ),
             ],

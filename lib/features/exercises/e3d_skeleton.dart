@@ -129,3 +129,42 @@ class E3dSkeletonTile extends StatelessWidget {
     );
   }
 }
+
+/// The plate for a screen that will never get a model: no ring, because a ring
+/// that never finishes reads as a broken load. Just the app's dark ground and a
+/// faint figure.
+class E3dPlaceholder extends StatelessWidget {
+  const E3dPlaceholder({super.key, this.iconSize = 40});
+  final double iconSize;
+
+  @override
+  Widget build(BuildContext context) {
+    return ColoredBox(
+      color: const Color(0xFF14151A),
+      child: Center(
+        child: Icon(LucideIcons.personStanding, size: iconSize, color: Colors.white.withValues(alpha: 0.13)),
+      ),
+    );
+  }
+}
+
+/// [E3dPlaceholder] at thumbnail size.
+class E3dPlaceholderTile extends StatelessWidget {
+  const E3dPlaceholderTile({super.key, this.size = 52, this.radius = 6});
+  final double size;
+  final double radius;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: size,
+      height: size,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: const Color(0xFF14151A),
+        borderRadius: BorderRadius.circular(radius),
+      ),
+      child: Icon(LucideIcons.personStanding, size: size * 0.40, color: Colors.white.withValues(alpha: 0.13)),
+    );
+  }
+}

@@ -20,7 +20,7 @@ class DemoFrame extends StatelessWidget {
     }
     // No model for this exercise: the same loading plate every other row
     // uses, never an old drawing.
-    return E3dSkeletonTile(size: size, radius: Radii.chip);
+    return E3dPlaceholderTile(size: size, radius: Radii.chip);
   }
 }
 
@@ -50,7 +50,7 @@ class _ModelThumb extends StatelessWidget {
           'assets/media/e3d_thumbs/$slug.webp',
           gaplessPlayback: true,
           fit: BoxFit.contain,
-          errorBuilder: (_, _, _) => E3dSkeletonTile(size: size - 8, radius: Radii.chip - 5),
+          errorBuilder: (_, _, _) => E3dPlaceholderTile(size: size - 8, radius: Radii.chip - 5),
         ),
       ),
     );
