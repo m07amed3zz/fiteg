@@ -16,6 +16,7 @@ import 'models/models.dart';
 import 'settings/settings_controller.dart';
 import 'db/dao/water_dao.dart';
 import 'plan/onboarding.dart';
+import 'sync/sync_dao.dart';
 
 final appDatabaseProvider = Provider<AppDatabase>((ref) => throw UnimplementedError('appDatabaseProvider must be overridden'));
 
@@ -42,6 +43,49 @@ final onboardingProvider = FutureProvider<OnboardingAnswers>((ref) async {
     return const OnboardingAnswers();
   }
 });
+
+/// A profile the account sent that this phone has not accepted yet. The
+/// first-run screen offers to restore it, edit it, or skip it, so nothing is
+/// re-typed and nothing is applied behind his back.
+final pendingProfileProvider = FutureProvider<Map<String, Object?>?>((ref) async {
+  final doc = await SyncDao(ref.watch(appDatabaseProvider)).pendingProfile();
+  if (doc == null) return null;
+  return <String, Object?>{'data': doc.data, 'updated_at': doc.updatedAt};
+});
+
+/// True when the questions were skipped on purpose, so the shell stops asking.
+final onboardingSkippedProvider = FutureProvider<bool>((ref) async {
+  final raw = await ref.watch(settingsDaoProvider).get('onboarding_skipped');
+  return raw == '1';
+});
+
+/// Which first-run step the shell is on. `auto` follows what is stored; `edit`
+/// means he chose «تعديل البيانات» on the restore screen, so the questions open
+/// with his saved answers in the fields.
+enum FirstRunStep { auto, editProfile }
+
+class FirstRunStepController extends Notifier<FirstRunStep> {
+  @override
+  FirstRunStep build() => FirstRunStep.auto;
+
+  void edit() => state = FirstRunStep.editProfile;
+
+  void done() => state = FirstRunStep.auto;
+}
+
+final firstRunStepProvider = NotifierProvider<FirstRunStepController, FirstRunStep>(FirstRunStepController.new);
+
+/// The answers the questions open with when he chose «تعديل البيانات»: the
+/// restored profile, handed over directly so the fields are filled on the
+/// first frame instead of after a reload.
+class OnboardingEditSeed extends Notifier<OnboardingAnswers?> {
+  @override
+  OnboardingAnswers? build() => null;
+
+  void seed(OnboardingAnswers? answers) => state = answers;
+}
+
+final onboardingEditSeedProvider = NotifierProvider<OnboardingEditSeed, OnboardingAnswers?>(OnboardingEditSeed.new);
 
 /// The session he should train next: the one after whatever he finished last.
 final nextSessionProvider = FutureProvider<({String name, String? last})>((ref) async {

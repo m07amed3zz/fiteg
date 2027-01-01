@@ -20,8 +20,11 @@ const String kOnboardingKey = 'onboarding';
 /// First-launch questionnaire: one question per screen, a progress bar, and
 /// answers that actually build the plan.
 class OnboardingScreen extends ConsumerStatefulWidget {
-  const OnboardingScreen({super.key, required this.onDone});
+  const OnboardingScreen({super.key, required this.onDone, this.initial});
   final VoidCallback onDone;
+
+  /// Answers to open on, when he chose to edit what the account already had.
+  final OnboardingAnswers? initial;
 
   @override
   ConsumerState<OnboardingScreen> createState() => _OnboardingScreenState();
@@ -42,6 +45,23 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       (int.tryParse(_age.text.trim()) ?? 0) >= 12;
 
   static const _total = 7;
+
+  @override
+  void initState() {
+    super.initState();
+    // Arriving here from «تعديل البيانات» (or with a half-finished sheet) the
+    // fields open on what is already known, so nothing is typed twice.
+    final stored = widget.initial ?? ref.read(onboardingProvider).asData?.value;
+    if (stored == null) return;
+    _answers = stored;
+    if (stored.heightCm != null) _height.text = _plain(stored.heightCm!);
+    if (stored.weightKg != null) _weight.text = _plain(stored.weightKg!);
+    if (stored.age != null) _age.text = '${stored.age}';
+  }
+
+  /// Plain digits for an input field: Arabic-Indic digits would not parse back.
+  static String _plain(double value) =>
+      value == value.roundToDouble() ? '${value.round()}' : value.toStringAsFixed(1);
 
   @override
   void dispose() {

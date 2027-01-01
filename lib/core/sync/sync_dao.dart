@@ -197,6 +197,42 @@ class SyncDao {
     return kept;
   }
 
+  static const String _pendingKey = 'pending_profile';
+
+  /// A profile document the account sent that this phone has not accepted yet.
+  /// The first-run screen decides what happens to it: restore it, edit it, or
+  /// skip it. Stored on disk so a restart before the choice does not lose it.
+  Future<void> savePendingProfile(SyncDoc doc) => _set(
+        _pendingKey,
+        jsonEncode({
+          'data': doc.data,
+          'updated_at': doc.updatedAt.toUtc().toIso8601String(),
+        }),
+      );
+
+  Future<SyncDoc?> pendingProfile() async {
+    final rows = await _db.db.query('sync_state', where: 'key = ?', whereArgs: [_pendingKey], limit: 1);
+    if (rows.isEmpty) return null;
+    try {
+      final raw = rows.first['value'] as String?;
+      if (raw == null || raw.isEmpty) return null;
+      final map = jsonDecode(raw) as Map<String, Object?>;
+      final data = Map<String, dynamic>.from(map['data'] as Map);
+      return SyncDoc(
+        entity: 'profile',
+        id: 'me',
+        data: data,
+        updatedAt: DateTime.parse(map['updated_at'] as String),
+      );
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<void> clearPendingProfile() async {
+    await _db.db.delete('sync_state', where: 'key = ?', whereArgs: [_pendingKey]);
+  }
+
   /// The days already stored, newest first — what the day switcher lists.
   Future<List<Map<String, Object?>>> storedDays() async {
     final rows = await _db.db.query('sync_state', where: 'key LIKE ?', whereArgs: ['day:%']);

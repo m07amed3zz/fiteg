@@ -109,7 +109,7 @@ class SyncController extends Notifier<SyncStatus> {
       await service.signInWithGoogleIdToken(idToken);
       _service = service;
       state = state.copyWith(signedIn: true);
-      await syncNow();
+      await syncNow(firstRun: true);
     } on SyncException catch (e) {
       state = state.copyWith(busy: false, message: 'تعذّر الاتصال بالسحابة (${e.status ?? e.message}).');
     } catch (_) {
@@ -167,7 +167,7 @@ class SyncController extends Notifier<SyncStatus> {
 
   /// Pushes a snapshot of the recent days, then pulls anything newer from the
   /// other device. Safe to call repeatedly.
-  Future<void> syncNow() async {
+  Future<void> syncNow({bool firstRun = false}) async {
     final SyncService? service = _service;
     if (service == null) {
       state = state.copyWith(message: 'سجّل الدخول الأول.');
@@ -184,8 +184,26 @@ class SyncController extends Notifier<SyncStatus> {
       final DateTime? since = await dao.lastSync();
       final List<SyncDoc> pulled = await service.pull(since: since);
       final int kept = await dao.applyDayDocs(pulled);
-      final int profiles = await dao.applyProfileDocs(pulled);
-      if (profiles > 0) _refreshProfile();
+      // A first sign-in on a phone that has nothing of its own does not swallow
+      // the account's answers silently: they wait for his choice on the
+      // first-run screen, so restoring, editing or skipping is his call.
+      SyncDoc? fromAccount;
+      for (final d in pulled) {
+        if (d.entity == 'profile') {
+          fromAccount = d;
+          break;
+        }
+      }
+      final bool thisPhoneIsEmpty = (await dao.profileDoc()) == null;
+      if (firstRun && fromAccount != null && thisPhoneIsEmpty) {
+        await dao.savePendingProfile(fromAccount);
+        // The shell is watching for this: it is what puts the restore choice
+        // in front of him instead of the questions.
+        ref.invalidate(pendingProfileProvider);
+      } else {
+        final int profiles = await dao.applyProfileDocs(pulled);
+        if (profiles > 0) _refreshProfile();
+      }
       final DateTime now = DateTime.now();
       await dao.setLastSync(now);
       final days = await dao.storedDays();

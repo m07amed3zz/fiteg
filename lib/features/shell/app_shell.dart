@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/providers.dart';
 import '../../l10n/app_localizations.dart';
+import '../onboarding/first_run_restore_screen.dart';
 import '../onboarding/onboarding_screen.dart';
 import '../account/account_screen.dart';
 import '../auth/sign_in_screen.dart';
@@ -43,10 +44,36 @@ class _AppShellState extends ConsumerState<AppShell> {
     if (signedIn.asData?.value == false) {
       return SignInScreen(onSignedIn: () => ref.invalidate(signedInProvider));
     }
+    // «تعديل البيانات» on the restore screen: the questions open with his saved
+    // answers already in the fields, whatever the stored state says.
+    if (ref.watch(firstRunStepProvider) == FirstRunStep.editProfile) {
+      return OnboardingScreen(
+        initial: ref.watch(onboardingEditSeedProvider),
+        onDone: () {
+          ref.read(firstRunStepProvider.notifier).done();
+          ref.read(onboardingEditSeedProvider.notifier).seed(null);
+          ref.invalidate(onboardingProvider);
+        },
+      );
+    }
+    // The account answered before: offer to bring the answers back instead of
+    // asking for them again.
+    final pending = ref.watch(pendingProfileProvider);
+    if (pending.isLoading) {
+      return const AppBackground(
+        scene: true,
+        child: Scaffold(
+          backgroundColor: Colors.transparent,
+          body: Center(child: CircularProgressIndicator()),
+        ),
+      );
+    }
+    if (pending.asData?.value != null) return const FirstRunRestoreScreen();
     // Then the questionnaire, once: skipped when the account already carries
     // the answers, which is the whole point of asking after signing in.
+    final skipped = ref.watch(onboardingSkippedProvider).asData?.value ?? false;
     final onboarding = ref.watch(onboardingProvider);
-    if (onboarding.asData?.value.completed == false) {
+    if (!skipped && onboarding.asData?.value.completed == false) {
       return OnboardingScreen(onDone: () => ref.invalidate(onboardingProvider));
     }
     return Scaffold(
