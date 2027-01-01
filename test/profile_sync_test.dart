@@ -35,6 +35,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
+/// A breadcrumb in the log. When this file hangs, the last line it printed
+/// names the step it hung on.
+void _mark(String step) => print('ORDER: $step');
+
 Future<void> _loadFonts() async {
   final FontLoader arabic = FontLoader('NotoSansArabic');
   for (final String weight in <String>['Regular', 'Medium', 'SemiBold', 'Bold']) {
@@ -164,7 +168,7 @@ void main() {
     await db.close();
   });
 
-  testWidgets('account first, then the questions', timeout: const Timeout(Duration(seconds: 120)), (WidgetTester tester) async {
+  testWidgets('account first, then the questions', timeout: const Timeout(Duration(seconds: 90)), (WidgetTester tester) async {
     MotionFlag.freeze = true;
     numTextArabic = true;
     addTearDown(() => MotionFlag.freeze = false);
@@ -192,21 +196,27 @@ void main() {
             home: const AppShell(),
           ),
         );
+    _mark('settings loaded');
 
     // First launch, nothing signed in: the account screen, not the questions.
     await tester.pumpWidget(shell());
     await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 600)));
     await tester.pump();
+    _mark('signed-out gate pumped');
     expect(find.byType(SignInScreen), findsOneWidget);
     expect(find.byType(OnboardingScreen), findsNothing);
+    _mark('signed-out gate checked');
 
     // Signed in but the account carries no answers: now the questions.
     await tester.runAsync(() => SettingsDao(db).save('signed_in', '1'));
+    _mark('signed_in written');
     await tester.pumpWidget(shell());
     await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 600)));
     await tester.pump();
+    _mark('questions gate pumped');
     expect(find.byType(OnboardingScreen), findsOneWidget);
     expect(find.byType(SignInScreen), findsNothing);
+    _mark('questions gate checked');
 
     // Signed in with the answers restored: neither gate opens, so the shell
     // goes on to the tabs. Checked on the state the gates read rather than by
@@ -222,18 +232,25 @@ void main() {
         goal: 'cut',
       ));
     });
+    _mark('answers written');
     final container = ProviderContainer(overrides: [
       appDatabaseProvider.overrideWithValue(db),
       initialSettingsProvider.overrideWithValue(settings),
     ]);
     addTearDown(container.dispose);
+    _mark('container made');
     final signedIn = await tester.runAsync(() => container.read(signedInProvider.future));
+    _mark('signedIn read');
     final answers = await tester.runAsync(() => container.read(onboardingProvider.future));
+    _mark('answers read');
     final pending = await tester.runAsync(() => container.read(pendingProfileProvider.future));
+    _mark('pending read');
     expect(signedIn, isTrue);
     expect(answers!.completed, isTrue);
     expect(pending, isNull);
+    _mark('state checked');
     await tester.runAsync(db.close);
+    _mark('db closed');
   });
 
   testWidgets('restoring brings the answers back and clears the choice', timeout: const Timeout(Duration(seconds: 120)), (WidgetTester tester) async {
