@@ -232,9 +232,11 @@ class _WaterTimePicker extends StatelessWidget {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              column(pm: true),
-              const SizedBox(width: Insets.m),
+              // First child in a right-to-left row sits on the right, so صباحاً
+              // leads and مساءً follows it on the left.
               column(pm: false),
+              const SizedBox(width: Insets.m),
+              column(pm: true),
             ],
           ),
         ],
@@ -268,12 +270,14 @@ class _HourCell extends StatelessWidget {
           children: [
             Text(
               arabic ? arDigits('$hour') : '$hour',
-              style: text.labelMedium?.copyWith(
+              style: text.titleSmall?.copyWith(
                 letterSpacing: 0,
-                color: selected ? scheme.primary : scheme.onSurfaceVariant,
+                fontSize: 15,
+                fontWeight: FontWeight.w700,
+                color: selected ? scheme.primary : scheme.onSurface,
               ),
             ),
-            const SizedBox(height: 4),
+            const SizedBox(height: 6),
             Container(
               width: 34,
               height: 34,
