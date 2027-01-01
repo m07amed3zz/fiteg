@@ -56,6 +56,13 @@ void main() {
       db = await AppDatabase.openWith(databaseFactoryFfi, path: '${dir.path}/p.db');
       settings = (await SettingsDao(db).load()).copyWith(themeMode: 'dark');
       await ProfileDao(db).save(Profile(gender: 'male', heightCm: 175, weightKg: 65, birthDate: DateTime(1992, 11, 1), activityLevel: 2, goal: 'bulk'));
+      // An answer from the first-run questions, so the sheet has an injury to
+      // show and to take off.
+      await db.db.insert(
+        'app_settings',
+        {'key': 'onboarding', 'value': '{"injuries":["back"]}', 'updated_at': DateTime.now().millisecondsSinceEpoch},
+        conflictAlgorithm: ConflictAlgorithm.replace,
+      );
     });
     tester.view.physicalSize = const Size(1080, 2400);
     tester.view.devicePixelRatio = 3.0;

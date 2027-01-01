@@ -195,7 +195,12 @@ class _ProgramDetailScreenState extends ConsumerState<ProgramDetailScreen> {
                             behavior: HitTestBehavior.opaque,
                             onTap: () => Navigator.of(context)
                                 .push(sharedAxisRoute(ExerciseDetailScreen(exerciseId: e.exerciseId))),
-                            child: _ExerciseRow(exercise: e, index: j, arabic: arabic),
+                            child: _ExerciseRow(
+                              exercise: e,
+                              index: j,
+                              arabic: arabic,
+                              injury: blockingRuleForSlug(e.exerciseId.replaceFirst('ex_', ''), answers?.injuries ?? const <String>{}),
+                            ),
                           ),
                         ),
                     ],
@@ -212,11 +217,15 @@ class _ProgramDetailScreenState extends ConsumerState<ProgramDetailScreen> {
 
 /// One exercise: whole thumbnail, name, muscle tag, equipment tag.
 class _ExerciseRow extends StatelessWidget {
-  const _ExerciseRow({required this.exercise, required this.index, required this.arabic, this.playing = true});
+  const _ExerciseRow({required this.exercise, required this.index, required this.arabic, this.playing = true, this.injury});
 
   final ProgramExercise exercise;
   final int index;
   final bool arabic;
+
+  /// The injury this exercise conflicts with, when the answers name one. The
+  /// row warns and nothing else: the program keeps its exercises.
+  final InjuryRule? injury;
 
   /// False while the program list is scrolling.
   final bool playing;
@@ -295,6 +304,18 @@ class _ExerciseRow extends StatelessWidget {
                     ],
                   ),
                 ),
+                if (injury case final rule?) ...[
+                  const SizedBox(height: 4),
+                  Padding(
+                    padding: const EdgeInsetsDirectional.only(start: 18),
+                    child: Text(
+                      arabic
+                          ? '⚠️ التمرين ده خطر على إصابتك: ${rule.labelAr}'
+                          : '⚠️ This exercise is risky for your ${rule.labelEn.toLowerCase()} injury',
+                      style: text.bodySmall?.copyWith(color: const Color(0xFFFFB020), fontWeight: FontWeight.w600),
+                    ),
+                  ),
+                ],
                 if (exercise.doseLabel(arabic) != null) ...[
                   const SizedBox(height: 3),
                   Padding(

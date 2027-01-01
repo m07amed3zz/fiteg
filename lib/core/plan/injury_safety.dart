@@ -93,6 +93,20 @@ InjuryRule? blockingRule(Exercise e, Iterable<String> injuries) {
   return null;
 }
 
+/// The injury that rules this slug out, for the places that hold only a slug:
+/// a program day's row and the exercise screen. The same rules as
+/// [blockingRule], matched on the slug instead of a loaded Exercise.
+InjuryRule? blockingRuleForSlug(String slug, Iterable<String> injuries, {String? pattern}) {
+  final lower = slug.toLowerCase();
+  for (final rule in rulesForInjuries(injuries)) {
+    for (final part in rule.slugParts) {
+      if (lower.contains(part)) return rule;
+    }
+    if (pattern != null && rule.patterns.contains(pattern)) return rule;
+  }
+  return null;
+}
+
 /// One line for the plan card, or null when there is nothing to say.
 String? injuryNoteAr(Iterable<String> injuries, {int blockedCount = 0}) {
   final rules = rulesForInjuries(injuries);

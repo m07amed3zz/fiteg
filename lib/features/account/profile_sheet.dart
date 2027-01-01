@@ -38,6 +38,11 @@ class _ProfileSheetState extends ConsumerState<_ProfileSheet> {
   late String _goal = widget.profile.goal;
   bool _saving = false;
 
+  /// The injuries he picked in the first-run questions. They are shown here so
+  /// he can see them and take one off without going through the questions
+  /// again; the warnings follow whatever this holds.
+  Set<String>? _injuries;
+
   static const _months = [
     'يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو',
     'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر',
@@ -74,6 +79,7 @@ class _ProfileSheetState extends ConsumerState<_ProfileSheet> {
       goal: _goal,
     );
     await ref.read(profileControllerProvider).save(profile);
+    await ref.read(onboardingInjuriesWriterProvider)(_injuries ?? const <String>{});
     if (mounted) Navigator.of(context).pop();
   }
 
@@ -81,6 +87,7 @@ class _ProfileSheetState extends ConsumerState<_ProfileSheet> {
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
+    _injuries ??= {...?ref.watch(onboardingProvider).asData?.value.injuries};
     final targets = computeTargets(widget.profile.copyWith(
       weightKg: _weight,
       heightCm: _height,
@@ -151,6 +158,30 @@ class _ProfileSheetState extends ConsumerState<_ProfileSheet> {
                     if (entry.key != 'bulk') const SizedBox(width: 8),
                   ],
                 ],
+              ),
+              const SizedBox(height: Insets.l),
+              MicroLabel('إصابة أو ألم'),
+              const SizedBox(height: 6),
+              Row(
+                children: [
+                  for (final entry in const {'back': 'أسفل الظهر', 'shoulder': 'الكتف', 'knee': 'الركبة'}.entries) ...[
+                    _PickChip(
+                      label: entry.value,
+                      selected: (_injuries ?? const <String>{}).contains(entry.key),
+                      onTap: () => setState(() {
+                        final next = {...(_injuries ?? const <String>{})};
+                        if (!next.remove(entry.key)) next.add(entry.key);
+                        _injuries = next;
+                      }),
+                    ),
+                    if (entry.key != 'knee') const SizedBox(width: 8),
+                  ],
+                ],
+              ),
+              const SizedBox(height: 4),
+              Text(
+                'التحذير بيظهر على أي تمرين بيتعارض مع الإصابة، ولما تشيلها التحذير بيروح معاها.',
+                style: text.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
               ),
               const SizedBox(height: Insets.l),
               AppCard(
