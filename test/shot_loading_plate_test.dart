@@ -8,7 +8,7 @@ import 'dart:io';
 import 'package:fiteg/core/motion_flag.dart';
 import 'package:fiteg/core/theme/app_theme.dart';
 import 'package:fiteg/features/exercises/e3d_skeleton.dart';
-import 'package:flutter/services.dart' show rootBundle;
+import 'package:flutter/services.dart' show ByteData, FontLoader, rootBundle;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
