@@ -55,9 +55,10 @@ void main() {
   sqfliteFfiInit();
   setUpAll(_loadFonts);
 
+  // The screenshot harness shows the still poster, never a video frame.
+  MotionFlag.freeze = true;
+
   final Map<String, Widget Function()> screens = <String, Widget Function()>{
-    // The screenshot harness shows the still poster, never a video frame.
-    MotionFlag.freeze = true;
     'welcome': () => OnboardingScreen(onDone: () {}),
     'exercises': () => const ExerciseListScreen(),
     'home': () => const HomeScreen(),
