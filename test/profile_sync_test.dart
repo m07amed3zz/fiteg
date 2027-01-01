@@ -198,8 +198,13 @@ void main() {
 
     // First launch, nothing signed in: the account screen, not the questions.
     await tester.pumpWidget(_shell(db, settings));
-    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 600)));
-    await tester.pump();
+    // The settle the shell capture uses: real time and frames alternating, so a
+    // database read or an asset that lands mid-flight is picked up.
+    for (var i = 0; i < 24; i++) {
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 120)));
+      await tester.pump(const Duration(milliseconds: 120));
+    }
+    await tester.pump(const Duration(milliseconds: 400));
     expect(find.byType(SignInScreen), findsOneWidget);
     expect(find.byType(OnboardingScreen), findsNothing);
     await tester.runAsync(db.close);
@@ -222,8 +227,13 @@ void main() {
 
     // Signed in, and the account carries no answers: now the questions.
     await tester.pumpWidget(_shell(db, settings));
-    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 600)));
-    await tester.pump();
+    // The settle the shell capture uses: real time and frames alternating, so a
+    // database read or an asset that lands mid-flight is picked up.
+    for (var i = 0; i < 24; i++) {
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 120)));
+      await tester.pump(const Duration(milliseconds: 120));
+    }
+    await tester.pump(const Duration(milliseconds: 400));
     expect(find.byType(OnboardingScreen), findsOneWidget);
     expect(find.byType(SignInScreen), findsNothing);
     await tester.runAsync(db.close);
