@@ -40,9 +40,11 @@ class _ModelThumb extends StatelessWidget {
       height: size,
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
-        color: const Color(0xFFF7F4EF),
+        // The row's plate is the screen's own dark ground: a cream frame around
+        // a dark 3D still read as the old light design coming back.
+        color: const Color(0xFF14151A),
         borderRadius: BorderRadius.circular(Radii.chip),
-        border: Border.all(color: Colors.black.withValues(alpha: 0.06)),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(Radii.chip - 5),

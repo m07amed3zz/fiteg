@@ -8,7 +8,7 @@ import 'dart:io';
 import 'package:fiteg/core/motion_flag.dart';
 import 'package:fiteg/core/theme/app_theme.dart';
 import 'package:fiteg/features/exercises/e3d_skeleton.dart';
-import 'package:flutter/services.dart';
+import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -18,6 +18,12 @@ Future<void> _fonts() async {
     arabic.addFont(Future.value(ByteData.view(File('assets/fonts/NotoSansArabic-$n.ttf').readAsBytesSync().buffer)));
   }
   await arabic.load();
+  // The plates carry the Lucide figure; without the font the shot shows a box.
+  for (final w in <int>[100, 200, 300, 400, 500, 600]) {
+    final lucide = FontLoader('packages/lucide_icons_flutter/Lucide$w');
+    lucide.addFont(rootBundle.load('packages/lucide_icons_flutter/assets/build_font/LucideVariable-w$w.ttf'));
+    await lucide.load();
+  }
 }
 
 void main() {
