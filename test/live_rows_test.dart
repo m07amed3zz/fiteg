@@ -124,5 +124,11 @@ void main() {
     print('after a long drag: built=${built().length} onScreen=$shown above=$above below=$below playing=${playing().where((p) => p).length}');
     expect(above + below, greaterThan(0), reason: 'the list keeps rows built outside the viewport');
     expect(shown, greaterThan(0), reason: 'some rows are still on screen after the drag');
+
+    // The row reveal schedules a timer per card; let the last frame's timers
+    // run so the test does not end with them pending.
+    for (var i = 0; i < 5; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
   });
 }
