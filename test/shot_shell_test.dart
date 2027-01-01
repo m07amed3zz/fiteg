@@ -40,6 +40,28 @@ Future<void> _fonts() async {
     }
     await roboto.load();
   }
+  // The icons are a font too: without them every icon in the shell renders as
+  // an empty box, which reads as a broken app in the screenshot.
+  for (final w in <int>[100, 200, 300, 400, 500, 600]) {
+    final f = File('${Platform.environment['HOME']}/.pub-cache/hosted/pub.dev/lucide_icons_flutter-4.0.5/assets/build_font/LucideVariable-w$w.ttf');
+    if (f.existsSync()) {
+      final l = FontLoader('packages/lucide_icons_flutter/Lucide$w');
+      l.addFont(Future.value(ByteData.view(f.readAsBytesSync().buffer)));
+      await l.load();
+    }
+  }
+  final lucide = File('${Platform.environment['HOME']}/.pub-cache/hosted/pub.dev/lucide_icons_flutter-4.0.5/assets/lucide.ttf');
+  if (lucide.existsSync()) {
+    final l = FontLoader('packages/lucide_icons_flutter/Lucide');
+    l.addFont(Future.value(ByteData.view(lucide.readAsBytesSync().buffer)));
+    await l.load();
+  }
+  final emoji = File('assets/fonts/FitEGEmoji.ttf');
+  if (emoji.existsSync()) {
+    final l = FontLoader('FitEGEmoji');
+    l.addFont(Future.value(ByteData.view(emoji.readAsBytesSync().buffer)));
+    await l.load();
+  }
 }
 
 void main() {
