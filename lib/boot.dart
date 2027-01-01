@@ -11,7 +11,6 @@ import 'core/db/app_database.dart';
 import 'core/db/dao/program_dao.dart';
 import 'core/db/dao/settings_dao.dart';
 import 'core/models/models.dart';
-import 'features/exercises/repdb.dart';
 import 'features/splash/splash_screen.dart';
 import 'core/providers.dart';
 import 'core/theme/app_theme.dart';
@@ -87,8 +86,6 @@ class _BootAppState extends State<BootApp> {
     });
     final started = DateTime.now();
     try {
-      await RepDb.load();
-      await RepDb.loadLayers();
       final db = await AppDatabase.open();
       final settings = await SettingsDao(db).load();
       // Program seeding is a convenience, never a reason to refuse to start.

@@ -14,7 +14,7 @@ import '../../core/theme/tokens.dart';
 import '../common/motion.dart';
 import '../sessions/session_screen.dart';
 import '../exercises/exercise_detail_screen.dart';
-import '../exercises/repdb.dart';
+import '../exercises/e3d_skeleton.dart';
 
 /// One program: its cover, what it is for, and every day with its exercises.
 /// The list carries a search field and muscle chips, and each row slides in
@@ -362,18 +362,15 @@ class _AnimatedThumbState extends State<_AnimatedThumb> {
   Widget build(BuildContext context) {
     final frames = _frames;
     if (frames.isEmpty) {
-      // No drawing for this exercise yet: the muscle map is the honest stand-in.
-      return Padding(
-        padding: const EdgeInsets.all(2),
-        child: MuscleThumb(muscle: widget.muscle, size: 52),
-      );
+      // No still for this exercise: the same loading plate as everywhere else.
+      return const E3dSkeletonTile(size: 44, radius: 6);
     }
     return Image.asset(
       frames[_frame],
       fit: BoxFit.contain,
       gaplessPlayback: true,
       cacheWidth: 160,
-      errorBuilder: (context, _, _) => const Icon(LucideIcons.dumbbell, size: 20, color: Colors.white70),
+      errorBuilder: (context, _, _) => const E3dSkeletonTile(size: 44, radius: 6),
     );
   }
 }

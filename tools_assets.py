@@ -2,13 +2,12 @@
 """Rebuild the FitEG asset packs that the source archive does not ship.
 
 The final archive left out assets/media and also assets/covers, assets/bg, assets/food_images,
-assets/lottie and assets/repdb/muscle_map. This script regenerates stand-ins
+assets/lottie. This script regenerates stand-ins
 from the seed data so the app builds and shows no broken images.
 
   * assets/covers/<id>_{ar,en}.webp  program covers, generated from programs.json
   * assets/bg/*.jpg  dark stage backgrounds
   * assets/food_images/<slug>.webp  category-tinted tiles with the dish emoji
-  * assets/repdb/muscle_map/*  front body + one white overlay per muscle
 """
 import json, os, math
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
@@ -180,58 +179,12 @@ def _overlay(shape):
     return img
 
 
-def build_muscle_map():
-    out = AR('assets/repdb/muscle_map')
-    os.makedirs(out, exist_ok=True)
-    base = _body()
-    base.convert('RGB').save(os.path.join(out, 'front_base.webp'), 'WEBP', quality=82, method=4)
-    cx = W_ // 2
-    white = (255, 255, 255, 255)
-    layers = {}
-
-    def pectoralis(d):
-        for s in (-1, 1):
-            d.rounded_rectangle([cx + s * 40 if s < 0 else cx + 40, 620,
-                                 cx - 40 if s < 0 else cx + 360, 980], 70, fill=white)
-
-    def deltoids(d):
-        for s in (-1, 1):
-            x0 = cx + s * 330
-            d.ellipse([min(x0, x0 + s * 220), 540, max(x0, x0 + s * 220), 830], fill=white)
-
-    def biceps(d):
-        for s in (-1, 1):
-            x0 = cx + s * 445
-            d.ellipse([min(x0, x0 + s * 150), 860, max(x0, x0 + s * 150), 1140], fill=white)
-
-    def abdominals(d):
-        d.rounded_rectangle([cx - 270, 1060, cx + 270, 1560], 60, fill=white)
-
-    def rectus_femoris(d):
-        for s in (-1, 1):
-            lx = cx + s * 185
-            d.rounded_rectangle([min(lx - 130, lx + 130), 2060, max(lx - 130, lx + 130), 2760], 100, fill=white)
-
-    for name, fn in (('pectoralis_major', pectoralis), ('deltoids', deltoids),
-                     ('biceps_brachii', biceps), ('abdominals', abdominals),
-                     ('rectus_femoris', rectus_femoris)):
-        for side in ('L', 'R'):
-            fn_name = f'front_{name}_{side}'
-            _overlay(fn).save(os.path.join(out, fn_name + '.webp'), 'WEBP', quality=80, method=4)
-            layers[fn_name] = True
-    manifest = {'front': {'muscles': [{'file': k + '.webp'} for k in layers]}}
-    json.dump(manifest, open(os.path.join(out, 'manifest.json'), 'w'), separators=(',', ':'))
-    print('muscle map: base +', len(layers), 'overlays')
-
-
 if __name__ == '__main__':
     import sys
-    which = sys.argv[1:] or ['covers', 'food', 'map']
+    which = sys.argv[1:] or ['covers', 'food']
     if 'covers' in which:
         build_covers()
     if 'bg' in which:
         build_bg()
     if 'food' in which:
         build_food_images()
-    if 'map' in which:
-        build_muscle_map()

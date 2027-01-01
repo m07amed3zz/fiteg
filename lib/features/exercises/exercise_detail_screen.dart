@@ -14,10 +14,10 @@ import '../common/motion.dart';
 import '../common/ui.dart';
 import '../sessions/session_screen.dart';
 import 'e3d_map.dart';
-import 'exercise_art_fallback.dart';
+import 'e3d_skeleton.dart';
+import 'e3d_theme.dart';
 import 'anatomy_map.dart';
 import 'muscle_map.dart';
-import 'repdb.dart';
 
 /// One exercise, laid out the way the mockup showed it: the clip on top, the
 /// title and its chips, three rep phases in a single row, the muscle map in two
@@ -61,9 +61,7 @@ class ExerciseDetailScreen extends ConsumerWidget {
               ),
           ],
         ),
-        body: FutureBuilder<void>(
-          future: RepDb.ensureLoaded(),
-          builder: (context, assets) => exercise.when(
+        body: exercise.when(
           data: (e) {
             if (e == null) return Center(child: Text(l.errorTitle));
             final steps = _steps(e, isArabic);
@@ -141,9 +139,7 @@ class ExerciseDetailScreen extends ConsumerWidget {
                             // cards never show a different model than the
                             // player above them.
                             art: _phaseArt(e, i + 1),
-                            lightPlate: _phaseArt(e, i + 1) != null,
                             arabic: isArabic,
-                            fallback: e,
                           ),
                         ),
                       ],
@@ -292,7 +288,6 @@ class ExerciseDetailScreen extends ConsumerWidget {
           },
           loading: () => const SkeletonList(rows: 4),
           error: (e, _) => ErrorState(title: l.errorTitle),
-          ),
         ),
       ),
     );
@@ -365,12 +360,15 @@ class _Hero extends StatelessWidget {
               ExercisePlayer3D(
                 dataSource: _e3dSource,
                 exerciseId: e3dId,
-                theme: ExerciseTheme.softBlue,
+                theme: kE3dTheme,
                 // The player tints the worked muscles with this one colour;
                 // FitEG's primary-muscle orange keeps the screen on-brand.
-                accent: const Color(0xFFFF7A1A),
-                loadingBuilder: (BuildContext context) => _still(),
-                errorBuilder: (BuildContext context, Object error) => _still(),
+                accent: kE3dAccent,
+                // While the model loads, a quiet plate in the player's own
+                // colours. The old muscle-map drawing used to sit here and
+                // flashed for a moment before the 3D model replaced it.
+                loadingBuilder: (BuildContext context) => const E3dSkeleton(),
+                errorBuilder: (BuildContext context, Object error) => const E3dSkeleton(still: true),
               ),
               Positioned(
                 top: 12,
@@ -389,15 +387,9 @@ class _Hero extends StatelessWidget {
         ),
       );
     }
-    return ExerciseArtFallback(exercise: exercise, height: 230);
+    return const E3dSkeleton(still: true);
   }
 
-  Widget _still() {
-    final thumb = e3dThumbFor(exercise.slug);
-    final fallback = ExerciseArtFallback(exercise: exercise, height: 230);
-    if (thumb == null) return fallback;
-    return Image.asset(thumb, fit: BoxFit.contain, errorBuilder: (_, _, _) => fallback);
-  }
 }
 
 class _Pill extends StatelessWidget {
@@ -433,16 +425,16 @@ class _PhaseCard extends StatelessWidget {
     required this.body,
     required this.art,
     required this.arabic,
-    this.fallback,
-    this.lightPlate = false,
   });
   final int index;
   final String label;
   final String body;
   final String? art;
   final bool arabic;
-  final bool lightPlate;
-  final Exercise? fallback;
+
+  /// What the tile shows with no still: the same plate the hero uses, so the
+  /// old pack drawings never come back on this screen.
+  Widget _plate() => const E3dSkeletonTile(size: 52, radius: 8);
 
   @override
   Widget build(BuildContext context) {
@@ -458,23 +450,17 @@ class _PhaseCard extends StatelessWidget {
             decoration: BoxDecoration(
               // Line art is white, so its plate is dark in both themes; a
               // 3D still keeps a light plate.
-              color: lightPlate ? const Color(0xFFF7F4EF) : const Color(0xFF14151A),
+              color: const Color(0xFF14151A),
               borderRadius: BorderRadius.circular(Radii.chip),
             ),
             child: art == null
-                ? Center(
-                    child: fallback == null
-                        ? Icon(LucideIcons.personStanding, size: 22, color: scheme.primary)
-                        : MuscleThumb(muscle: fallback!.primaryMuscle, size: 62),
-                  )
+                ? Center(child: _plate())
                 : Padding(
                     padding: const EdgeInsets.all(4),
                     child: Image.asset(
                       art!,
                       fit: BoxFit.contain,
-                      errorBuilder: (_, _, _) => fallback == null
-                          ? Icon(LucideIcons.personStanding, size: 22, color: scheme.primary)
-                          : Center(child: MuscleThumb(muscle: fallback!.primaryMuscle, size: 62)),
+                      errorBuilder: (_, _, _) => Center(child: _plate()),
                     ),
                   ),
           ),

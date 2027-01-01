@@ -18,6 +18,7 @@ import 'dart:ui' show Size;
 
 import 'package:exercise_player_3d/exercise_player_3d.dart';
 import 'package:fiteg/features/exercises/e3d_map.dart';
+import 'package:fiteg/features/exercises/e3d_theme.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -62,7 +63,8 @@ void main() {
               sex: ExerciseSex.male,
               size: const Size(420, 420),
               frame: frame,
-              theme: ExerciseTheme.softBlue,
+              theme: kE3dTheme,
+              accent: kE3dAccent,
             );
             targets[i].writeAsBytesSync(bytes);
           }
@@ -75,7 +77,8 @@ void main() {
               sex: ExerciseSex.male,
               size: const Size(200, 200),
               frame: (clip.frameCount * i) ~/ thumbFrames,
-              theme: ExerciseTheme.softBlue,
+              theme: kE3dTheme,
+              accent: kE3dAccent,
             );
             File('${loopDir.path}/${i.toString().padLeft(2, '0')}.png').writeAsBytesSync(bytes);
           }

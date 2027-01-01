@@ -101,10 +101,7 @@ flutter:
     - assets/media/e3d_thumbs/
     - assets/demo/
     - assets/food_images/
-    - assets/repdb/muscle_map/
     - assets/muscle_map/
-    - assets/repdb/preview.en.json
-    - assets/repdb/map.json
     - assets/lottie/
     - assets/bg/
   fonts:

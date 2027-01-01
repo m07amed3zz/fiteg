@@ -16,7 +16,6 @@ import 'library_scope.dart';
 import 'injury_screen.dart';
 import 'muscle_groups_screen.dart';
 import '../common/motion.dart';
-import 'repdb.dart';
 
 class ExerciseListScreen extends ConsumerStatefulWidget {
   const ExerciseListScreen({super.key});
@@ -323,14 +322,7 @@ class _ExerciseCard extends StatelessWidget {
           // no model of its own falls back to the muscle map, which is honest
           // and deliberate: never a white icon and never 2D line art next to
           // rows that show the model.
-          DemoFrame(
-            slug: exercise.slug,
-            size: 62,
-            fallback: Padding(
-              padding: const EdgeInsets.all(2),
-              child: MuscleThumb(muscle: exercise.primaryMuscle, size: 56),
-            ),
-          ),
+          DemoFrame(slug: exercise.slug, size: 62),
           const SizedBox(width: Insets.m),
           Expanded(
             child: Column(
