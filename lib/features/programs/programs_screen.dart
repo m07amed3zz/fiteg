@@ -210,9 +210,13 @@ class _CoverCarouselState extends State<_CoverCarousel> {
         final free = (constraints.maxHeight - metaHeight - dotsHeight).clamp(120.0, 2000.0);
         final cardWidth = (free * aspect) < constraints.maxWidth ? (free * aspect) : constraints.maxWidth;
         final cardHeight = cardWidth / aspect;
+        // The card, the dots and the day names move as one block and sit
+        // centred in the height the page leaves, so the leftover space reads as
+        // margin instead of an empty half-screen under the slider.
         return Column(
+          mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Expanded(
+            Flexible(
               child: Center(
                 child: SizedBox(
                   width: cardWidth,
@@ -340,6 +344,7 @@ class _CoverCarouselState extends State<_CoverCarousel> {
                 ],
               ),
             ),
+            const SizedBox(height: Insets.s),
           ],
         );
       },

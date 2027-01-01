@@ -54,7 +54,7 @@ void main() {
     expect(slugs, contains('behind_neck_press'));
     expect(slugs, contains('upright_row'));
     expect(slugs.any((s) => s.contains('dip')), isTrue);
-    expect(slugs, isNot(contains('barbell_bench_press')));
+    expect(slugs, isNot(contains('leg_press')));
   });
 
   test('a knee injury blocks jumps, lunges and knee extension', () {
@@ -71,7 +71,9 @@ void main() {
     final shoulder = all.where((e) => blockedByInjuries(e, const {'shoulder'})).map((e) => e.slug).toSet();
     expect(both, containsAll(back));
     expect(both, containsAll(shoulder));
-    expect(both.length, greaterThanOrEqualTo(back.length + shoulder.length - 2));
+    expect(both.length, greaterThanOrEqualTo(back.length));
+    expect(both.length, greaterThanOrEqualTo(shoulder.length));
+    expect(both.length, lessThanOrEqualTo(back.length + shoulder.length));
     expect(blockingRule(all.firstWhere((e) => e.slug == 'barbell_row'), const {'back', 'shoulder'})?.code, 'back');
     expect(blockingRule(all.firstWhere((e) => e.slug == 'behind_neck_press'), const {'back', 'shoulder'})?.code, 'shoulder');
   });

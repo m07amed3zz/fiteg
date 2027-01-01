@@ -17,19 +17,21 @@ Future<void> showProfileSheet(BuildContext context, WidgetRef ref, Profile profi
     context: context,
     isScrollControlled: true,
     backgroundColor: Colors.transparent,
-    builder: (_) => _ProfileSheet(profile: profile),
+    builder: (_) => ProfileSheet(profile: profile),
   );
 }
 
-class _ProfileSheet extends ConsumerStatefulWidget {
-  const _ProfileSheet({required this.profile});
+/// The sheet's own body, public so a screenshot can show it without opening a
+/// modal route: a modal's entrance never reports idle in the test harness.
+class ProfileSheet extends ConsumerStatefulWidget {
+  const ProfileSheet({super.key, required this.profile});
   final Profile profile;
 
   @override
-  ConsumerState<_ProfileSheet> createState() => _ProfileSheetState();
+  ConsumerState<ProfileSheet> createState() => _ProfileSheetState();
 }
 
-class _ProfileSheetState extends ConsumerState<_ProfileSheet> {
+class _ProfileSheetState extends ConsumerState<ProfileSheet> {
   /// Stepper values, not typed text: the numbers here are − and + only.
   late double _weight = widget.profile.weightKg ?? 82;
   late double _height = widget.profile.heightCm ?? 178;

@@ -44,21 +44,19 @@ Future<void> _loadFonts() async {
   }
 }
 
-class _Host extends ConsumerWidget {
+class _Host extends StatelessWidget {
   const _Host();
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    return Scaffold(
-      backgroundColor: const Color(0xFF0B0B0D),
-      body: Center(
-        child: TextButton(
-          onPressed: () => showProfileSheet(
-            context,
-            ref,
-            const Profile(gender: 'male', heightCm: 178, weightKg: 82, birthDate: null, activityLevel: 3, goal: 'bulk'),
-          ),
-          child: const Text('افتح'),
+  Widget build(BuildContext context) {
+    return const Scaffold(
+      backgroundColor: Color(0xFF0B0B0D),
+      // The sheet's body itself, so the capture is the real page and not a
+      // modal route that never settles.
+      body: Align(
+        alignment: Alignment.bottomCenter,
+        child: ProfileSheet(
+          profile: Profile(gender: 'male', heightCm: 178, weightKg: 82, birthDate: null, activityLevel: 3, goal: 'bulk'),
         ),
       ),
     );
@@ -113,12 +111,11 @@ void main() {
     ));
     await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 400)));
     await tester.pump();
-    await tester.tap(find.text('افتح'));
-    // The sheet's entrance is pumped by hand: a settle here waits on frames
-    // the sheet keeps scheduling and never returns.
-    for (var i = 0; i < 10; i++) {
-      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 150)));
-      await tester.pump(const Duration(milliseconds: 150));
+    // Pumped by hand: a settle here waits on frames the sheet keeps
+    // scheduling and never returns.
+    for (var i = 0; i < 8; i++) {
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 200)));
+      await tester.pump(const Duration(milliseconds: 200));
     }
     await expectLater(find.byKey(key), matchesGoldenFile('shots/sheet_profile_answers.png'));
     await tester.pumpWidget(const SizedBox());
