@@ -75,14 +75,22 @@ class AccountScreen extends ConsumerWidget {
                           ),
                           const SizedBox(height: 3),
                           Text(
-                            [
-                              if (profile.weightKg != null) '${numText(profile.weightKg!, decimals: 1)} كجم',
-                              if (profile.heightCm != null) '${numText(profile.heightCm!)} سم',
-                              // The age comes from the birth date the questions
-                              // produced, so all three answers are visible here.
-                              if (profile.age != null) '${numText(profile.age!)} سنة',
-                              'هدف ${numText(targets.kcal)} سعرة',
-                            ].join(' · '),
+                            // Nothing of his yet: say so instead of printing
+                            // the numbers the questions open with, which read
+                            // as if he had chosen them.
+                            profileWasSet(profile)
+                                ? [
+                                    if (profile.weightKg != null) '${numText(profile.weightKg!, decimals: 1)} كجم',
+                                    if (profile.heightCm != null) '${numText(profile.heightCm!)} سم',
+                                    // The age comes from the birth date the
+                                    // questions produced, so all three answers
+                                    // are visible here.
+                                    if (profile.age != null) '${numText(profile.age!)} سنة',
+                                    'هدف ${numText(targets.kcal)} سعرة',
+                                  ].join(' · ')
+                                : (settings.locale == 'ar'
+                                    ? 'لسه محددتش طولك ووزنك — اضغط هنا'
+                                    : 'Your height and weight are not set — tap here'),
                             style: text.labelSmall?.copyWith(color: Brand.inkSoft, letterSpacing: 0),
                           ),
                         ],

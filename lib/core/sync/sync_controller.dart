@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../auth/google_auth.dart';
+import '../db/dao/profile_dao.dart';
 import '../providers.dart';
 import 'sync_dao.dart';
 import 'sync_service.dart';
@@ -184,8 +185,11 @@ class SyncController extends Notifier<SyncStatus> {
       final List<SyncDoc> docs = await dao.dayDocs();
       // The questionnaire answers and the body facts travel with the days, so
       // a new phone gets the profile back from the account, not from a form.
+      // A profile that was never filled in is not his data, so it stays off
+      // the account: the row on the account screen says it is unset instead.
       final SyncDoc? profile = await dao.profileDoc();
-      await service.push([...docs, if (profile != null) profile]);
+      final bool hasProfile = profile != null && profileWasSet(await ref.read(profileDaoProvider).load());
+      await service.push([...docs, if (hasProfile) profile]);
       final DateTime? since = await dao.lastSync();
       final List<SyncDoc> pulled = await service.pull(since: since);
       final int kept = await dao.applyDayDocs(pulled);

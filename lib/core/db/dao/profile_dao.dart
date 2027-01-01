@@ -98,6 +98,12 @@ Targets computeTargets(Profile p) {
   return Targets(kcal: safeKcal, proteinG: protein, carbsG: carbs, fatG: fat, bmr: bmr, tdee: tdee);
 }
 
+/// True when he has given the three facts the plan needs: height, weight and a
+/// birth date. A profile missing any of them is not his data yet, so it is not
+/// uploaded to his account and the account row says it is unset instead of
+/// printing half a profile. Values he did enter are never second-guessed.
+bool profileWasSet(Profile p) => p.isComplete;
+
 class ProfileDao {
   ProfileDao(this._db);
   final AppDatabase _db;
