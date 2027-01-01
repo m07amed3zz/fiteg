@@ -69,6 +69,7 @@ jobs:
           flutter test test/shot_signin_controls_test.dart --update-goldens
           flutter test test/shot_onboarding_body_test.dart --update-goldens
           flutter test test/water_reminder_test.dart
+          flutter test test/shot_notifications_test.dart --update-goldens
           ls -l test/shots || true
       - uses: actions/upload-artifact@v4
         if: always()
