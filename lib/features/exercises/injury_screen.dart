@@ -166,7 +166,6 @@ class _InjuryRow extends StatelessWidget {
           DemoFrame(
             slug: exercise.slug,
             size: 56,
-            fallback: Icon(Icons.accessibility_new_rounded, size: 22, color: Theme.of(context).colorScheme.onSurfaceVariant.withValues(alpha: 0.55)),
           ),
           const SizedBox(width: Insets.m),
           Expanded(
