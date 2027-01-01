@@ -101,5 +101,28 @@ void main() {
         expect(p.playing, isFalse, reason: 'a row scrolled off screen stops');
       }
     }
+
+    // Scroll far enough that the list holds rows above the viewport in its
+    // cache margin: those are built, and they must be still.
+    await tester.drag(list, const Offset(0, -700));
+    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 500)));
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pump();
+    var above = 0;
+    var below = 0;
+    var shown = 0;
+    for (var i = 0; i < rows.evaluate().length; i++) {
+      final r = tester.getRect(rows.at(i));
+      final p = tester.widget<ExercisePlayer3D>(rows.at(i));
+      final onScreen = r.overlaps(screen);
+      if (onScreen) shown++;
+      if (r.bottom <= screen.top) above++;
+      if (r.top >= screen.bottom) below++;
+      if (!onScreen) expect(p.playing, isFalse, reason: 'a row outside the viewport must not play');
+    }
+    // ignore: avoid_print
+    print('after a long drag: built=${built().length} onScreen=$shown above=$above below=$below playing=${playing().where((p) => p).length}');
+    expect(above + below, greaterThan(0), reason: 'the list keeps rows built outside the viewport');
+    expect(shown, greaterThan(0), reason: 'some rows are still on screen after the drag');
   });
 }
