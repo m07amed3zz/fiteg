@@ -13,7 +13,16 @@ class NotificationService {
   final FlutterLocalNotificationsPlugin _plugin = FlutterLocalNotificationsPlugin();
   bool _ready = false;
   static const int _restId = 1001;
+  static const int _waterId = 1002;
   static const String _channelId = 'fiteg_rest';
+  static const String _waterChannelId = 'fiteg_water';
+
+  /// What the service asked the system to schedule, newest last. Tests read it
+  /// to prove the decision (time, skipped-window) without a real phone.
+  static final List<({String kind, DateTime when, String title})> scheduled = [];
+
+  /// Set by tests: the decision logic still runs, the plugin call is skipped.
+  static bool dryRun = false;
 
   Future<void> init() async {
     if (_ready) return;
@@ -23,6 +32,10 @@ class NotificationService {
       tz.setLocalLocation(tz.getLocation(name));
     } catch (_) {
       // Fall back to the bundled default location.
+    }
+    if (dryRun) {
+      _ready = true;
+      return;
     }
     const android = AndroidInitializationSettings('@mipmap/ic_launcher');
     const ios = DarwinInitializationSettings();
@@ -34,6 +47,12 @@ class NotificationService {
       'Rest timer',
       description: 'Tells you when your rest is over',
       importance: Importance.high,
+    ));
+    await androidPlugin?.createNotificationChannel(const AndroidNotificationChannel(
+      _waterChannelId,
+      'Water reminder',
+      description: 'The end-of-day nudge about water',
+      importance: Importance.defaultImportance,
     ));
     await androidPlugin?.requestNotificationsPermission();
     _ready = true;
@@ -78,6 +97,61 @@ class NotificationService {
       ),
       androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
     );
+  }
+
+  /// The end-of-day water nudge: one notification a day at [minutes] past
+  /// midnight, and none when that time lands inside the sleep window.
+  ///
+  /// Returns the moment it was scheduled for, or null when it was skipped.
+  Future<DateTime?> scheduleWaterDaily(
+    int minutes, {
+    required String title,
+    required String body,
+    int? quietFrom,
+    int? quietTo,
+  }) async {
+    await init();
+    if (quietFrom != null && quietTo != null && quietFrom != quietTo) {
+      final inside = quietFrom < quietTo
+          ? minutes >= quietFrom && minutes < quietTo
+          : minutes >= quietFrom || minutes < quietTo;
+      if (inside) {
+        scheduled.add((kind: 'water-skipped', when: DateTime.now(), title: title));
+        return null;
+      }
+    }
+    await cancelWater();
+    final now = tz.TZDateTime.now(tz.local);
+    var when = tz.TZDateTime(tz.local, now.year, now.month, now.day, minutes ~/ 60, minutes % 60);
+    if (!when.isAfter(now)) when = when.add(const Duration(days: 1));
+    scheduled.add((kind: 'water', when: when, title: title));
+    if (dryRun) return when;
+    await _plugin.zonedSchedule(
+      _waterId,
+      title,
+      body,
+      when,
+      const NotificationDetails(
+        android: AndroidNotificationDetails(
+          _waterChannelId,
+          'Water reminder',
+          channelDescription: 'The end-of-day nudge about water',
+          importance: Importance.defaultImportance,
+          priority: Priority.defaultPriority,
+        ),
+        iOS: DarwinNotificationDetails(),
+      ),
+      androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+      // Every day at the same time, until he turns it off.
+      matchDateTimeComponents: DateTimeComponents.time,
+    );
+    return when;
+  }
+
+  Future<void> cancelWater() async {
+    try {
+      if (!dryRun) await _plugin.cancel(_waterId);
+    } catch (_) {}
   }
 
   Future<void> cancelRest() async {

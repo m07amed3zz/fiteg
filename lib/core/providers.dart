@@ -9,6 +9,7 @@ import 'db/dao/program_dao.dart';
 import 'db/dao/session_dao.dart';
 import 'db/dao/activity_dao.dart';
 import 'health/health_service.dart';
+import 'notifications.dart';
 import 'db/dao/sleep_dao.dart';
 import 'db/dao/settings_dao.dart';
 import '../features/exercises/library_scope.dart';
@@ -165,6 +166,7 @@ class NotifPrefs {
     this.quiet = true,
     this.quietFrom = 23 * 60,
     this.quietTo = 7 * 60,
+    this.waterTime = 22 * 60,
   });
 
   final bool rest;
@@ -173,12 +175,16 @@ class NotifPrefs {
   final int quietFrom; // minutes since midnight
   final int quietTo;
 
-  NotifPrefs copyWith({bool? rest, bool? water, bool? quiet, int? quietFrom, int? quietTo}) => NotifPrefs(
+  /// When the water nudge goes out, in minutes since midnight.
+  final int waterTime;
+
+  NotifPrefs copyWith({bool? rest, bool? water, bool? quiet, int? quietFrom, int? quietTo, int? waterTime}) => NotifPrefs(
         rest: rest ?? this.rest,
         water: water ?? this.water,
         quiet: quiet ?? this.quiet,
         quietFrom: quietFrom ?? this.quietFrom,
         quietTo: quietTo ?? this.quietTo,
+        waterTime: waterTime ?? this.waterTime,
       );
 
   /// True when [minutes] (since midnight) falls inside the sleep window. The
@@ -200,6 +206,7 @@ class NotifPrefsNotifier extends AsyncNotifier<NotifPrefs> {
   static const String kQuiet = 'notif_quiet';
   static const String kFrom = 'notif_quiet_from';
   static const String kTo = 'notif_quiet_to';
+  static const String kWaterTime = 'notif_water_time';
 
   @override
   Future<NotifPrefs> build() async {
@@ -209,12 +216,14 @@ class NotifPrefsNotifier extends AsyncNotifier<NotifPrefs> {
     final quiet = await dao.get(kQuiet);
     final from = await dao.get(kFrom);
     final to = await dao.get(kTo);
+    final waterTime = await dao.get(kWaterTime);
     return NotifPrefs(
       rest: rest != '0',
       water: water == '1',
       quiet: quiet != '0',
       quietFrom: int.tryParse(from ?? '') ?? 23 * 60,
       quietTo: int.tryParse(to ?? '') ?? 7 * 60,
+      waterTime: int.tryParse(waterTime ?? '') ?? 22 * 60,
     );
   }
 
@@ -225,13 +234,38 @@ class NotifPrefsNotifier extends AsyncNotifier<NotifPrefs> {
     await dao.save(kQuiet, next.quiet ? '1' : '0');
     await dao.save(kFrom, '${next.quietFrom}');
     await dao.save(kTo, '${next.quietTo}');
+    await dao.save(kWaterTime, '${next.waterTime}');
     state = AsyncData(next);
+    await _applyWater(next);
+  }
+
+  /// The water nudge is a real system notification: turning it on schedules it
+  /// for the chosen time, turning it off cancels it, and moving either the time
+  /// or the sleep window reschedules it so the window is honoured.
+  Future<void> _applyWater(NotifPrefs prefs) async {
+    final service = NotificationService.instance;
+    try {
+    if (!prefs.water) {
+      await service.cancelWater();
+      return;
+    }
+    await service.scheduleWaterDaily(
+      prefs.waterTime,
+      title: 'المية ناقصة النهاردة',
+      body: 'لسه فاضل شرب مية قبل ما اليوم يخلص.',
+      quietFrom: prefs.quiet ? prefs.quietFrom : null,
+      quietTo: prefs.quiet ? prefs.quietTo : null,
+      );
+    } catch (_) {
+      // A phone that refuses notifications must not break the settings write.
+    }
   }
 
   NotifPrefs get _now => state.asData?.value ?? const NotifPrefs();
 
   Future<void> setRest(bool on) => _write(_now.copyWith(rest: on));
   Future<void> setWater(bool on) => _write(_now.copyWith(water: on));
+  Future<void> setWaterTime(int minutes) => _write(_now.copyWith(waterTime: minutes));
   Future<void> setQuiet(bool on) => _write(_now.copyWith(quiet: on));
   Future<void> setQuietFrom(int minutes) => _write(_now.copyWith(quietFrom: minutes));
   Future<void> setQuietTo(int minutes) => _write(_now.copyWith(quietTo: minutes));
