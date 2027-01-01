@@ -5,6 +5,7 @@
 import 'package:fiteg/core/db/app_database.dart';
 import 'package:fiteg/core/db/dao/settings_dao.dart';
 import 'package:fiteg/core/models/models.dart';
+import 'package:fiteg/core/motion_flag.dart';
 import 'package:fiteg/core/providers.dart';
 import 'package:fiteg/core/theme/app_theme.dart';
 import 'package:fiteg/features/auth/sign_in_screen.dart';
@@ -55,6 +56,8 @@ void main() {
   setUpAll(_loadFonts);
 
   final Map<String, Widget Function()> screens = <String, Widget Function()>{
+    // The screenshot harness shows the still poster, never a video frame.
+    MotionFlag.freeze = true;
     'welcome': () => OnboardingScreen(onDone: () {}),
     'exercises': () => const ExerciseListScreen(),
     'home': () => const HomeScreen(),

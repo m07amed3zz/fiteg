@@ -9,6 +9,7 @@ import 'dart:io';
 import 'package:fiteg/core/db/app_database.dart';
 import 'package:fiteg/core/db/dao/settings_dao.dart';
 import 'package:fiteg/core/models/models.dart';
+import 'package:fiteg/core/motion_flag.dart';
 import 'package:fiteg/core/providers.dart';
 import 'package:fiteg/core/theme/app_theme.dart';
 import 'package:fiteg/features/shell/app_shell.dart';
@@ -70,6 +71,8 @@ void main() {
   setUpAll(_fonts);
 
   testWidgets('shell home', (tester) async {
+    // The screenshot harness shows the still poster, never a video frame.
+    MotionFlag.freeze = true;
     late AppDatabase db;
     late AppSettings settings;
     await tester.runAsync(() async {
