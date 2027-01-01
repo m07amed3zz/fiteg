@@ -285,7 +285,11 @@ class EmptyState extends StatelessWidget {
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(Insets.xxl),
-        child: Column(
+        // Scaled down rather than overflowing when it is given a short box:
+        // the weekly chart's empty state sits in a fixed 168 px band.
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             IconBadge(icon: icon, size: 64),
@@ -297,6 +301,7 @@ class EmptyState extends StatelessWidget {
             ],
             if (action != null) ...[const SizedBox(height: Insets.l), action!],
           ],
+          ),
         ),
       ),
     );
