@@ -24,6 +24,12 @@ Future<void> _fonts() async {
     lucide.addFont(rootBundle.load('packages/lucide_icons_flutter/assets/build_font/LucideVariable-w$w.ttf'));
     await lucide.load();
   }
+  final lucideBase = FontLoader('packages/lucide_icons_flutter/Lucide');
+  lucideBase.addFont(rootBundle.load('packages/lucide_icons_flutter/assets/lucide.ttf'));
+  await lucideBase.load();
+  final material = FontLoader('MaterialIcons');
+  material.addFont(rootBundle.load('fonts/MaterialIcons-Regular.otf'));
+  await material.load();
 }
 
 void main() {
