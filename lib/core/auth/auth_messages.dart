@@ -1,8 +1,8 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'auth/google_auth.dart';
-import 'sync/sync_service.dart';
+import 'google_auth.dart';
+import '../sync/sync_service.dart';
 
 /// What the sign-in screen and the account card say when a sign-in fails.
 ///
