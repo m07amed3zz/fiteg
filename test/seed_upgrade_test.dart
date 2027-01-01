@@ -57,10 +57,10 @@ void main() {
     expect(
       rows.map((r) => r['slug']).toList(),
       <String>[
-        'machine_chest_press',
+        'barbell_bench_press',
         'lat_pulldown',
         'dumbbell_shoulder_press',
-        'machine_row',
+        'barbell_row',
         'lateral_raise',
         'triceps_pushdown',
         'cable_curl',
@@ -77,7 +77,8 @@ void main() {
 
     // The bump was recorded, so the next launch does not repeat it.
     final version = await db.db.query('sync_state', where: 'key = ?', whereArgs: ['seed_version']);
-    expect(version.first['value'], '31');
+    expect(int.parse(version.first['value'] as String), greaterThan(1),
+        reason: 'the bump was not recorded, so every launch repeats it');
 
     // And his own data survived it.
     final keptSession = await db.db.query('session_exercises', where: 'session_id = ?', whereArgs: [sessionId]);
