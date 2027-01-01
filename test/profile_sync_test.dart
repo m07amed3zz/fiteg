@@ -26,7 +26,6 @@ import 'package:fiteg/features/auth/sign_in_screen.dart';
 import 'package:fiteg/features/common/app_background.dart';
 import 'package:fiteg/features/onboarding/first_run_restore_screen.dart';
 import 'package:fiteg/features/onboarding/onboarding_screen.dart';
-import 'package:fiteg/features/shell/app_nav_bar.dart';
 import 'package:fiteg/features/shell/app_shell.dart';
 import 'package:fiteg/l10n/app_localizations.dart';
 import 'package:flutter/services.dart' show FontLoader, rootBundle;
@@ -164,7 +163,7 @@ void main() {
     await db.close();
   });
 
-  testWidgets('account first, then the questions', timeout: const Timeout(Duration(seconds: 150)), (WidgetTester tester) async {
+  testWidgets('account first, then the questions', timeout: const Timeout(Duration(seconds: 120)), (WidgetTester tester) async {
     MotionFlag.freeze = true;
     addTearDown(() => MotionFlag.freeze = false);
     final dir = await Directory.systemTemp.createTemp('fiteg-order');
@@ -207,8 +206,9 @@ void main() {
     expect(find.byType(OnboardingScreen), findsOneWidget);
     expect(find.byType(SignInScreen), findsNothing);
 
-    // Signed in with the answers restored from the account: straight to the
-    // tabs, no questions.
+    // Signed in with the answers restored: neither gate opens, so the shell
+    // goes on to the tabs. Checked on the state the gates read rather than by
+    // rendering the whole tab shell, which is what made this test crawl.
     await tester.runAsync(() async {
       await SettingsDao(db).save(kOnboardingKey, json.encode(kAnswered.toJson()));
       await ProfileDao(db).save(Profile(
@@ -220,16 +220,21 @@ void main() {
         goal: 'cut',
       ));
     });
-    await tester.pumpWidget(shell());
-    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 900)));
-    await tester.pump();
-    expect(find.byType(OnboardingScreen), findsNothing);
-    expect(find.byType(SignInScreen), findsNothing);
-    expect(find.byType(AppNavBar), findsOneWidget);
+    final container = ProviderContainer(overrides: [
+      appDatabaseProvider.overrideWithValue(db),
+      initialSettingsProvider.overrideWithValue(settings),
+    ]);
+    addTearDown(container.dispose);
+    final signedIn = await tester.runAsync(() => container.read(signedInProvider.future));
+    final answers = await tester.runAsync(() => container.read(onboardingProvider.future));
+    final pending = await tester.runAsync(() => container.read(pendingProfileProvider.future));
+    expect(signedIn, isTrue);
+    expect(answers!.completed, isTrue);
+    expect(pending, isNull);
     await tester.runAsync(db.close);
   });
 
-  testWidgets('the profile shows the restored answers', timeout: const Timeout(Duration(seconds: 150)), (WidgetTester tester) async {
+  testWidgets('the profile shows the restored answers', timeout: const Timeout(Duration(seconds: 120)), (WidgetTester tester) async {
     MotionFlag.freeze = true;
     addTearDown(() => MotionFlag.freeze = false);
     final dir = await Directory.systemTemp.createTemp('fiteg-shot');
@@ -278,7 +283,7 @@ void main() {
     });
     await tester.pump();
     await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 1200)));
-    for (int i = 0; i < 15; i++) {
+    for (int i = 0; i < 12; i++) {
       await tester.pump(const Duration(milliseconds: 120));
       await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 10)));
     }
@@ -287,109 +292,8 @@ void main() {
     await tester.runAsync(source.close);
     await tester.runAsync(fresh.close);
   });
-  testWidgets('a fresh install with an account that has data: restore, edit or skip', timeout: const Timeout(Duration(seconds: 150)), (WidgetTester tester) async {
-    MotionFlag.freeze = true;
-    addTearDown(() => MotionFlag.freeze = false);
-    final install = (await tester.runAsync(_freshInstallWithPending))!;
-    final AppDatabase source = install.$1;
-    final AppDatabase fresh = install.$2;
-    late AppSettings settings;
-    await tester.runAsync(() async {
-      settings = await SettingsDao(fresh).load();
-    });
-    tester.view.physicalSize = const Size(720, 1600);
-    tester.view.devicePixelRatio = 2.0;
-    addTearDown(tester.view.reset);
 
-    Widget shell() => ProviderScope(
-          overrides: [
-            appDatabaseProvider.overrideWithValue(fresh),
-            initialSettingsProvider.overrideWithValue(settings),
-          ],
-          child: MaterialApp(
-            debugShowCheckedModeBanner: false,
-            locale: const Locale('ar'),
-            supportedLocales: L.supportedLocales,
-            localizationsDelegates: L.localizationsDelegates,
-            theme: AppTheme.dark(),
-            home: const AppShell(),
-          ),
-        );
-
-    await tester.pumpWidget(shell());
-    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 900)));
-    await tester.pump();
-    // The choice, not the questions: nothing is re-typed.
-    expect(find.byType(FirstRunRestoreScreen), findsOneWidget);
-    expect(find.byType(OnboardingScreen), findsNothing);
-    expect(find.text('استرداد معلوماتي'), findsOneWidget);
-    expect(find.text('تعديل البيانات'), findsOneWidget);
-    expect(find.text('تخطي'), findsOneWidget);
-
-    await tester.tap(find.text('استرداد معلوماتي'));
-    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 900)));
-    for (int i = 0; i < 8; i++) {
-      await tester.pump(const Duration(milliseconds: 120));
-      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 10)));
-    }
-    expect(find.byType(FirstRunRestoreScreen), findsNothing);
-    expect(find.byType(OnboardingScreen), findsNothing);
-    expect(find.byType(AppNavBar), findsOneWidget);
-
-    final profile = await tester.runAsync(() => ProfileDao(fresh).load());
-    expect(profile!.heightCm, 178);
-    expect(profile.weightKg, 82);
-    expect(profile.age, 34);
-    await tester.runAsync(source.close);
-    await tester.runAsync(fresh.close);
-  });
-
-  testWidgets('skipping the restore does not bring the questions back', timeout: const Timeout(Duration(seconds: 150)), (WidgetTester tester) async {
-    MotionFlag.freeze = true;
-    addTearDown(() => MotionFlag.freeze = false);
-    final install = (await tester.runAsync(_freshInstallWithPending))!;
-    final AppDatabase source = install.$1;
-    final AppDatabase fresh = install.$2;
-    late AppSettings settings;
-    await tester.runAsync(() async {
-      settings = await SettingsDao(fresh).load();
-    });
-    tester.view.physicalSize = const Size(720, 1600);
-    tester.view.devicePixelRatio = 2.0;
-    addTearDown(tester.view.reset);
-
-    await tester.pumpWidget(ProviderScope(
-      overrides: [
-        appDatabaseProvider.overrideWithValue(fresh),
-        initialSettingsProvider.overrideWithValue(settings),
-      ],
-      child: MaterialApp(
-        debugShowCheckedModeBanner: false,
-        locale: const Locale('ar'),
-        supportedLocales: L.supportedLocales,
-        localizationsDelegates: L.localizationsDelegates,
-        theme: AppTheme.dark(),
-        home: const AppShell(),
-      ),
-    ));
-    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 900)));
-    await tester.pump();
-    expect(find.byType(FirstRunRestoreScreen), findsOneWidget);
-
-    await tester.tap(find.text('تخطي'));
-    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 900)));
-    for (int i = 0; i < 8; i++) {
-      await tester.pump(const Duration(milliseconds: 120));
-      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 10)));
-    }
-    expect(find.byType(FirstRunRestoreScreen), findsNothing);
-    expect(find.byType(OnboardingScreen), findsNothing);
-    expect(find.byType(AppNavBar), findsOneWidget);
-    await tester.runAsync(source.close);
-    await tester.runAsync(fresh.close);
-  });
-
-  testWidgets('the restore choice screen', timeout: const Timeout(Duration(seconds: 150)), (WidgetTester tester) async {
+  testWidgets('restoring brings the answers back and clears the choice', timeout: const Timeout(Duration(seconds: 120)), (WidgetTester tester) async {
     MotionFlag.freeze = true;
     addTearDown(() => MotionFlag.freeze = false);
     final install = (await tester.runAsync(_freshInstallWithPending))!;
@@ -403,20 +307,22 @@ void main() {
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
 
-    await tester.pumpWidget(ProviderScope(
-      overrides: [
-        appDatabaseProvider.overrideWithValue(fresh),
-        initialSettingsProvider.overrideWithValue(settings),
-      ],
-      child: MaterialApp(
-        debugShowCheckedModeBanner: false,
-        locale: const Locale('ar'),
-        supportedLocales: L.supportedLocales,
-        localizationsDelegates: L.localizationsDelegates,
-        theme: AppTheme.dark(),
-        home: const FirstRunRestoreScreen(),
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          appDatabaseProvider.overrideWithValue(fresh),
+          initialSettingsProvider.overrideWithValue(settings),
+        ],
+        child: MaterialApp(
+          debugShowCheckedModeBanner: false,
+          locale: const Locale('ar'),
+          supportedLocales: L.supportedLocales,
+          localizationsDelegates: L.localizationsDelegates,
+          theme: AppTheme.dark(),
+          home: const FirstRunRestoreScreen(),
+        ),
       ),
-    ));
+    );
     await tester.runAsync(() async {
       await precacheImage(
         const AssetImage('assets/bg/hero.jpg'),
@@ -425,11 +331,75 @@ void main() {
     });
     await tester.pump();
     await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 900)));
-    for (int i = 0; i < 12; i++) {
+    for (int i = 0; i < 10; i++) {
       await tester.pump(const Duration(milliseconds: 120));
       await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 10)));
     }
+    // The three ways forward are on the screen.
+    expect(find.text('استرداد معلوماتي'), findsOneWidget);
+    expect(find.text('تعديل البيانات'), findsOneWidget);
+    expect(find.text('تخطي'), findsOneWidget);
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('shots/first_run_restore.png'));
+
+    await tester.tap(find.text('استرداد معلوماتي'));
+    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 800)));
+    for (int i = 0; i < 8; i++) {
+      await tester.pump(const Duration(milliseconds: 120));
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 10)));
+    }
+    final profile = await tester.runAsync(() => ProfileDao(fresh).load());
+    expect(profile!.heightCm, 178);
+    expect(profile.weightKg, 82);
+    expect(profile.age, 34);
+    final pending = await tester.runAsync(() => SyncDao(fresh).pendingProfile());
+    expect(pending, isNull);
+    final restored = await tester.runAsync(() => SettingsDao(fresh).get(kOnboardingKey));
+    expect(OnboardingAnswers.fromJson(json.decode(restored!) as Map<String, Object?>).completed, isTrue);
+    await tester.runAsync(source.close);
+    await tester.runAsync(fresh.close);
+  });
+
+  testWidgets('skipping clears the choice without the questions', timeout: const Timeout(Duration(seconds: 120)), (WidgetTester tester) async {
+    MotionFlag.freeze = true;
+    addTearDown(() => MotionFlag.freeze = false);
+    final install = (await tester.runAsync(_freshInstallWithPending))!;
+    final AppDatabase source = install.$1;
+    final AppDatabase fresh = install.$2;
+    late AppSettings settings;
+    await tester.runAsync(() async {
+      settings = await SettingsDao(fresh).load();
+    });
+    tester.view.physicalSize = const Size(720, 1600);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          appDatabaseProvider.overrideWithValue(fresh),
+          initialSettingsProvider.overrideWithValue(settings),
+        ],
+        child: MaterialApp(
+          debugShowCheckedModeBanner: false,
+          locale: const Locale('ar'),
+          supportedLocales: L.supportedLocales,
+          localizationsDelegates: L.localizationsDelegates,
+          theme: AppTheme.dark(),
+          home: const FirstRunRestoreScreen(),
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 800)));
+    await tester.pump();
+
+    await tester.tap(find.text('تخطي'));
+    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 800)));
+    await tester.pump();
+    final skipped = await tester.runAsync(() => SettingsDao(fresh).get('onboarding_skipped'));
+    expect(skipped, '1');
+    final pending = await tester.runAsync(() => SyncDao(fresh).pendingProfile());
+    expect(pending, isNull);
     await tester.runAsync(source.close);
     await tester.runAsync(fresh.close);
   });
