@@ -35,16 +35,19 @@ class _AppShellState extends ConsumerState<AppShell> {
   @override
   Widget build(BuildContext context) {
     final l = L.of(context);
-    final onboarding = ref.watch(onboardingProvider);
-    // First launch: the questionnaire comes before the tabs, once.
-    if (onboarding.asData?.value.completed == false) {
-      return OnboardingScreen(onDone: () => ref.invalidate(onboardingProvider));
-    }
-    // Then the account: signing in is what backs the days up, so it comes
-    // before the tabs. A phone that already signed in opens straight here.
+    // The account comes first: signing in is what brings the answers and the
+    // days back on a new phone, so the questions wait until we know whether
+    // this account already answered them. A phone that already signed in opens
+    // straight to the questions or the tabs.
     final signedIn = ref.watch(signedInProvider);
     if (signedIn.asData?.value == false) {
       return SignInScreen(onSignedIn: () => ref.invalidate(signedInProvider));
+    }
+    // Then the questionnaire, once: skipped when the account already carries
+    // the answers, which is the whole point of asking after signing in.
+    final onboarding = ref.watch(onboardingProvider);
+    if (onboarding.asData?.value.completed == false) {
+      return OnboardingScreen(onDone: () => ref.invalidate(onboardingProvider));
     }
     return Scaffold(
       backgroundColor: Colors.transparent,

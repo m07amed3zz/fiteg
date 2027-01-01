@@ -114,6 +114,89 @@ class SyncDao {
     return kept;
   }
 
+  /// The profile document: the questionnaire's answers together with the body
+  /// facts they produced. One row under `profile:me`, so a fresh install that
+  /// signs in gets the answers back from the account instead of asking for
+  /// them again.
+  Future<SyncDoc?> profileDoc() async {
+    final rows = await _db.db.query('profiles', where: 'id = ?', whereArgs: ['me'], limit: 1);
+    final stored = await _db.db.query('app_settings', where: 'key = ?', whereArgs: ['onboarding'], limit: 1);
+    if (rows.isEmpty && stored.isEmpty) return null;
+    final r = rows.isEmpty ? const <String, Object?>{} : rows.first;
+    Map<String, Object?> answers = const <String, Object?>{};
+    if (stored.isNotEmpty) {
+      try {
+        final raw = stored.first['value'] as String?;
+        if (raw != null && raw.isNotEmpty) {
+          answers = Map<String, Object?>.from(jsonDecode(raw) as Map);
+        }
+      } catch (_) {
+        // An unreadable local answer sheet is not worth failing the backup for.
+      }
+    }
+    final data = <String, dynamic>{
+      'display_name': r['display_name'],
+      'birth_date': r['birth_date'],
+      'gender': r['gender'],
+      'height_cm': r['height_cm'],
+      'weight_kg': r['weight_kg'],
+      'target_weight_kg': r['target_weight_kg'],
+      'activity_level': r['activity_level'],
+      'goal': r['goal'],
+      'onboarding': answers,
+    };
+    final stamp = (r['updated_at'] as int?) ?? DateTime.now().millisecondsSinceEpoch;
+    return SyncDoc(
+      entity: 'profile',
+      id: 'me',
+      data: data,
+      updatedAt: DateTime.fromMillisecondsSinceEpoch(stamp),
+    );
+  }
+
+  /// Writes a pulled profile document into this device. The questionnaire
+  /// answers go in first: the shell reads them to decide whether to ask the
+  /// questions at all, so a restored account never sees them again.
+  Future<int> applyProfileDocs(List<SyncDoc> docs) async {
+    int kept = 0;
+    for (final doc in docs) {
+      if (doc.entity != 'profile') continue;
+      final rows = await _db.db.query('profiles', where: 'id = ?', whereArgs: ['me'], limit: 1);
+      final local = rows.isEmpty ? null : (rows.first['updated_at'] as int?);
+      if (local != null && DateTime.fromMillisecondsSinceEpoch(local).isAfter(doc.updatedAt)) continue;
+      final d = doc.data;
+      final answers = d['onboarding'];
+      if (answers is Map && answers.isNotEmpty) {
+        await _db.db.insert(
+          'app_settings',
+          {'key': 'onboarding', 'value': jsonEncode(answers), 'updated_at': DateTime.now().millisecondsSinceEpoch},
+          conflictAlgorithm: ConflictAlgorithm.replace,
+        );
+      }
+      final stamp = doc.updatedAt.millisecondsSinceEpoch;
+      final values = <String, Object?>{
+        'id': 'me',
+        'display_name': d['display_name'],
+        'birth_date': d['birth_date'],
+        'gender': d['gender'] ?? 'male',
+        'height_cm': d['height_cm'],
+        'weight_kg': d['weight_kg'],
+        'target_weight_kg': d['target_weight_kg'],
+        'activity_level': d['activity_level'] ?? 2,
+        'goal': d['goal'] ?? 'bulk',
+        'updated_at': stamp,
+        'dirty': 0,
+      };
+      if (rows.isEmpty) {
+        await _db.db.insert('profiles', {...values, 'created_at': stamp});
+      } else {
+        await _db.db.update('profiles', values, where: 'id = ?', whereArgs: ['me']);
+      }
+      kept++;
+    }
+    return kept;
+  }
+
   /// The days already stored, newest first — what the day switcher lists.
   Future<List<Map<String, Object?>>> storedDays() async {
     final rows = await _db.db.query('sync_state', where: 'key LIKE ?', whereArgs: ['day:%']);

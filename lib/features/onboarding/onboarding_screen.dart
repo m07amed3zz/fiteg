@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -9,6 +10,7 @@ import '../../core/db/dao/settings_dao.dart';
 import '../../core/format/ar_num.dart';
 import '../../core/plan/onboarding.dart';
 import '../../core/providers.dart';
+import '../../core/sync/sync_controller.dart';
 import '../../core/theme/tokens.dart';
 import '../common/app_background.dart';
 import '../common/motion.dart';
@@ -94,6 +96,12 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
           goal: switch (done.goal) { Goal.cut => 'cut', Goal.maintain => 'maintain', _ => 'bulk' },
           activityLevel: done.daysPerWeek <= 2 ? 2 : (done.daysPerWeek >= 5 ? 4 : 3),
         ));
+    // The answers belong to the account, not only to this phone. When the
+    // account is signed in already, they go up now instead of waiting for the
+    // next backup, so a reinstall gets them back from Google.
+    if (ref.read(syncControllerProvider).signedIn) {
+      unawaited(ref.read(syncControllerProvider.notifier).syncNow());
+    }
     widget.onDone();
   }
 

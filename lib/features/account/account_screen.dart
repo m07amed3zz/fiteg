@@ -77,6 +77,9 @@ class AccountScreen extends ConsumerWidget {
                             [
                               if (profile.weightKg != null) '${numText(profile.weightKg!, decimals: 1)} كجم',
                               if (profile.heightCm != null) '${numText(profile.heightCm!)} سم',
+                              // The age comes from the birth date the questions
+                              // produced, so all three answers are visible here.
+                              if (profile.age != null) '${numText(profile.age!)} سنة',
                               'هدف ${numText(targets.kcal)} سعرة',
                             ].join(' · '),
                             style: text.labelSmall?.copyWith(color: Brand.inkSoft, letterSpacing: 0),

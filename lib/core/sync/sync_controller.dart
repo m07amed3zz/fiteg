@@ -131,6 +131,8 @@ class SyncController extends Notifier<SyncStatus> {
       final SyncDao dao = SyncDao(ref.read(appDatabaseProvider));
       final List<SyncDoc> pulled = await service.pull();
       final int kept = await dao.applyDayDocs(pulled);
+      final int profiles = await dao.applyProfileDocs(pulled);
+      if (profiles > 0) _refreshProfile();
       final DateTime now = DateTime.now();
       await dao.setLastSync(now);
       final days = await dao.storedDays();
@@ -146,6 +148,15 @@ class SyncController extends Notifier<SyncStatus> {
     } catch (_) {
       state = state.copyWith(busy: false, message: 'تعذّرت الاستعادة.');
     }
+  }
+
+  /// A restored profile changes what the shell shows and what it asks: the
+  /// questionnaire answers decide whether the questions appear at all, and the
+  /// profile card reads the body facts.
+  void _refreshProfile() {
+    ref.invalidate(onboardingProvider);
+    ref.invalidate(profileProvider);
+    ref.invalidate(targetsProvider);
   }
 
   Future<void> signOut() async {
@@ -166,10 +177,15 @@ class SyncController extends Notifier<SyncStatus> {
     try {
       final SyncDao dao = SyncDao(ref.read(appDatabaseProvider));
       final List<SyncDoc> docs = await dao.dayDocs();
-      await service.push(docs);
+      // The questionnaire answers and the body facts travel with the days, so
+      // a new phone gets the profile back from the account, not from a form.
+      final SyncDoc? profile = await dao.profileDoc();
+      await service.push([...docs, if (profile != null) profile]);
       final DateTime? since = await dao.lastSync();
       final List<SyncDoc> pulled = await service.pull(since: since);
       final int kept = await dao.applyDayDocs(pulled);
+      final int profiles = await dao.applyProfileDocs(pulled);
+      if (profiles > 0) _refreshProfile();
       final DateTime now = DateTime.now();
       await dao.setLastSync(now);
       final days = await dao.storedDays();
