@@ -18,6 +18,7 @@ import 'library_scope.dart';
 import 'injury_screen.dart';
 import 'muscle_groups_screen.dart';
 import '../common/motion.dart';
+import '../programs/programs_screen.dart';
 
 class ExerciseListScreen extends ConsumerStatefulWidget {
   const ExerciseListScreen({super.key});
@@ -144,6 +145,14 @@ class _ExerciseListScreenState extends ConsumerState<ExerciseListScreen> {
                     icon: Icons.favorite_rounded,
                     selected: filter.onlyFavorites,
                     onTap: () => ref.read(exerciseFilterProvider.notifier).toggleFavoritesOnly(),
+                  ),
+                  _pill(
+                    label: isArabic ? 'أنظمة التمارين' : 'Training systems',
+                    icon: LucideIcons.calendarDays,
+                    selected: false,
+                    // Opens the program library itself, the screen the «البرامج»
+                    // tab shows, so the systems are one tap from the list.
+                    onTap: () => Navigator.of(context).push(sharedAxisRoute(const ProgramsScreen())),
                   ),
                   _picker(
                     context,
