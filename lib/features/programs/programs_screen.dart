@@ -66,9 +66,13 @@ child: Scaffold(
               for (final p in list)
                 if (p.coverAr != null || p.coverEn != null) p,
             ];
-            return ListView(
-              padding: const EdgeInsets.fromLTRB(Insets.page, Insets.s, Insets.page, 32),
-              children: [
+            // The library takes whatever height the top of the page leaves.
+            // A list that ended with the card left half the screen empty.
+            return Padding(
+              padding: const EdgeInsets.fromLTRB(Insets.page, Insets.s, Insets.page, Insets.s),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
                 SectionHeader(title: arabic ? 'برنامجي' : 'My program'),
                 if (own.isNotEmpty)
                   for (final p in own)
@@ -118,20 +122,23 @@ child: Scaffold(
                     ],
                   ),
                 ],
-                const SizedBox(height: Insets.l),
+                const SizedBox(height: Insets.s),
                 SectionHeader(title: arabic ? 'مكتبة الأنظمة' : 'Program library'),
                 // One slider for the whole library, in the language the app is
                 // in: the arrows page through all twelve, and a card carries no
-                // language arrows of its own.
-                _CoverCarousel(
-                  programs: library,
-                  arabic: arabic,
-                  favorites: favorites,
-                  onToggleFavorite: (p) => ref.read(programFavoritesProvider.notifier).toggle(p.id),
-                  onOpen: (p) async => Navigator.of(context)
-                      .push(sharedAxisRoute(ProgramDetailScreen(program: p))),
+                // language arrows of its own. It fills the height it is given.
+                Expanded(
+                  child: _CoverCarousel(
+                    programs: library,
+                    arabic: arabic,
+                    favorites: favorites,
+                    onToggleFavorite: (p) => ref.read(programFavoritesProvider.notifier).toggle(p.id),
+                    onOpen: (p) async => Navigator.of(context)
+                        .push(sharedAxisRoute(ProgramDetailScreen(program: p))),
+                  ),
                 ),
               ],
+              ),
             );
           },
           loading: () => const SkeletonList(),
@@ -165,11 +172,9 @@ class _CoverCarousel extends StatefulWidget {
 }
 
 class _CoverCarouselState extends State<_CoverCarousel> {
-  static const double _viewport = 0.74;
   static const double _arrow = 34;
-  static const double _gap = 6;
 
-  final PageController _controller = PageController(viewportFraction: _viewport);
+  final PageController _controller = PageController();
   int _index = 0;
 
   @override
@@ -188,65 +193,152 @@ class _CoverCarouselState extends State<_CoverCarousel> {
   Widget build(BuildContext context) {
     if (widget.programs.isEmpty) return const SizedBox.shrink();
     final rtl = Directionality.of(context) == TextDirection.rtl;
+    final text = Theme.of(context).textTheme;
+    final scheme = Theme.of(context).colorScheme;
+    final current = widget.programs[_index.clamp(0, widget.programs.length - 1)];
+    final days = current.days;
+    final exerciseCount = days.fold<int>(0, (sum, d) => sum + d.exercises.length);
     return LayoutBuilder(
       builder: (context, constraints) {
-        final sliderWidth = constraints.maxWidth - (_arrow + _gap) * 2;
-        final cardWidth = sliderWidth * _viewport;
-        // The user's cards carry their name and day count inside the picture,
-        // so the slider takes their shape; a program on old cover artwork keeps
-        // the wide shape that artwork was drawn for.
         final photoCards = widget.programs.every((p) => programCardPhoto(p.id, widget.arabic) != null);
-        final cardHeight = photoCards ? cardWidth / kProgramCardAspect : cardWidth * 5 / 4;
-        return Row(
+        final aspect = photoCards ? kProgramCardAspect : 0.8;
+        // The card art carries its own title and day count, so its shape is
+        // fixed: it takes the widest card the free height allows, and the
+        // strip under it fills the rest instead of leaving the page empty.
+        const double metaHeight = 92;
+        const double dotsHeight = 24;
+        final free = (constraints.maxHeight - metaHeight - dotsHeight).clamp(120.0, 2000.0);
+        final cardWidth = (free * aspect) < constraints.maxWidth ? (free * aspect) : constraints.maxWidth;
+        final cardHeight = cardWidth / aspect;
+        return Column(
           children: [
-            _Arrow(
-              icon: rtl ? LucideIcons.chevronRight : LucideIcons.chevronLeft,
-              enabled: _index > 0,
-              onTap: () => _go(-1),
-            ),
-            const SizedBox(width: _gap),
             Expanded(
-              child: SizedBox(
-                height: cardHeight,
-                child: PageView.builder(
-                  controller: _controller,
-                  padEnds: true,
-                  onPageChanged: (i) => setState(() => _index = i),
-                  itemCount: widget.programs.length,
-                  itemBuilder: (context, i) {
-                    final p = widget.programs[i];
-                    return AnimatedBuilder(
-                      animation: _controller,
-                      builder: (context, child) {
-                        double delta;
-                        if (_controller.position.hasContentDimensions) {
-                          delta = (_controller.page ?? _index.toDouble()) - i;
-                        } else {
-                          delta = _index - i.toDouble();
-                        }
-                        final d = delta.abs().clamp(0.0, 1.0);
-                        return Transform.scale(
-                          scale: 1 - 0.08 * d,
-                          child: Opacity(opacity: 1 - 0.35 * d, child: child),
-                        );
-                      },
-                      child: _CoverCard(
-                        program: p,
-                        arabic: widget.arabic,
-                        favorite: widget.favorites.contains(p.id),
-                        onToggleFavorite: () => widget.onToggleFavorite(p),
-                        onOpen: () => widget.onOpen(p),
+              child: Center(
+                child: SizedBox(
+                  width: cardWidth,
+                  height: cardHeight,
+                  child: Stack(
+                    children: [
+                      PageView.builder(
+                        controller: _controller,
+                        padEnds: false,
+                        onPageChanged: (i) => setState(() => _index = i),
+                        itemCount: widget.programs.length,
+                        itemBuilder: (context, i) {
+                          final p = widget.programs[i];
+                          return AnimatedBuilder(
+                            animation: _controller,
+                            builder: (context, child) {
+                              double delta;
+                              if (_controller.position.hasContentDimensions) {
+                                delta = (_controller.page ?? _index.toDouble()) - i;
+                              } else {
+                                delta = _index - i.toDouble();
+                              }
+                              final d = delta.abs().clamp(0.0, 1.0);
+                              return Transform.scale(
+                                scale: 1 - 0.06 * d,
+                                child: Opacity(opacity: 1 - 0.3 * d, child: child),
+                              );
+                            },
+                            child: _CoverCard(
+                              program: p,
+                              arabic: widget.arabic,
+                              favorite: widget.favorites.contains(p.id),
+                              onToggleFavorite: () => widget.onToggleFavorite(p),
+                              onOpen: () => widget.onOpen(p),
+                            ),
+                          );
+                        },
                       ),
-                    );
-                  },
+                      // The arrows sit on the card's edges, so the card itself
+                      // can be as wide as the screen allows.
+                      PositionedDirectional(
+                        start: 8,
+                        top: 0,
+                        bottom: 0,
+                        child: Center(
+                          child: _Arrow(
+                            icon: rtl ? LucideIcons.chevronRight : LucideIcons.chevronLeft,
+                            enabled: _index > 0,
+                            onTap: () => _go(-1),
+                          ),
+                        ),
+                      ),
+                      PositionedDirectional(
+                        end: 8,
+                        top: 0,
+                        bottom: 0,
+                        child: Center(
+                          child: _Arrow(
+                            icon: rtl ? LucideIcons.chevronLeft : LucideIcons.chevronRight,
+                            enabled: _index < widget.programs.length - 1,
+                            onTap: () => _go(1),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),
-            const SizedBox(width: _gap),
-            _Arrow(
-              icon: rtl ? LucideIcons.chevronLeft : LucideIcons.chevronRight,
-              enabled: _index < widget.programs.length - 1,
-              onTap: () => _go(1),
+            SizedBox(
+              height: dotsHeight,
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  for (var i = 0; i < widget.programs.length; i++)
+                    AnimatedContainer(
+                      duration: Motion.fast,
+                      margin: const EdgeInsets.symmetric(horizontal: 2.5),
+                      width: i == _index ? 16 : 6,
+                      height: 6,
+                      decoration: BoxDecoration(
+                        color: i == _index ? scheme.primary : scheme.outlineVariant,
+                        borderRadius: BorderRadius.circular(Radii.pill),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+            SizedBox(
+              height: metaHeight,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const SizedBox(height: 6),
+                  Text(
+                    widget.arabic
+                        ? '${numText(days.length)} أيام · ${numText(exerciseCount)} تمرين'
+                        : '${days.length} days · $exerciseCount exercises',
+                    style: text.titleSmall?.copyWith(fontWeight: FontWeight.w600),
+                  ),
+                  const SizedBox(height: 6),
+                  // One row, scrolling sideways: a six-day program keeps all
+                  // its day names without pushing the card off the screen.
+                  Expanded(
+                    child: SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      child: Row(
+                        children: [
+                          for (final day in days) ...[
+                            Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                              decoration: BoxDecoration(
+                                color: scheme.surfaceContainerHighest.withValues(alpha: 0.55),
+                                borderRadius: BorderRadius.circular(Radii.pill),
+                                border: Border.all(color: scheme.outlineVariant),
+                              ),
+                              child: Text(day.name, style: text.bodySmall?.copyWith(color: scheme.onSurfaceVariant)),
+                            ),
+                            const SizedBox(width: 6),
+                          ],
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
           ],
         );
