@@ -72,6 +72,7 @@ jobs:
           flutter analyze --no-fatal-infos --no-fatal-warnings
           flutter test test/progress_volume_test.dart
           flutter test test/notif_prefs_test.dart
+          flutter test test/sleep_night_test.dart
 
       - name: Capture the 3D exercise screen (best effort)
         continue-on-error: true

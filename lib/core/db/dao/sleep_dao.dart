@@ -15,6 +15,7 @@ class SleepNight {
     this.remMin = 0,
     this.awakeMin = 0,
     this.inBedMin = 0,
+    this.storedMin = 0,
     this.efficiency,
     this.source = 'manual',
   });
@@ -27,14 +28,30 @@ class SleepNight {
   final int remMin;
   final int awakeMin;
   final int inBedMin;
+
+  /// The total the row already carried, for the nights nothing measured the
+  /// stages of. Without it a night with a total but no stage split read as
+  /// zero minutes and the card said no night was recorded.
+  final int storedMin;
   final int? efficiency;
   final String source;
 
   bool get hasStages => deepMin + lightMin + remMin > 0;
 
-  /// Total sleep. A night typed in by hand carries no stages, so its total is
-  /// the time in bed minus the minutes awake; a measured night adds its stages.
-  int get sleepMin => hasStages ? deepMin + lightMin + remMin : (inBedMin - awakeMin).clamp(0, 24 * 60);
+  /// Total sleep, in the order the sources can be trusted: the measured stages,
+  /// then the time in bed minus the minutes awake, then the total the row was
+  /// written with, and last the span between bedtime and wake time. A night is
+  /// only worth nothing when none of those exist.
+  int get sleepMin {
+    if (hasStages) return deepMin + lightMin + remMin;
+    final inBed = inBedMin > 0
+        ? inBedMin
+        : (bedtime != null && wakeTime != null ? wakeTime!.difference(bedtime!).inMinutes : 0);
+    final fromInBed = (inBed - awakeMin).clamp(0, 24 * 60);
+    if (fromInBed > 0) return fromInBed;
+    if (storedMin > 0) return storedMin.clamp(0, 24 * 60);
+    return 0;
+  }
 
   DateTime get date {
     final p = dateKey.split('-');
@@ -57,6 +74,7 @@ class SleepNight {
       remMin: t(r['rem_min']) ?? 0,
       awakeMin: t(r['awake_min']) ?? 0,
       inBedMin: t(r['in_bed_min']) ?? 0,
+      storedMin: t(r['duration_min']) ?? 0,
       efficiency: t(r['efficiency']),
       source: (r['source'] as String?) ?? 'manual',
     );

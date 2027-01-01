@@ -116,6 +116,10 @@ class HealthService {
           lightMin: light[dayKey] ?? stages['light'] ?? 0,
           remMin: rem[dayKey] ?? stages['rem'] ?? 0,
           awakeMin: awake[dayKey] ?? stages['awake'] ?? 0,
+          // The session's own span, so a phone that reports a session without
+          // its stage split still has a total to show.
+          inBedMin: minutes,
+          storedMin: minutes,
           source: 'health_connect',
         ));
         written++;
