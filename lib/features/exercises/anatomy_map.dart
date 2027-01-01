@@ -27,12 +27,14 @@ class AnatomyMap extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final pri = kAnatomyLayers[primary] ?? const [];
     final sec = {for (final s in secondary) ...?kAnatomyLayers[s]};
-    // The artwork is a light drawing: it sits on a light plate so it reads the
-    // same in both themes instead of a pale body on a dark card.
+    // The artwork is a light drawing. In the dark theme it is re-toned onto the
+    // screen's own ground (see _View) so the section reads as part of the page
+    // instead of a white card; in the light theme it keeps its cream plate.
+    final dark = scheme.brightness == Brightness.dark;
     return Container(
       height: height,
       decoration: BoxDecoration(
-        color: const Color(0xFFF7F5F1),
+        color: dark ? const Color(0xFF101116) : const Color(0xFFF7F5F1),
         borderRadius: BorderRadius.circular(14),
       ),
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
@@ -72,10 +74,23 @@ class _View extends StatelessWidget {
       for (final (v, id) in primary)
         if (v == view) (id, primaryColor),
     ];
+    final dark = scheme.brightness == Brightness.dark;
+    final base = 'assets/muscle_map/${view}_base.png';
     return Stack(
       fit: StackFit.expand,
       children: [
-        Image.asset('assets/muscle_map/${view}_base.png', fit: BoxFit.contain),
+        if (!dark)
+          Image.asset(base, fit: BoxFit.contain)
+        else ...[
+          // The drawing turned into a dark figure: a flat silhouette in the
+          // screen's grey, then the artwork's own shading over it so the body
+          // keeps its shape instead of reading as a cut-out.
+          ColorFiltered(
+            colorFilter: const ColorFilter.mode(Color(0xFF40404A), BlendMode.srcIn),
+            child: Image.asset(base, fit: BoxFit.contain),
+          ),
+          Opacity(opacity: 0.20, child: Image.asset(base, fit: BoxFit.contain)),
+        ],
         for (final (id, colour) in layers)
           ColorFiltered(
             colorFilter: ColorFilter.mode(colour, BlendMode.srcIn),

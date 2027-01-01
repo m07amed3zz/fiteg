@@ -33,7 +33,7 @@ without a network connection once installed.
 lib/                 app code (features/, core/, l10n/)
 assets/seed/         JSON the app seeds its database from
 assets/e3d/          the 3D exercise dataset, fetched at build time (see below)
-assets/media/        exercise stills and phase frames, fetched at build time
+assets/media/        stills and phase frames rendered from the 3D clips
 supabase/            SQL schema and migrations for the optional backend
 worker/              Cloudflare Worker that proxies photo recognition
 tools/               build-time asset pipeline (Python)
@@ -52,18 +52,15 @@ flutter build apk --release --target-platform android-arm64
 
 The APK lands in `build/app/outputs/flutter-apk/app-release.apk`.
 
-Some exercise media is not committed (it is large and licensed separately), so a
-clean checkout builds an app whose library pictures are missing until the fetch
-step runs:
+Some assets are generated and not committed:
 
 ```bash
 python3 -m pip install pillow
-python3 tools_fetch_edb_media.py     # stills + clips from the ExerciseDB OSS set
-python3 tools_assets.py              # asset folders + demo index
-python3 tools/make_edb_frames.py     # the three phase frames per exercise
-python3 tools/compress_demos.py      # re-encode demo clips as animated WebP
-python3 tools/prune_library.py       # drop pictures of exercises the app no longer shows
+python3 tools_assets.py              # covers, backdrops, food tiles, muscle map
 ```
+
+Exercise pictures come only from the 3D dataset. After fetching it, render the
+stills with `flutter test test/e3d_frames_test.dart`.
 
 The 3D dataset is fetched from its own repository, one sex variant at a time:
 

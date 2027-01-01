@@ -7,9 +7,9 @@
 //
 //   flutter test test/e3d_frames_test.dart
 //
-// Also writes the library thumbnail: assets/media/e3d_thumbs/<slug>.png,
-// taken at the frame where the movement is deepest, so the list, the hero and
-// the phase cards are all the same model.
+// Also writes the frames of the moving library thumbnail into
+// build/thumb_frames/<slug>/; tools/make_thumbs.py joins them into
+// assets/media/e3d_thumbs/<slug>.webp.
 //
 // Writes assets/media/e3d_frames/<slug>_1.png .. _3.png
 import 'dart:io';
@@ -18,6 +18,7 @@ import 'dart:ui' show Size;
 
 import 'package:exercise_player_3d/exercise_player_3d.dart';
 import 'package:fiteg/features/exercises/e3d_map.dart';
+import 'package:fiteg/features/exercises/e3d_theme.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -26,8 +27,8 @@ void main() {
   testWidgets('render the 3D phase frames', (tester) async {
     final dir = Directory('assets/media/e3d_frames');
     if (!dir.existsSync()) dir.createSync(recursive: true);
-    final thumbDir = Directory('assets/media/e3d_thumbs');
-    if (!thumbDir.existsSync()) thumbDir.createSync(recursive: true);
+    // One loop of the movement, in this many pictures.
+    const thumbFrames = 16;
 
     final source = AssetExerciseDataSource(prefix: 'assets/e3d');
     final renderer = ExerciseThumbnailRenderer(dataSource: source, maxConcurrent: 4);
@@ -40,10 +41,9 @@ void main() {
         final slug = entry.key;
         final id = entry.value;
         final targets = [for (var i = 1; i <= 3; i++) File('${dir.path}/${slug}_$i.png')];
-        final thumb = File('${thumbDir.path}/$slug.png');
-        if (targets.every((f) => f.existsSync() && f.lengthSync() > 2000) &&
-            thumb.existsSync() &&
-            thumb.lengthSync() > 2000) {
+        final loopDir = Directory('build/thumb_frames/$slug');
+        final done = File('${loopDir.path}/duration_ms.txt');
+        if (targets.every((f) => f.existsSync() && f.lengthSync() > 2000) && done.existsSync()) {
           skipped++;
           continue;
         }
@@ -63,24 +63,27 @@ void main() {
               sex: ExerciseSex.male,
               size: const Size(420, 420),
               frame: frame,
-              theme: ExerciseTheme.softBlue,
+              theme: kE3dTheme,
+              accent: kE3dAccent,
             );
             targets[i].writeAsBytesSync(bytes);
           }
-          // The library thumbnail: the deepest frame of the clip.
-          var peak = 0;
-          final depth = clip.depth;
-          for (var f = 0; f < depth.length; f++) {
-            if (depth[f] > depth[peak]) peak = f;
+          // The moving thumbnail: evenly spaced frames over the whole clip,
+          // which is one full repetition.
+          loopDir.createSync(recursive: true);
+          for (var i = 0; i < thumbFrames; i++) {
+            final Uint8List bytes = await renderer.renderThumbnail(
+              exerciseId: id,
+              sex: ExerciseSex.male,
+              size: const Size(200, 200),
+              frame: (clip.frameCount * i) ~/ thumbFrames,
+              theme: kE3dTheme,
+              accent: kE3dAccent,
+            );
+            File('${loopDir.path}/${i.toString().padLeft(2, '0')}.png').writeAsBytesSync(bytes);
           }
-          final Uint8List thumbBytes = await renderer.renderThumbnail(
-            exerciseId: id,
-            sex: ExerciseSex.male,
-            size: const Size(420, 420),
-            frame: peak,
-            theme: ExerciseTheme.softBlue,
-          );
-          thumb.writeAsBytesSync(thumbBytes);
+          // Written last, so a half-rendered loop is rendered again.
+          done.writeAsStringSync('${(clip.frameCount / clip.header.fps * 1000 / thumbFrames).round()}');
           written++;
         } catch (e) {
           failures.add('$slug: $e');
@@ -96,5 +99,5 @@ void main() {
       print('FAIL $f');
     }
     expect(written + skipped, greaterThan(0));
-  }, timeout: const Timeout(Duration(minutes: 25)));
+  }, timeout: const Timeout(Duration(minutes: 45)));
 }

@@ -14,7 +14,7 @@ import '../../core/theme/tokens.dart';
 import '../common/motion.dart';
 import '../sessions/session_screen.dart';
 import '../exercises/exercise_detail_screen.dart';
-import '../exercises/repdb.dart';
+import '../exercises/e3d_live_thumb.dart';
 
 /// One program: its cover, what it is for, and every day with its exercises.
 /// The list carries a search field and muscle chips, and each row slides in
@@ -217,11 +217,14 @@ class _ProgramDetailScreenState extends ConsumerState<ProgramDetailScreen> {
 
 /// One exercise: whole thumbnail, name, muscle tag, equipment tag.
 class _ExerciseRow extends StatelessWidget {
-  const _ExerciseRow({required this.exercise, required this.index, required this.arabic});
+  const _ExerciseRow({required this.exercise, required this.index, required this.arabic, this.playing = true});
 
   final ProgramExercise exercise;
   final int index;
   final bool arabic;
+
+  /// False while the program list is scrolling.
+  final bool playing;
 
   @override
   Widget build(BuildContext context) {
@@ -253,7 +256,7 @@ class _ExerciseRow extends StatelessWidget {
               borderRadius: BorderRadius.circular(Radii.chip),
               border: Border.all(color: Colors.white.withValues(alpha: 0.10)),
             ),
-            child: _AnimatedThumb(path: exercise.mediaPath, muscle: exercise.muscleCode),
+            child: LiveModelThumb(slug: exercise.exerciseId.replaceFirst('ex_', ''), size: 44, playing: playing, radius: 6),
           ),
           const SizedBox(width: Insets.m),
           Expanded(
@@ -322,62 +325,6 @@ class _ExerciseRow extends StatelessWidget {
 /// The exercise's own animated card, three frames, shown whole inside its
 /// plate. Only rows that are built (so only rows on screen) run a timer, and
 /// the next frame is decoded small so the list keeps its scrolling smooth.
-class _AnimatedThumb extends StatefulWidget {
-  const _AnimatedThumb({required this.path, this.muscle = ''});
-  final String? path;
-  final String muscle;
-
-  @override
-  State<_AnimatedThumb> createState() => _AnimatedThumbState();
-}
-
-class _AnimatedThumbState extends State<_AnimatedThumb> {
-  Timer? _timer;
-  int _frame = 0;
-
-  List<String> get _frames {
-    final base = widget.path;
-    if (base == null) return const <String>[];
-    if (!base.endsWith('/1.webp')) return [base];
-    return [for (var i = 1; i <= 3; i++) base.replaceFirst('/1.webp', '/$i.webp')];
-  }
-
-  @override
-  void initState() {
-    super.initState();
-    if (_frames.length > 1) {
-      _timer = Timer.periodic(const Duration(milliseconds: 850), (_) {
-        if (mounted) setState(() => _frame = (_frame + 1) % _frames.length);
-      });
-    }
-  }
-
-  @override
-  void dispose() {
-    _timer?.cancel();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final frames = _frames;
-    if (frames.isEmpty) {
-      // No drawing for this exercise yet: the muscle map is the honest stand-in.
-      return Padding(
-        padding: const EdgeInsets.all(2),
-        child: MuscleThumb(muscle: widget.muscle, size: 52),
-      );
-    }
-    return Image.asset(
-      frames[_frame],
-      fit: BoxFit.contain,
-      gaplessPlayback: true,
-      cacheWidth: 160,
-      errorBuilder: (context, _, _) => const Icon(LucideIcons.dumbbell, size: 20, color: Colors.white70),
-    );
-  }
-}
-
 class _Tag extends StatelessWidget {
   const _Tag({required this.label, required this.color});
   final String label;

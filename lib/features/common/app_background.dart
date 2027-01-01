@@ -1,10 +1,9 @@
 import 'dart:async';
-import 'dart:ui' show ImageFilter;
-
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/motion_flag.dart';
 import '../../core/theme/tokens.dart';
+import 'hero_backdrop.dart';
 
 /// The backdrop every screen sits on: a real gym photograph, already blurred
 /// and darkened before it was packed into the assets, drifting very slowly
@@ -22,9 +21,13 @@ class AppBackground extends StatefulWidget {
   /// cycle. The scrim on top is the same either way, so rows stay readable.
   final bool scene;
 
-  static const String sceneAsset = 'assets/bg/program_scene.jpg';
+  /// The one backdrop the whole app uses. Swapping this file swaps the
+  /// background on every screen: splash, tabs, program pages.
+  static const String heroAsset = 'assets/bg/hero.jpg';
 
-  static const _shots = ['assets/bg/gym_1.jpg', 'assets/bg/gym_2.jpg', 'assets/bg/gym_3.jpg'];
+  static const String sceneAsset = heroAsset;
+
+  static const _shots = [heroAsset];
 
   @override
   State<AppBackground> createState() => _AppBackgroundState();
@@ -76,6 +79,8 @@ class _AppBackgroundState extends State<AppBackground> with SingleTickerProvider
 
   void _startCycle() {
     _swap?.cancel();
+    // One backdrop means nothing to cycle to.
+    if (AppBackground._shots.length < 2) return;
     _swap = Timer(const Duration(seconds: 9), () {
       if (!mounted) return;
       setState(() => _index = (_index + 1) % AppBackground._shots.length);
@@ -120,6 +125,9 @@ class _AppBackgroundState extends State<AppBackground> with SingleTickerProvider
           child: AnimatedBuilder(
             animation: _drift,
             builder: (context, child) {
+              // The clip moves on its own; scaling it too would double the
+              // per-frame work for nothing.
+              if (widget.scene) return child!;
               final t = MotionFlag.freeze ? 0.35 : _drift.value;
               return Transform.scale(
                 scale: 1.12 + 0.26 * t,
@@ -128,16 +136,7 @@ class _AppBackgroundState extends State<AppBackground> with SingleTickerProvider
               );
             },
             child: widget.scene
-                ? ImageFiltered(
-                    imageFilter: ImageFilter.blur(sigmaX: 1.1, sigmaY: 1.1, tileMode: TileMode.clamp),
-                    child: SizedBox.expand(
-                      child: Image.asset(
-                        AppBackground.sceneAsset,
-                        fit: BoxFit.cover,
-                        filterQuality: FilterQuality.low,
-                      ),
-                    ),
-                  )
+                ? const HeroBackdrop()
                 : AnimatedSwitcher(
               duration: const Duration(milliseconds: 1600),
               switchInCurve: Curves.easeInOut,
@@ -166,7 +165,7 @@ class _AppBackgroundState extends State<AppBackground> with SingleTickerProvider
         // flat veil: dense behind the header and the section labels where text
         // sits, thin in the open space between cards so the photo still reads
         // as a photograph instead of a tint.
-        if (isDark)
+        if (isDark && !widget.scene)
           // A flat 0.70 veil turned the photo into a brown gradient on a phone.
           // The veil is now a gradient: deep behind the header and the nav bar
           // where text sits, thin through the middle so the gym reads as a

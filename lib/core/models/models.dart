@@ -1,3 +1,5 @@
+import '../../features/exercises/e3d_map.dart';
+
 class Muscle {
   const Muscle({required this.code, required this.nameAr, required this.nameEn, this.region, this.parentCode, this.exerciseCount = 0});
   final String code;
@@ -113,7 +115,7 @@ class Exercise {
         tipsEn: (m['tips_en'] as String?) ?? '',
         secondaryMuscles: (m['secondary'] as List<Object?>? ?? const []).cast<String>(),
         isFavorite: ((m['is_favorite'] as int?) ?? 0) == 1,
-        mediaPath: m['media_path'] as String?,
+        mediaPath: e3dThumbFor(m['slug'] as String?),
         mediaLicense: m['media_license'] as String?,
         anim3d: m['anim3d'] as String?,
       );

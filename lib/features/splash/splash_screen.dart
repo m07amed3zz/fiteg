@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/motion_flag.dart';
+import '../common/hero_backdrop.dart';
 
 /// The launch screen: a solid orange field, then the FIT+ wordmark builds
 /// letter by letter and the tagline settles under it, in about two seconds.
@@ -21,7 +22,7 @@ class SplashScreen extends StatefulWidget {
   static const Color amber = Color(0xFFE8A33D);
   /// The scene: the illustration half of a program cover, which is the app's
   /// own dark gym art — no new artwork, no video.
-  static const String scene = 'assets/bg/program_scene.jpg';
+  static const String scene = 'assets/bg/hero.jpg';
 
   @override
   State<SplashScreen> createState() => _SplashScreenState();
@@ -75,13 +76,9 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
                 child: Transform.translate(offset: Offset(-14 + 28 * t, 10 - 20 * t), child: child),
               );
             },
-            child: Image.asset(
-              SplashScreen.scene,
-              fit: BoxFit.cover,
-              alignment: Alignment.topCenter,
-            ),
+            child: const HeroBackdrop(scrim: 0.34),
           ),
-          // The scrim and the amber rim light that make the scene cinematic.
+          // The amber rim light that makes the scene cinematic.
           DecoratedBox(
             decoration: BoxDecoration(
               gradient: LinearGradient(

@@ -1,18 +1,13 @@
 #!/usr/bin/env python3
 """Rebuild the FitEG asset packs that the source archive does not ship.
 
-The final archive left out assets/media (fetchable with tools_fetch_edb_media.py)
-and also assets/art, assets/covers, assets/bg, assets/food_images,
-assets/lottie and assets/repdb/muscle_map. This script regenerates stand-ins
+The final archive left out assets/media and also assets/covers, assets/bg, assets/food_images,
+assets/lottie. This script regenerates stand-ins
 from the seed data so the app builds and shows no broken images.
 
-  * assets/art/<slug>/1..3.webp  three frames per exercise, cut from the
-    ExerciseDB clip when the exercise has one (start / middle / end), otherwise
-    a neutral line-art placeholder that the AI pass replaces.
   * assets/covers/<id>_{ar,en}.webp  program covers, generated from programs.json
   * assets/bg/*.jpg  dark stage backgrounds
   * assets/food_images/<slug>.webp  category-tinted tiles with the dish emoji
-  * assets/repdb/muscle_map/*  front body + one white overlay per muscle
 """
 import json, os, math
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
@@ -29,71 +24,6 @@ EMOJI = AR('assets/fonts/FitEGEmoji.ttf')
 INK = (16, 17, 20)
 ACCENT = (255, 122, 26)
 TEAL = (38, 198, 218)
-
-
-# ---------------------------------------------------------------- art frames
-def gif_frames(path, count=3):
-    """start / middle / end frames of a clip, square, ready to save."""
-    out = []
-    try:
-        im = Image.open(path)
-        n = getattr(im, 'n_frames', 1)
-        picks = [0, n // 2, n - 1] if n > 2 else [0, 0, 0]
-        for p in picks[:count]:
-            im.seek(p)
-            f = im.convert('RGB')
-            out.append(f)
-    except Exception as e:
-        print('  gif fail', path, e)
-    return out
-
-
-def placeholder_frames(size=200):
-    """Neutral pictogram stand-in until the AI frames land: one figure on cream."""
-    base = Image.new('RGB', (size, size), (247, 244, 239))
-    d = ImageDraw.Draw(base)
-    g = (58, 62, 70)
-    cx = size // 2
-    hr = size * 0.070
-    hy = size * 0.185
-    d.ellipse([cx - hr, hy - hr, cx + hr, hy + hr], fill=g)
-    tw = size * 0.085                       # torso half width
-    d.polygon([(cx - tw, size * 0.30), (cx + tw, size * 0.30),
-               (cx + tw * 1.15, size * 0.60), (cx - tw * 1.15, size * 0.60)], fill=g)
-    lw = int(size * 0.055)
-    for s2 in (-1, 1):
-        d.line([(cx + s2 * tw, size * 0.33), (cx + s2 * size * 0.20, size * 0.50),
-                (cx + s2 * size * 0.22, size * 0.62)], fill=g, width=lw, joint='curve')
-        d.line([(cx + s2 * size * 0.045, size * 0.60), (cx + s2 * size * 0.085, size * 0.83)],
-               fill=g, width=int(lw * 1.15))
-    return [base, base, base]
-
-
-def build_art():
-    ex = json.load(open(AR('assets/seed/exercises.json')))['exercises']
-    demo = json.load(open(AR('assets/seed/demo_index.json')))['exercises']
-    made = cut = 0
-    for e in ex:
-        slug = e['slug']
-        out = AR('assets/art', slug)
-        if os.path.isdir(out) and os.path.exists(os.path.join(out, '1.webp')):
-            continue
-        os.makedirs(out, exist_ok=True)
-        frames = []
-        clip = demo.get(slug)
-        if clip:
-            gif = AR(clip)
-            if os.path.exists(gif):
-                frames = gif_frames(gif)
-        if len(frames) == 3:
-            cut += 1
-        else:
-            frames = placeholder_frames()
-        for i, f in enumerate(frames, 1):
-            f = f.resize((200, 200), Image.LANCZOS) if f.size[0] != 200 else f
-            f.save(os.path.join(out, f'{i}.webp'), 'WEBP', quality=78, method=4)
-        made += 1
-    print(f'art: {made} exercises ({cut} from clips, {made - cut} placeholders)')
 
 
 # -------------------------------------------------------------------- covers
@@ -165,38 +95,11 @@ def build_covers():
 
 
 # ------------------------------------------------------------------ backdrops
+
 def build_bg():
     """No longer generated: assets/bg holds real photographs, and this step
-    used to overwrite them with synthetic gradients on every build, which is
-    why the backdrop looked like an empty tint on the phone and in every
-    screenshot. Kept as a no-op so old invocations stay harmless."""
+    used to overwrite them with synthetic gradients on every build."""
     print('bg: kept (the photographs in assets/bg are not generated)')
-    return
-
-
-def _build_bg_gradients():
-    import random
-    os.makedirs(AR('assets/bg'), exist_ok=True)
-    random.seed(7)
-    for name, tint in (('program_scene', (26, 28, 34)), ('gym_1', (22, 24, 28)),
-                       ('gym_2', (28, 24, 22)), ('gym_3', (20, 26, 26))):
-        W, H = 900, 1600
-        img = grad((W, H), tint, (7, 8, 9))
-        d = ImageDraw.Draw(img, 'RGBA')
-        for _ in range(14):                       # soft light shafts
-            x = random.randint(-200, W + 200)
-            d.polygon([(x, 0), (x + random.randint(60, 220), 0),
-                       (x + random.randint(-160, 160), H), (x - 120, H)],
-                      fill=(255, 255, 255, random.randint(4, 10)))
-        img = img.filter(ImageFilter.GaussianBlur(1.2))
-        # vignette
-        mask = Image.new('L', (W, H), 0)
-        md = ImageDraw.Draw(mask)
-        md.ellipse([-W * 0.25, -H * 0.15, W * 1.25, H * 1.15], fill=255)
-        mask = mask.filter(ImageFilter.GaussianBlur(120))
-        img = Image.composite(img, Image.new('RGB', (W, H), (4, 4, 5)), mask)
-        img.save(AR('assets/bg', name + '.jpg'), 'JPEG', quality=78, optimize=True)
-    print('bg: 4')
 
 
 # --------------------------------------------------------------- food tiles
@@ -276,60 +179,12 @@ def _overlay(shape):
     return img
 
 
-def build_muscle_map():
-    out = AR('assets/repdb/muscle_map')
-    os.makedirs(out, exist_ok=True)
-    base = _body()
-    base.convert('RGB').save(os.path.join(out, 'front_base.webp'), 'WEBP', quality=82, method=4)
-    cx = W_ // 2
-    white = (255, 255, 255, 255)
-    layers = {}
-
-    def pectoralis(d):
-        for s in (-1, 1):
-            d.rounded_rectangle([cx + s * 40 if s < 0 else cx + 40, 620,
-                                 cx - 40 if s < 0 else cx + 360, 980], 70, fill=white)
-
-    def deltoids(d):
-        for s in (-1, 1):
-            x0 = cx + s * 330
-            d.ellipse([min(x0, x0 + s * 220), 540, max(x0, x0 + s * 220), 830], fill=white)
-
-    def biceps(d):
-        for s in (-1, 1):
-            x0 = cx + s * 445
-            d.ellipse([min(x0, x0 + s * 150), 860, max(x0, x0 + s * 150), 1140], fill=white)
-
-    def abdominals(d):
-        d.rounded_rectangle([cx - 270, 1060, cx + 270, 1560], 60, fill=white)
-
-    def rectus_femoris(d):
-        for s in (-1, 1):
-            lx = cx + s * 185
-            d.rounded_rectangle([min(lx - 130, lx + 130), 2060, max(lx - 130, lx + 130), 2760], 100, fill=white)
-
-    for name, fn in (('pectoralis_major', pectoralis), ('deltoids', deltoids),
-                     ('biceps_brachii', biceps), ('abdominals', abdominals),
-                     ('rectus_femoris', rectus_femoris)):
-        for side in ('L', 'R'):
-            fn_name = f'front_{name}_{side}'
-            _overlay(fn).save(os.path.join(out, fn_name + '.webp'), 'WEBP', quality=80, method=4)
-            layers[fn_name] = True
-    manifest = {'front': {'muscles': [{'file': k + '.webp'} for k in layers]}}
-    json.dump(manifest, open(os.path.join(out, 'manifest.json'), 'w'), separators=(',', ':'))
-    print('muscle map: base +', len(layers), 'overlays')
-
-
 if __name__ == '__main__':
     import sys
-    which = sys.argv[1:] or ['art', 'covers', 'food', 'map']
-    if 'art' in which:
-        build_art()
+    which = sys.argv[1:] or ['covers', 'food']
     if 'covers' in which:
         build_covers()
     if 'bg' in which:
         build_bg()
     if 'food' in which:
         build_food_images()
-    if 'map' in which:
-        build_muscle_map()

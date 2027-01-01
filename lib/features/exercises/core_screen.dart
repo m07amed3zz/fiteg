@@ -45,9 +45,6 @@ class _CoreScreenState extends ConsumerState<CoreScreen> with SingleTickerProvid
   @override
   void initState() {
     super.initState();
-    DemoDb.ensureLoaded().then((_) {
-      if (mounted) setState(() {});
-    });
   }
 
   @override
@@ -156,7 +153,6 @@ class _CoreScreenState extends ConsumerState<CoreScreen> with SingleTickerProvid
               DemoFrame(
                 slug: e.slug,
                 size: 56,
-                fallback: Icon(Icons.accessibility_new_rounded, size: 22, color: Theme.of(context).colorScheme.onSurfaceVariant.withValues(alpha: 0.55)),
               ),
               const SizedBox(width: Insets.m),
               Expanded(

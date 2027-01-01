@@ -24,6 +24,14 @@ Future<void> _fonts() async {
     arabic.addFont(Future.value(ByteData.view(File('assets/fonts/NotoSansArabic-$n.ttf').readAsBytesSync().buffer)));
   }
   await arabic.load();
+  // The screen's icons come from Lucide; without its font they render as empty
+  // boxes in the shot even though the app itself ships the font.
+  final lucide = File('${Platform.environment['HOME']}/.pub-cache/hosted/pub.dev/lucide_icons_flutter-4.0.5/assets/lucide.ttf');
+  if (lucide.existsSync()) {
+    final l = FontLoader('packages/lucide_icons_flutter/Lucide');
+    l.addFont(Future.value(ByteData.view(lucide.readAsBytesSync().buffer)));
+    await l.load();
+  }
   final root = Platform.environment['FLUTTER_ROOT'];
   if (root != null) {
     final icons = File('$root/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf');

@@ -5,6 +5,7 @@
 import 'package:fiteg/core/db/app_database.dart';
 import 'package:fiteg/core/db/dao/settings_dao.dart';
 import 'package:fiteg/core/models/models.dart';
+import 'package:fiteg/core/motion_flag.dart';
 import 'package:fiteg/core/providers.dart';
 import 'package:fiteg/core/theme/app_theme.dart';
 import 'package:fiteg/features/auth/sign_in_screen.dart';
@@ -14,6 +15,7 @@ import 'package:fiteg/features/home/home_screen.dart';
 import 'package:fiteg/features/onboarding/onboarding_screen.dart';
 import 'package:fiteg/features/programs/programs_screen.dart';
 import 'package:fiteg/features/settings/notifications_screen.dart';
+import 'package:fiteg/features/settings/settings_screen.dart';
 import 'package:fiteg/features/splash/splash_screen.dart';
 import 'package:fiteg/features/progress/progress_screen.dart';
 import 'package:fiteg/l10n/app_localizations.dart';
@@ -53,6 +55,9 @@ void main() {
   sqfliteFfiInit();
   setUpAll(_loadFonts);
 
+  // The screenshot harness shows the still poster, never a video frame.
+  MotionFlag.freeze = true;
+
   final Map<String, Widget Function()> screens = <String, Widget Function()>{
     'welcome': () => OnboardingScreen(onDone: () {}),
     'exercises': () => const ExerciseListScreen(),
@@ -62,6 +67,7 @@ void main() {
     'programs': () => const ProgramsScreen(),
     'notifications': () => const NotificationsScreen(),
     'splash': () => SplashScreen(onDone: () {}),
+    'settings': () => const SettingsScreen(),
   };
 
   for (final MapEntry<String, Widget Function()> entry in screens.entries) {
@@ -100,7 +106,7 @@ void main() {
       // an empty gradient in the screenshot.
       await tester.runAsync(() async {
         await precacheImage(
-          const AssetImage('assets/bg/program_scene.jpg'),
+          const AssetImage('assets/bg/hero.jpg'),
           tester.element(find.byType(MaterialApp)),
         );
       });
