@@ -216,9 +216,8 @@ class _CoverCarouselState extends State<_CoverCarousel> {
         return Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Flexible(
-              child: Center(
-                child: SizedBox(
+            Center(
+              child: SizedBox(
                   width: cardWidth,
                   height: cardHeight,
                   child: Stack(
@@ -285,7 +284,6 @@ class _CoverCarouselState extends State<_CoverCarousel> {
                   ),
                 ),
               ),
-            ),
             SizedBox(
               height: dotsHeight,
               child: Row(
