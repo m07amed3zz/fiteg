@@ -26,7 +26,7 @@ Future<void> _fonts() async {
 Widget _card(String id) => ClipRRect(
       borderRadius: BorderRadius.circular(18),
       child: AspectRatio(
-        aspectRatio: 4 / 5,
+        aspectRatio: kProgramCardAspect,
         child: ProgramPhotoSlider(photos: programPhotos(id), arabic: true),
       ),
     );

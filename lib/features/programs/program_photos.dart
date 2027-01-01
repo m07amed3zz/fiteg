@@ -5,9 +5,11 @@
 /// its own. Every program has an Arabic card and an English one: the Arabic
 /// shows first and the arrows flip to the English and back.
 ///
-/// The files live in `assets/covers/photos/`, named `<slug>_<lang>.jpg`. The
-/// hollow square the card template used for its separators was replaced with a
-/// dot in every Arabic card before it was packed.
+/// The files live in `assets/covers/photos/`, named `<slug>_<lang>.jpg`. Two
+/// things were done to them before they were packed: the hollow square the card
+/// template used for its separators became a dot in every Arabic card, and the
+/// strip that repeated the program name under the picture was cut away so the
+/// name appears once, leaving the day count under the divider.
 class ProgramPhotos {
   const ProgramPhotos({required this.ar, required this.en});
 
@@ -17,6 +19,10 @@ class ProgramPhotos {
   /// The card's slides in order: Arabic first, then English.
   List<String> get slides => [...ar, ...en];
 }
+
+/// The shape of a photo card: the artwork after the duplicated name strip was
+/// cut away (1024 wide, about 1173 tall).
+const double kProgramCardAspect = 1024 / 1173;
 
 const Map<String, ProgramPhotos> kProgramPhotos = <String, ProgramPhotos>{
   'prog_ppl': ProgramPhotos(
