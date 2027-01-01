@@ -98,8 +98,10 @@ Future<(AppDatabase source, AppDatabase fresh)> _freshInstallWithPending() async
 }
 
 /// The app as a fresh launch builds it, with the gate providers answered.
-Widget _shell(List<Override> overrides) => ProviderScope(
-      overrides: overrides,
+Widget _shell(List<Object> overrides) => ProviderScope(
+      // cast() takes the overrides the caller built without this file having to
+      // name riverpod's Override type.
+      overrides: overrides.cast(),
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
         locale: const Locale('ar'),
@@ -188,7 +190,7 @@ void main() {
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
 
-    await tester.pumpWidget(_shell(<Override>[
+    await tester.pumpWidget(_shell(<Object>[
       signedInProvider.overrideWith((ref) async => false),
     ]));
     for (var i = 0; i < 6; i++) {
@@ -207,7 +209,7 @@ void main() {
     addTearDown(tester.view.reset);
 
     // Signed in, the account carries no answers, and nothing was skipped.
-    await tester.pumpWidget(_shell(<Override>[
+    await tester.pumpWidget(_shell(<Object>[
       signedInProvider.overrideWith((ref) async => true),
       pendingProfileProvider.overrideWith((ref) async => null),
       onboardingSkippedProvider.overrideWith((ref) async => false),
