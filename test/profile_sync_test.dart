@@ -12,6 +12,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:fiteg/core/db/app_database.dart';
+import 'package:fiteg/core/format/ar_num.dart';
 import 'package:fiteg/core/db/dao/profile_dao.dart';
 import 'package:fiteg/core/db/dao/settings_dao.dart';
 import 'package:fiteg/core/models/models.dart';
@@ -165,6 +166,7 @@ void main() {
 
   testWidgets('account first, then the questions', timeout: const Timeout(Duration(seconds: 120)), (WidgetTester tester) async {
     MotionFlag.freeze = true;
+    numTextArabic = true;
     addTearDown(() => MotionFlag.freeze = false);
     final dir = await Directory.systemTemp.createTemp('fiteg-order');
     final db = await _open('${dir.path}/order.db');
@@ -236,6 +238,7 @@ void main() {
 
   testWidgets('restoring brings the answers back and clears the choice', timeout: const Timeout(Duration(seconds: 120)), (WidgetTester tester) async {
     MotionFlag.freeze = true;
+    numTextArabic = true;
     addTearDown(() => MotionFlag.freeze = false);
     final install = (await tester.runAsync(_freshInstallWithPending))!;
     final AppDatabase source = install.$1;
@@ -302,6 +305,7 @@ void main() {
 
   testWidgets('skipping clears the choice without the questions', timeout: const Timeout(Duration(seconds: 120)), (WidgetTester tester) async {
     MotionFlag.freeze = true;
+    numTextArabic = true;
     addTearDown(() => MotionFlag.freeze = false);
     final install = (await tester.runAsync(_freshInstallWithPending))!;
     final AppDatabase source = install.$1;

@@ -82,7 +82,12 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
     return AppBackground(
       scene: true,
       child: Scaffold(
-        backgroundColor: Colors.transparent,
+        // In light mode the photo would leave dark text on a dark picture, so
+        // the screen sits on the theme's own surface instead. Dark mode keeps
+        // the photo, which the text already reads against.
+        backgroundColor: Theme.of(context).brightness == Brightness.dark
+            ? Colors.transparent
+            : scheme.surface.withValues(alpha: 0.92),
         body: SafeArea(
           child: Padding(
             padding: const EdgeInsets.all(Insets.page),

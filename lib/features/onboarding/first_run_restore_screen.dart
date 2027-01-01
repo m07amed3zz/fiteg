@@ -67,7 +67,11 @@ class FirstRunRestoreScreen extends ConsumerWidget {
     return AppBackground(
       scene: true,
       child: Scaffold(
-        backgroundColor: Colors.transparent,
+        // Same rule as the sign-in screen: a light theme gets a light surface,
+        // so the words stay readable over the photo.
+        backgroundColor: Theme.of(context).brightness == Brightness.dark
+            ? Colors.transparent
+            : scheme.surface.withValues(alpha: 0.92),
         body: SafeArea(
           child: Padding(
             padding: const EdgeInsets.all(Insets.page),
