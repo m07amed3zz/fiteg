@@ -4,9 +4,15 @@ name: Screenshots
 # a full release run. Started by hand (workflow_dispatch).
 on:
   workflow_dispatch:
+    inputs:
+      catalog:
+        description: 'Render the catalog frames instead of the screens'
+        type: boolean
+        default: false
 
 jobs:
   shots:
+    if: ${{ !inputs.catalog }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -97,3 +103,55 @@ jobs:
         with:
           name: fiteg-shots
           path: test/shots/*.png
+
+  # One loop of every exercise in the dataset catalog, for the picking page.
+  # Not part of the app and not part of a build.
+  catalog:
+    if: ${{ inputs.catalog }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.4'
+          channel: stable
+      - name: Install dependencies
+        run: flutter pub get
+      - name: Fetch the catalog and every clip it names
+        timeout-minutes: 30
+        run: |
+          mkdir -p build
+          curl -sSL https://raw.githubusercontent.com/lerpof/exercise_player_3d_data/main/data/catalog.json -o build/catalog.json
+          python3 - <<'PYEOF_IDS'
+          import json
+          d = json.load(open('build/catalog.json'))
+          ids = [e['id'] for e in d]
+          open('build/catalog_ids.txt', 'w').write(','.join(ids))
+          print('catalog ids:', len(ids))
+          PYEOF_IDS
+          dart run exercise_player_3d:dataset fetch \
+            --exercises "$(cat build/catalog_ids.txt)" \
+            --sex male \
+            --out assets/e3d
+      - name: Render one loop per exercise
+        timeout-minutes: 150
+        run: flutter test test/catalog_frames_test.dart
+      - name: Join the frames into animations
+        timeout-minutes: 20
+        run: |
+          python3 -m pip install --quiet pillow
+          python3 tools/make_catalog_thumbs.py
+          ls build/catalog_webp | wc -l
+          ls build/catalog_stills | wc -l
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: catalog-frames
+          path: |
+            build/catalog_webp
+            build/catalog_stills
