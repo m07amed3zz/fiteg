@@ -91,7 +91,7 @@ void main() {
     'program_detail': (db) async => ProgramDetailScreen(program: (await ProgramDao(db).programs()).first),
     'program_favorites': (_) async => const ProgramsFavoritesScreen(),
     'nutrition': (_) async => const NutritionScreen(),
-    'photo_food': (_) async => PhotoFoodScreen(onPickManually: () {}),
+    'photo_food': (_) async => PhotoFoodScreen(onPickManually: () {}, mealSlot: 'lunch', mealLabel: 'الغداء'),
     'exercise_picker': (_) async => const ExercisePickerScreen(),
     'session': (db) async => SessionScreen(
           sessionId: await SessionDao(db).startSession(name: 'جلسة حرة', exerciseIds: ['ex_lat_pulldown']),

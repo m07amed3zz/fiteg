@@ -109,6 +109,8 @@ class _NutritionScreenState extends ConsumerState<NutritionScreen> {
       picked = await navigator.push<(String, double)>(
         MaterialPageRoute(builder: (routeContext) => PhotoFoodScreen(
           onPickManually: () => Navigator.of(routeContext).pop(null),
+          mealSlot: slot,
+          mealLabel: _slots[slot]?.$1 ?? slot,
         )),
       );
       if (picked == null) {

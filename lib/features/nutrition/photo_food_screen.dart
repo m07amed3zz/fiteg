@@ -21,8 +21,18 @@ import 'photo_food_config.dart';
 /// the matched row in the food table. Every failure ends with a way out into
 /// manual search, so the user is never stuck.
 class PhotoFoodScreen extends ConsumerStatefulWidget {
-  const PhotoFoodScreen({super.key, required this.onPickManually});
+  const PhotoFoodScreen({
+    super.key,
+    required this.onPickManually,
+    required this.mealSlot,
+    required this.mealLabel,
+  });
   final VoidCallback onPickManually;
+
+  /// The meal this photo is being logged into: breakfast, lunch, dinner or
+  /// snack. A result added here lands in that meal, not in a generic place.
+  final String mealSlot;
+  final String mealLabel;
 
   @override
   ConsumerState<PhotoFoodScreen> createState() => _PhotoFoodScreenState();
@@ -40,6 +50,25 @@ class _PhotoFoodScreenState extends ConsumerState<PhotoFoodScreen> {
   String? _error;
   List<_Candidate> _candidates = const [];
   Uint8List? _photo;
+
+  /// Adds one result to the meal being logged, at the portion the row already
+  /// shows. It never blocks on a dialog: the portion is a sensible default and
+  /// the entry can be edited afterwards like any other.
+  Future<void> _add(_Candidate c, bool arabic) async {
+    await ref.read(nutritionDaoProvider).logFood(
+          foodId: c.food.id,
+          grams: c.portion,
+          mealSlot: widget.mealSlot,
+        );
+    ref.invalidate(todayNutritionProvider);
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+      content: Text(arabic
+          ? 'اتضاف في ${widget.mealLabel}: ${c.food.nameAr} ${c.portion.round()} جم'
+          : 'Added to ${widget.mealLabel}: ${c.food.nameEn} ${c.portion.round()} g'),
+      duration: const Duration(seconds: 2),
+    ));
+  }
 
   Future<void> _shoot(ImageSource source) async {
     setState(() {
@@ -198,6 +227,27 @@ class _PhotoFoodScreenState extends ConsumerState<PhotoFoodScreen> {
                           ),
                         ]),
                       ),
+                      // Add it here, at the portion the row shows, into the
+                      // meal this photo was opened for.
+                      Semantics(
+                        button: true,
+                        label: arabic ? 'أضف في ${widget.mealLabel}' : 'Add to ${widget.mealLabel}',
+                        child: InkWell(
+                          onTap: () => _add(c, arabic),
+                          borderRadius: BorderRadius.circular(Radii.chip),
+                          child: Container(
+                            width: 36,
+                            height: 36,
+                            alignment: Alignment.center,
+                            decoration: BoxDecoration(
+                              color: scheme.primary.withValues(alpha: 0.14),
+                              borderRadius: BorderRadius.circular(Radii.chip),
+                            ),
+                            child: Icon(LucideIcons.plus, size: 20, color: scheme.primary),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: Insets.s),
                       Icon(LucideIcons.chevronLeft, size: 18, color: scheme.onSurfaceVariant),
                     ]),
                   ),
