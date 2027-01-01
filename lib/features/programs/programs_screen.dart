@@ -429,7 +429,7 @@ class _LibraryCoverCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final cover = program.cover(arabic);
-    final photos = programPhotos(program.id);
+    final photos = programPhotos(program.id, arabic);
     return GestureDetector(
       onTap: onOpen,
       child: Semantics(
