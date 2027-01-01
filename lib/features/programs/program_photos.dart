@@ -2,9 +2,9 @@
 ///
 /// The user's cards already carry the program's name, its muscles and its day
 /// count inside the picture, so a card shows the artwork and adds no title of
-/// its own. A program can have an Arabic card and an English one; the card
-/// shows the one for the app's language and falls back to the other language
-/// while the matching one is missing.
+/// its own. A program that has both an Arabic card and an English one shows
+/// the Arabic one first and flips to the English one with the arrow, whatever
+/// language the app is in; a single photo shows without arrows.
 ///
 /// The files live in `assets/covers/photos/`, named `<slug>_<lang>.jpg`.
 class ProgramPhotos {
@@ -13,13 +13,8 @@ class ProgramPhotos {
   final List<String> ar;
   final List<String> en;
 
-  /// The photos for this language, or the other language's while these are
-  /// missing, so a card is never blank.
-  List<String> pick(bool arabic) {
-    final first = arabic ? ar : en;
-    if (first.isNotEmpty) return first;
-    return arabic ? en : ar;
-  }
+  /// The card's slides in order: Arabic first, then English.
+  List<String> get slides => [...ar, ...en];
 }
 
 const Map<String, ProgramPhotos> kProgramPhotos = <String, ProgramPhotos>{
@@ -69,7 +64,6 @@ const Map<String, ProgramPhotos> kProgramPhotos = <String, ProgramPhotos>{
   ),
 };
 
-/// The photos for [programId] in this language, or an empty list when it has
-/// none yet.
-List<String> programPhotos(String programId, bool arabic) =>
-    kProgramPhotos[programId]?.pick(arabic) ?? const <String>[];
+/// The slides for [programId], or an empty list when it has no photos yet.
+List<String> programPhotos(String programId) =>
+    kProgramPhotos[programId]?.slides ?? const <String>[];
