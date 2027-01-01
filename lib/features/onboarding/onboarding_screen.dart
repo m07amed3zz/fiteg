@@ -14,6 +14,7 @@ import '../../core/sync/sync_controller.dart';
 import '../../core/theme/tokens.dart';
 import '../common/app_background.dart';
 import '../common/motion.dart';
+import '../common/number_stepper.dart';
 
 const String kOnboardingKey = 'onboarding';
 
@@ -35,14 +36,12 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   int _page = 0;
   OnboardingAnswers _answers = const OnboardingAnswers();
 
-  final _height = TextEditingController();
-  final _weight = TextEditingController();
-  final _age = TextEditingController();
+  /// The body facts are stepper values, not typed text: − and + only.
+  double _heightCm = 178;
+  double _weightKg = 82;
+  double _ageYears = 34;
 
-  bool get _bodyReady =>
-      (double.tryParse(_height.text.trim()) ?? 0) >= 120 &&
-      (double.tryParse(_weight.text.trim()) ?? 0) >= 30 &&
-      (int.tryParse(_age.text.trim()) ?? 0) >= 12;
+  bool get _bodyReady => _heightCm >= 120 && _weightKg >= 30 && _ageYears >= 12;
 
   static const _total = 7;
 
@@ -54,21 +53,14 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     final stored = widget.initial ?? ref.read(onboardingProvider).asData?.value;
     if (stored == null) return;
     _answers = stored;
-    if (stored.heightCm != null) _height.text = _plain(stored.heightCm!);
-    if (stored.weightKg != null) _weight.text = _plain(stored.weightKg!);
-    if (stored.age != null) _age.text = '${stored.age}';
+    if (stored.heightCm != null) _heightCm = stored.heightCm!;
+    if (stored.weightKg != null) _weightKg = stored.weightKg!;
+    if (stored.age != null) _ageYears = stored.age!.toDouble();
   }
-
-  /// Plain digits for an input field: Arabic-Indic digits would not parse back.
-  static String _plain(double value) =>
-      value == value.roundToDouble() ? '${value.round()}' : value.toStringAsFixed(1);
 
   @override
   void dispose() {
     _controller.dispose();
-    _height.dispose();
-    _weight.dispose();
-    _age.dispose();
     super.dispose();
   }
 
@@ -99,9 +91,9 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   Future<void> _finish() async {
     final done = _answers.copyWith(
       completed: true,
-      heightCm: double.tryParse(_height.text.trim()),
-      weightKg: double.tryParse(_weight.text.trim()),
-      age: int.tryParse(_age.text.trim()),
+      heightCm: _heightCm,
+      weightKg: _weightKg,
+      age: _ageYears.round(),
     );
     await SettingsDao(ref.read(appDatabaseProvider)).save(kOnboardingKey, json.encode(done.toJson()));
 
@@ -250,10 +242,12 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                       onNext: _next,
                     ),
                     _BodyQuestion(
-                      height: _height,
-                      weight: _weight,
-                      age: _age,
-                      onChanged: () => setState(() {}),
+                      heightCm: _heightCm,
+                      weightKg: _weightKg,
+                      ageYears: _ageYears,
+                      onHeight: (v) => setState(() => _heightCm = v),
+                      onWeight: (v) => setState(() => _weightKg = v),
+                      onAge: (v) => setState(() => _ageYears = v),
                       canContinue: _bodyReady,
                       onNext: _next,
                     ),
@@ -453,18 +447,22 @@ class _MultiQuestion extends StatelessWidget {
 /// computed from. Kept on its own screen so the numbers are typed, not picked.
 class _BodyQuestion extends StatelessWidget {
   const _BodyQuestion({
-    required this.height,
-    required this.weight,
-    required this.age,
-    required this.onChanged,
+    required this.heightCm,
+    required this.weightKg,
+    required this.ageYears,
+    required this.onHeight,
+    required this.onWeight,
+    required this.onAge,
     required this.canContinue,
     required this.onNext,
   });
 
-  final TextEditingController height;
-  final TextEditingController weight;
-  final TextEditingController age;
-  final VoidCallback onChanged;
+  final double heightCm;
+  final double weightKg;
+  final double ageYears;
+  final ValueChanged<double> onHeight;
+  final ValueChanged<double> onWeight;
+  final ValueChanged<double> onAge;
   final bool canContinue;
   final VoidCallback onNext;
 
@@ -483,11 +481,11 @@ class _BodyQuestion extends StatelessWidget {
               Text('منها بنحسب سعراتك والماكروز، وتفضل محفوظة في حسابي.',
                   style: text.bodySmall?.copyWith(color: scheme.onSurfaceVariant)),
               const SizedBox(height: Insets.xl),
-              _NumField(label: 'الطول', unit: 'سم', hint: '178', controller: height, onChanged: onChanged),
+              NumberStepper(label: 'الطول', unit: 'سم', value: heightCm, step: 1, min: 120, max: 230, onChanged: onHeight),
               const SizedBox(height: Insets.m),
-              _NumField(label: 'الوزن', unit: 'كجم', hint: '82', controller: weight, onChanged: onChanged),
+              NumberStepper(label: 'الوزن', unit: 'كجم', value: weightKg, step: 0.5, min: 30, max: 250, decimals: 1, onChanged: onWeight),
               const SizedBox(height: Insets.m),
-              _NumField(label: 'العمر', unit: 'سنة', hint: '34', controller: age, onChanged: onChanged),
+              NumberStepper(label: 'العمر', unit: 'سنة', value: ageYears, step: 1, min: 12, max: 90, onChanged: onAge),
             ],
           ),
         ),
@@ -506,43 +504,3 @@ class _BodyQuestion extends StatelessWidget {
   }
 }
 
-class _NumField extends StatelessWidget {
-  const _NumField({required this.label, required this.unit, required this.hint, required this.controller, required this.onChanged});
-  final String label;
-  final String unit;
-  final String hint;
-  final TextEditingController controller;
-  final VoidCallback onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
-    final scheme = Theme.of(context).colorScheme;
-    return TextField(
-      controller: controller,
-      onChanged: (_) => onChanged(),
-      keyboardType: const TextInputType.numberWithOptions(decimal: true),
-      style: text.headlineSmall?.copyWith(fontSize: 24),
-      decoration: InputDecoration(
-        labelText: label,
-        hintText: hint,
-        suffixText: unit,
-        suffixStyle: text.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
-        filled: true,
-        fillColor: scheme.surfaceContainer,
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(Radii.card),
-          borderSide: BorderSide(color: scheme.outlineVariant),
-        ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(Radii.card),
-          borderSide: BorderSide(color: scheme.outlineVariant),
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(Radii.card),
-          borderSide: BorderSide(color: scheme.primary, width: 1.6),
-        ),
-      ),
-    );
-  }
-}

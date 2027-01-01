@@ -8,6 +8,7 @@ import '../../core/providers.dart';
 import '../../core/theme/tokens.dart';
 import '../common/ui.dart';
 import '../common/motion.dart';
+import '../common/number_stepper.dart';
 
 /// Edit the few facts the calorie targets are computed from.
 Future<void> showProfileSheet(BuildContext context, WidgetRef ref, Profile profile) {
@@ -28,22 +29,14 @@ class _ProfileSheet extends ConsumerStatefulWidget {
 }
 
 class _ProfileSheetState extends ConsumerState<_ProfileSheet> {
-  late final TextEditingController _weight = TextEditingController(text: _num(widget.profile.weightKg));
-  late final TextEditingController _height = TextEditingController(text: _num(widget.profile.heightCm));
+  /// Stepper values, not typed text: the numbers here are − and + only.
+  late double _weight = widget.profile.weightKg ?? 82;
+  late double _height = widget.profile.heightCm ?? 178;
   late DateTime? _birthDate = widget.profile.birthDate;
   late int _activity = widget.profile.activityLevel;
 
   late String _goal = widget.profile.goal;
   bool _saving = false;
-
-  static String _num(double? v) => v == null ? '' : (v == v.roundToDouble() ? v.toStringAsFixed(0) : v.toStringAsFixed(1));
-
-  @override
-  void dispose() {
-    _weight.dispose();
-    _height.dispose();
-    super.dispose();
-  }
 
   static const _months = [
     'يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو',
@@ -74,8 +67,8 @@ class _ProfileSheetState extends ConsumerState<_ProfileSheet> {
   Future<void> _save() async {
     setState(() => _saving = true);
     final profile = widget.profile.copyWith(
-      weightKg: double.tryParse(_weight.text.trim()),
-      heightCm: double.tryParse(_height.text.trim()),
+      weightKg: _weight,
+      heightCm: _height,
       birthDate: _birthDate,
       activityLevel: _activity,
       goal: _goal,
@@ -89,8 +82,8 @@ class _ProfileSheetState extends ConsumerState<_ProfileSheet> {
     final text = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
     final targets = computeTargets(widget.profile.copyWith(
-      weightKg: double.tryParse(_weight.text.trim()) ?? widget.profile.weightKg,
-      heightCm: double.tryParse(_height.text.trim()) ?? widget.profile.heightCm,
+      weightKg: _weight,
+      heightCm: _height,
       birthDate: _birthDate ?? widget.profile.birthDate,
       activityLevel: _activity,
       goal: _goal,
@@ -112,12 +105,25 @@ class _ProfileSheetState extends ConsumerState<_ProfileSheet> {
               const SizedBox(height: 4),
               Text('منها بنحسب سعراتك واحتياجك اليومي.', style: text.bodySmall),
               const SizedBox(height: Insets.l),
-              Row(
-                children: [
-                  Expanded(child: _Field(label: 'الوزن (كجم)', controller: _weight, keyboard: TextInputType.number, onChanged: (_) => setState(() {}))),
-                  const SizedBox(width: Insets.m),
-                  Expanded(child: _Field(label: 'الطول (سم)', controller: _height, keyboard: TextInputType.number, onChanged: (_) => setState(() {}))),
-                ],
+              NumberStepper(
+                label: 'الوزن',
+                unit: 'كجم',
+                value: _weight,
+                step: 0.5,
+                min: 30,
+                max: 250,
+                decimals: 1,
+                onChanged: (v) => setState(() => _weight = v),
+              ),
+              const SizedBox(height: Insets.m),
+              NumberStepper(
+                label: 'الطول',
+                unit: 'سم',
+                value: _height,
+                step: 1,
+                min: 120,
+                max: 230,
+                onChanged: (v) => setState(() => _height = v),
               ),
               const SizedBox(height: Insets.m),
               _DateField(value: _birthDate, onTap: _pickBirth),
@@ -175,23 +181,6 @@ class _ProfileSheetState extends ConsumerState<_ProfileSheet> {
   }
 }
 
-class _Field extends StatelessWidget {
-  const _Field({required this.label, required this.controller, this.keyboard, this.onChanged});
-  final String label;
-  final TextEditingController controller;
-  final TextInputType? keyboard;
-  final ValueChanged<String>? onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    return TextField(
-      controller: controller,
-      keyboardType: keyboard,
-      onChanged: onChanged,
-      decoration: InputDecoration(labelText: label),
-    );
-  }
-}
 
 class _Stat extends StatelessWidget {
   const _Stat({required this.label, required this.value});

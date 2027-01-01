@@ -14,6 +14,7 @@ import '../../core/theme/tokens.dart';
 import '../common/app_background.dart';
 import '../common/motion.dart';
 import '../common/ui.dart';
+import '../common/number_stepper.dart';
 import '../../core/format/ar_num.dart';
 
 const Map<String, (String, String)> _slots = {
@@ -348,12 +349,11 @@ class _FoodSheet extends ConsumerStatefulWidget {
 class _FoodSheetState extends ConsumerState<_FoodSheet> {
   String _query = '';
   Food? _selected;
-  final _grams = TextEditingController(text: '100');
+  double _gramsValue = 100;
 
 
   @override
   void dispose() {
-    _grams.dispose();
     super.dispose();
   }
 
@@ -414,11 +414,15 @@ class _FoodSheetState extends ConsumerState<_FoodSheet> {
                       children: [
                         Expanded(child: Text(_selected!.name(isArabic), style: text.titleSmall)),
                         SizedBox(
-                          width: 90,
-                          child: TextField(
-                            controller: _grams,
-                            keyboardType: TextInputType.number,
-                            decoration: const InputDecoration(labelText: 'جرام'),
+                          width: 150,
+                          child: NumberStepper(
+                            label: 'الكمية',
+                            unit: 'جم',
+                            value: _gramsValue,
+                            step: 10,
+                            min: 10,
+                            max: 2000,
+                            onChanged: (v) => setState(() => _gramsValue = v),
                           ),
                         ),
                         const SizedBox(width: 8),
@@ -426,8 +430,7 @@ class _FoodSheetState extends ConsumerState<_FoodSheet> {
                           label: 'سجّل',
                           expand: false,
                           onPressed: () {
-                            final g = double.tryParse(_grams.text) ?? 100;
-                            Navigator.of(context).pop((_selected!.id, g));
+                            Navigator.of(context).pop((_selected!.id, _gramsValue));
                           },
                         ),
                       ],
@@ -447,7 +450,7 @@ class _FoodSheetState extends ConsumerState<_FoodSheet> {
                                   Padding(
                                     padding: const EdgeInsets.only(left: 6),
                                     child: GestureDetector(
-                                      onTap: () => setState(() => _grams.text = s.grams.toStringAsFixed(0)),
+                                      onTap: () => setState(() => _gramsValue = s.grams.toDouble()),
                                       child: Container(
                                         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                                         decoration: BoxDecoration(
@@ -504,7 +507,7 @@ class _FoodSheetState extends ConsumerState<_FoodSheet> {
                       ),
                       onTap: () => setState(() {
                         _selected = f;
-                        _grams.text = (f.servingGrams ?? 100).toStringAsFixed(0);
+                        _gramsValue = (f.servingGrams ?? 100).toDouble();
                       }),
                     );
                   },
