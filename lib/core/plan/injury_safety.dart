@@ -72,7 +72,23 @@ const Map<String, InjuryRule> injuryRules = {
   ),
 };
 
-InjuryRule? ruleForInjury(String? code) => code == null ? null : injuryRules[code];
+InjuryRule? ruleForInjury(String? code) => code == null ? null : (injuryRules[code] ?? _catalogOnly(code));
+
+/// The catalog's injuries that have no movement rule of their own still need a
+/// name to show, so the label comes from the catalog and the rule list is empty.
+InjuryRule? _catalogOnly(String code) {
+  final resolved = injuryCodeFor(code);
+  final labelAr = kInjuryLabelAr[resolved];
+  final labelEn = kInjuryLabelEn[resolved];
+  if (labelAr == null && labelEn == null) return null;
+  return InjuryRule(
+    code: resolved,
+    labelAr: labelAr ?? labelEn!,
+    labelEn: labelEn ?? labelAr!,
+    adviceAr: '',
+    adviceEn: '',
+  );
+}
 
 /// Every rule the answers picked, in a stable order.
 List<InjuryRule> rulesForInjuries(Iterable<String> codes) =>
@@ -126,7 +142,7 @@ bool blockedByInjuries(Exercise e, Iterable<String> injuries) {
 /// The injury that rules this exercise out, for the message shown to the user.
 InjuryRule? blockingRule(Exercise e, Iterable<String> injuries) {
   final catalog = injuriesAvoiding(e.slug, injuries);
-  if (catalog.isNotEmpty) return injuryRules[injuryCodeFor(catalog.first)];
+  if (catalog.isNotEmpty) return ruleForInjury(catalog.first);
   for (final rule in rulesForInjuries(injuries)) {
     if (rule.blocks(e)) return rule;
   }
@@ -139,7 +155,7 @@ InjuryRule? blockingRule(Exercise e, Iterable<String> injuries) {
 InjuryRule? blockingRuleForSlug(String slug, Iterable<String> injuries, {String? pattern}) {
   final lower = slug.toLowerCase();
   final catalog = injuriesAvoiding(lower, injuries);
-  if (catalog.isNotEmpty) return injuryRules[injuryCodeFor(catalog.first)];
+  if (catalog.isNotEmpty) return ruleForInjury(catalog.first);
   for (final rule in rulesForInjuries(injuries)) {
     for (final part in rule.slugParts) {
       if (lower.contains(part)) return rule;

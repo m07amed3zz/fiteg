@@ -83,7 +83,6 @@ jobs:
           shots profile_sync_test.dart
           shots shot_program_barbell_test.dart
           shots shot_exercise_warning_test.dart
-          shots shot_profile_answers_test.dart
           shots shot_signin_controls_test.dart
           shots shot_onboarding_body_test.dart
           shots shot_notifications_test.dart

@@ -74,8 +74,10 @@ void main() {
     expect(both.length, greaterThanOrEqualTo(back.length));
     expect(both.length, greaterThanOrEqualTo(shoulder.length));
     expect(both.length, lessThanOrEqualTo(back.length + shoulder.length));
-    expect(blockingRule(all.firstWhere((e) => e.slug == 'barbell_row'), const {'back', 'shoulder'})?.code, 'back');
-    expect(blockingRule(all.firstWhere((e) => e.slug == 'behind_neck_press'), const {'back', 'shoulder'})?.code, 'shoulder');
+    // The answers keep their old codes; the rule that answers names the
+    // catalog's own injury, which is the one the warning shows.
+    expect(blockingRule(all.firstWhere((e) => e.slug == 'barbell_row'), const {'back', 'shoulder'})?.code, 'low_back_strain');
+    expect(blockingRule(all.firstWhere((e) => e.slug == 'behind_neck_press'), const {'back', 'shoulder'})?.code, 'rotator_cuff');
   });
 
   test('the note names the injury and the count', () {
