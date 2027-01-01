@@ -81,7 +81,6 @@ jobs:
           shots program_cards_preview_test.dart
           shots shot_systems_chip_test.dart
           shots profile_sync_test.dart
-          shots profile_sheet_test.dart
           shots shot_injury_warning_test.dart
           shots shot_signin_controls_test.dart
           shots shot_onboarding_body_test.dart

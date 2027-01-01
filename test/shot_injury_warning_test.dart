@@ -10,6 +10,7 @@ import 'package:fiteg/core/db/dao/settings_dao.dart';
 import 'package:fiteg/core/models/models.dart';
 import 'package:fiteg/core/providers.dart';
 import 'package:fiteg/core/theme/app_theme.dart';
+import 'package:fiteg/features/account/profile_sheet.dart';
 import 'package:fiteg/features/common/app_background.dart';
 import 'package:fiteg/features/exercises/exercise_detail_screen.dart';
 import 'package:fiteg/features/programs/program_detail_screen.dart';
@@ -55,6 +56,7 @@ Future<void> _shot(
   String name, {
   required Future<Widget> Function(AppDatabase db) screen,
   List<String> injuries = const <String>[],
+  Future<void> Function()? beforeCapture,
 }) async {
   final dir = await Directory.systemTemp.createTemp('fiteg_shot');
   addTearDown(() => dir.delete(recursive: true));
@@ -114,6 +116,15 @@ Future<void> _shot(
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 200));
   }
+  if (beforeCapture != null) {
+    await beforeCapture();
+    // No pumpAndSettle here: the sheet's own animations never report idle in
+    // the harness, and a settle that never returns is a ten-minute timeout.
+    for (var i = 0; i < 6; i++) {
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 200)));
+      await tester.pump(const Duration(milliseconds: 200));
+    }
+  }
   await expectLater(find.byType(MaterialApp), matchesGoldenFile('shots/$name.png'));
   await tester.runAsync(db.close);
 }
@@ -139,10 +150,46 @@ void main() {
     });
   });
 
+  testWidgets('بياناتك shows every answer, the injury included', (tester) async {
+    await _shot(
+      tester,
+      'sheet_profile_answers',
+      injuries: const ['low_back_strain'],
+      screen: (db) async => const _SheetHost(),
+      beforeCapture: () async {
+        await tester.tap(find.text('افتح'));
+        await tester.pump(const Duration(milliseconds: 300));
+      },
+    );
+  });
+
   testWidgets('an exercise that conflicts carries the line', (tester) async {
     await _shot(tester, 'exercise_warned', injuries: const ['rotator_cuff'], screen: (db) async {
       await ProgramDao(db).ensureStarter();
       return const ExerciseDetailScreen(exerciseId: 'ex_dumbbell_shoulder_press');
     });
   });
+}
+
+/// Opens «بياناتك» the way the account screen does, so the capture is the real
+/// sheet and not a copy of it.
+class _SheetHost extends ConsumerWidget {
+  const _SheetHost();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    return Scaffold(
+      backgroundColor: const Color(0xFF0B0B0D),
+      body: Center(
+        child: TextButton(
+          onPressed: () => showProfileSheet(
+            context,
+            ref,
+            const Profile(gender: 'male', heightCm: 178, weightKg: 82, birthDate: null, activityLevel: 3, goal: 'bulk'),
+          ),
+          child: const Text('افتح'),
+        ),
+      ),
+    );
+  }
 }
