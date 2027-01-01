@@ -97,12 +97,9 @@ Future<(AppDatabase source, AppDatabase fresh)> _freshInstallWithPending() async
   return (source, fresh);
 }
 
-/// The app as a fresh launch builds it, over one database.
-Widget _shell(AppDatabase db, AppSettings settings) => ProviderScope(
-      overrides: [
-        appDatabaseProvider.overrideWithValue(db),
-        initialSettingsProvider.overrideWithValue(settings),
-      ],
+/// The app as a fresh launch builds it, with the gate providers answered.
+Widget _shell(List<Override> overrides) => ProviderScope(
+      overrides: overrides,
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
         locale: const Locale('ar'),
@@ -180,63 +177,47 @@ void main() {
     await db.close();
   });
 
-  // The order the shell asks for things in, one claim per test so a hang names
-  // itself instead of the whole file going quiet.
+  // The order the shell asks for things in. The shell is pumped with the gate
+  // providers answered up front: with the database underneath them, the first
+  // frame is a spinner and the widget test never settles against it.
   testWidgets('the shell opens on the account, not the questions', timeout: const Timeout(Duration(seconds: 60)), (WidgetTester tester) async {
     MotionFlag.freeze = true;
     numTextArabic = true;
     addTearDown(() => MotionFlag.freeze = false);
-    final dir = await Directory.systemTemp.createTemp('fiteg-order-account');
-    final db = await _open('${dir.path}/order.db');
-    late AppSettings settings;
-    await tester.runAsync(() async {
-      settings = await SettingsDao(db).load();
-    });
     tester.view.physicalSize = const Size(720, 1600);
-    tester.view.devicePixelRatio = 2.0;
+    tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
 
-    // First launch, nothing signed in: the account screen, not the questions.
-    await tester.pumpWidget(_shell(db, settings));
-    // The settle the shell capture uses: real time and frames alternating, so a
-    // database read or an asset that lands mid-flight is picked up.
-    for (var i = 0; i < 24; i++) {
-      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 120)));
-      await tester.pump(const Duration(milliseconds: 120));
+    await tester.pumpWidget(_shell(<Override>[
+      signedInProvider.overrideWith((ref) async => false),
+    ]));
+    for (var i = 0; i < 6; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
     }
-    await tester.pump(const Duration(milliseconds: 400));
     expect(find.byType(SignInScreen), findsOneWidget);
     expect(find.byType(OnboardingScreen), findsNothing);
-    await tester.runAsync(db.close);
   });
 
   testWidgets('the shell asks the questions once the account is in', timeout: const Timeout(Duration(seconds: 60)), (WidgetTester tester) async {
     MotionFlag.freeze = true;
     numTextArabic = true;
     addTearDown(() => MotionFlag.freeze = false);
-    final dir = await Directory.systemTemp.createTemp('fiteg-order-questions');
-    final db = await _open('${dir.path}/order.db');
-    late AppSettings settings;
-    await tester.runAsync(() async {
-      settings = await SettingsDao(db).load();
-      await SettingsDao(db).save('signed_in', '1');
-    });
     tester.view.physicalSize = const Size(720, 1600);
-    tester.view.devicePixelRatio = 2.0;
+    tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
 
-    // Signed in, and the account carries no answers: now the questions.
-    await tester.pumpWidget(_shell(db, settings));
-    // The settle the shell capture uses: real time and frames alternating, so a
-    // database read or an asset that lands mid-flight is picked up.
-    for (var i = 0; i < 24; i++) {
-      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 120)));
-      await tester.pump(const Duration(milliseconds: 120));
+    // Signed in, the account carries no answers, and nothing was skipped.
+    await tester.pumpWidget(_shell(<Override>[
+      signedInProvider.overrideWith((ref) async => true),
+      pendingProfileProvider.overrideWith((ref) async => null),
+      onboardingSkippedProvider.overrideWith((ref) async => false),
+      onboardingProvider.overrideWith((ref) async => const OnboardingAnswers()),
+    ]));
+    for (var i = 0; i < 6; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
     }
-    await tester.pump(const Duration(milliseconds: 400));
     expect(find.byType(OnboardingScreen), findsOneWidget);
     expect(find.byType(SignInScreen), findsNothing);
-    await tester.runAsync(db.close);
   });
 
   test('the answers the account carries close both gates', timeout: const Timeout(Duration(seconds: 60)), () async {

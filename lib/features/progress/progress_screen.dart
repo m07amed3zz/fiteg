@@ -220,31 +220,42 @@ class _WeeklyBars extends StatelessWidget {
                           ),
                         )
                       : Row(
-                          crossAxisAlignment: CrossAxisAlignment.end,
+                          // Stretch, so each bar's column is given a real height
+                          // to measure its bar against: a Column hands its
+                          // children no height at all, and a bar sized as a
+                          // fraction of nothing throws instead of drawing.
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
                             for (final d in days)
                               Expanded(
                                 child: Padding(
                                   padding: const EdgeInsets.symmetric(horizontal: 4),
-                                  child: Column(
-                                    mainAxisAlignment: MainAxisAlignment.end,
-                                    children: [
-                                      Text(
-                                        d.volume > 0 ? _short(d.volume) : '',
-                                        style: axis,
-                                        maxLines: 1,
-                                      ),
-                                      const SizedBox(height: 3),
-                                      FractionallySizedBox(
-                                        heightFactor: (d.volume / maxV).clamp(0.0, 1.0) * 0.86 + 0.02,
-                                        child: Container(
-                                          decoration: BoxDecoration(
-                                            color: Brand.amber,
-                                            borderRadius: BorderRadius.circular(6),
+                                  child: LayoutBuilder(
+                                    builder: (BuildContext context, BoxConstraints c) {
+                                      final double room = c.maxHeight.isFinite ? c.maxHeight : 0;
+                                      final double factor = (d.volume / maxV).clamp(0.0, 1.0) * 0.86 + 0.02;
+                                      final double bar = ((room - 20) * factor).clamp(2.0, room);
+                                      return Column(
+                                        mainAxisAlignment: MainAxisAlignment.end,
+                                        children: [
+                                          Text(
+                                            d.volume > 0 ? _short(d.volume) : '',
+                                            style: axis,
+                                            maxLines: 1,
                                           ),
-                                        ),
-                                      ),
-                                    ],
+                                          const SizedBox(height: 3),
+                                          SizedBox(
+                                            height: bar,
+                                            child: Container(
+                                              decoration: BoxDecoration(
+                                                color: Brand.amber,
+                                                borderRadius: BorderRadius.circular(6),
+                                              ),
+                                            ),
+                                          ),
+                                        ],
+                                      );
+                                    },
                                   ),
                                 ),
                               ),
