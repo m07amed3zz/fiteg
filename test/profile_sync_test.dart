@@ -35,10 +35,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
-/// A breadcrumb in the log. When this file hangs, the last line it printed
-/// names the step it hung on.
-void _mark(String step) => print('ORDER: $step');
-
 Future<void> _loadFonts() async {
   final FontLoader arabic = FontLoader('NotoSansArabic');
   for (final String weight in <String>['Regular', 'Medium', 'SemiBold', 'Bold']) {
@@ -100,6 +96,22 @@ Future<(AppDatabase source, AppDatabase fresh)> _freshInstallWithPending() async
   await SettingsDao(fresh).save('signed_in', '1');
   return (source, fresh);
 }
+
+/// The app as a fresh launch builds it, over one database.
+Widget _shell(AppDatabase db, AppSettings settings) => ProviderScope(
+      overrides: [
+        appDatabaseProvider.overrideWithValue(db),
+        initialSettingsProvider.overrideWithValue(settings),
+      ],
+      child: MaterialApp(
+        debugShowCheckedModeBanner: false,
+        locale: const Locale('ar'),
+        supportedLocales: L.supportedLocales,
+        localizationsDelegates: L.localizationsDelegates,
+        theme: AppTheme.dark(),
+        home: const AppShell(),
+      ),
+    );
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -168,11 +180,13 @@ void main() {
     await db.close();
   });
 
-  testWidgets('account first, then the questions', timeout: const Timeout(Duration(seconds: 90)), (WidgetTester tester) async {
+  // The order the shell asks for things in, one claim per test so a hang names
+  // itself instead of the whole file going quiet.
+  testWidgets('the shell opens on the account, not the questions', timeout: const Timeout(Duration(seconds: 60)), (WidgetTester tester) async {
     MotionFlag.freeze = true;
     numTextArabic = true;
     addTearDown(() => MotionFlag.freeze = false);
-    final dir = await Directory.systemTemp.createTemp('fiteg-order');
+    final dir = await Directory.systemTemp.createTemp('fiteg-order-account');
     final db = await _open('${dir.path}/order.db');
     late AppSettings settings;
     await tester.runAsync(() async {
@@ -182,75 +196,66 @@ void main() {
     tester.view.devicePixelRatio = 2.0;
     addTearDown(tester.view.reset);
 
-    Widget shell() => ProviderScope(
-          overrides: [
-            appDatabaseProvider.overrideWithValue(db),
-            initialSettingsProvider.overrideWithValue(settings),
-          ],
-          child: MaterialApp(
-            debugShowCheckedModeBanner: false,
-            locale: const Locale('ar'),
-            supportedLocales: L.supportedLocales,
-            localizationsDelegates: L.localizationsDelegates,
-            theme: AppTheme.dark(),
-            home: const AppShell(),
-          ),
-        );
-    _mark('settings loaded');
-
     // First launch, nothing signed in: the account screen, not the questions.
-    await tester.pumpWidget(shell());
+    await tester.pumpWidget(_shell(db, settings));
     await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 600)));
     await tester.pump();
-    _mark('signed-out gate pumped');
     expect(find.byType(SignInScreen), findsOneWidget);
     expect(find.byType(OnboardingScreen), findsNothing);
-    _mark('signed-out gate checked');
+    await tester.runAsync(db.close);
+  });
 
-    // Signed in but the account carries no answers: now the questions.
-    await tester.runAsync(() => SettingsDao(db).save('signed_in', '1'));
-    _mark('signed_in written');
-    await tester.pumpWidget(shell());
+  testWidgets('the shell asks the questions once the account is in', timeout: const Timeout(Duration(seconds: 60)), (WidgetTester tester) async {
+    MotionFlag.freeze = true;
+    numTextArabic = true;
+    addTearDown(() => MotionFlag.freeze = false);
+    final dir = await Directory.systemTemp.createTemp('fiteg-order-questions');
+    final db = await _open('${dir.path}/order.db');
+    late AppSettings settings;
+    await tester.runAsync(() async {
+      settings = await SettingsDao(db).load();
+      await SettingsDao(db).save('signed_in', '1');
+    });
+    tester.view.physicalSize = const Size(720, 1600);
+    tester.view.devicePixelRatio = 2.0;
+    addTearDown(tester.view.reset);
+
+    // Signed in, and the account carries no answers: now the questions.
+    await tester.pumpWidget(_shell(db, settings));
     await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 600)));
     await tester.pump();
-    _mark('questions gate pumped');
     expect(find.byType(OnboardingScreen), findsOneWidget);
     expect(find.byType(SignInScreen), findsNothing);
-    _mark('questions gate checked');
+    await tester.runAsync(db.close);
+  });
 
-    // Signed in with the answers restored: neither gate opens, so the shell
-    // goes on to the tabs. Checked on the state the gates read rather than by
-    // rendering the whole tab shell, which is what made this test crawl.
-    await tester.runAsync(() async {
-      await SettingsDao(db).save(kOnboardingKey, json.encode(kAnswered.toJson()));
-      await ProfileDao(db).save(Profile(
-        gender: 'male',
-        heightCm: 178,
-        weightKg: 82,
-        birthDate: DateTime(DateTime.now().year - 34, DateTime.now().month, DateTime.now().day),
-        activityLevel: 3,
-        goal: 'cut',
-      ));
-    });
-    _mark('answers written');
+  test('the answers the account carries close both gates', timeout: const Timeout(Duration(seconds: 60)), () async {
+    final dir = await Directory.systemTemp.createTemp('fiteg-order-answered');
+    final db = await _open('${dir.path}/order.db');
+    final settings = await SettingsDao(db).load();
+    await SettingsDao(db).save('signed_in', '1');
+    await SettingsDao(db).save(kOnboardingKey, json.encode(kAnswered.toJson()));
+    await ProfileDao(db).save(Profile(
+      gender: 'male',
+      heightCm: 178,
+      weightKg: 82,
+      birthDate: DateTime(DateTime.now().year - 34, DateTime.now().month, DateTime.now().day),
+      activityLevel: 3,
+      goal: 'cut',
+    ));
+
+    // Signed in with the answers: neither gate opens, so the shell goes on to
+    // the tabs. Checked on the state the gates read rather than by rendering
+    // the whole tab shell, which is what made this test crawl.
     final container = ProviderContainer(overrides: [
       appDatabaseProvider.overrideWithValue(db),
       initialSettingsProvider.overrideWithValue(settings),
     ]);
     addTearDown(container.dispose);
-    _mark('container made');
-    final signedIn = await tester.runAsync(() => container.read(signedInProvider.future));
-    _mark('signedIn read');
-    final answers = await tester.runAsync(() => container.read(onboardingProvider.future));
-    _mark('answers read');
-    final pending = await tester.runAsync(() => container.read(pendingProfileProvider.future));
-    _mark('pending read');
-    expect(signedIn, isTrue);
-    expect(answers!.completed, isTrue);
-    expect(pending, isNull);
-    _mark('state checked');
-    await tester.runAsync(db.close);
-    _mark('db closed');
+    expect(await container.read(signedInProvider.future), isTrue);
+    expect((await container.read(onboardingProvider.future)).completed, isTrue);
+    expect(await container.read(pendingProfileProvider.future), isNull);
+    await db.close();
   });
 
   testWidgets('restoring brings the answers back and clears the choice', timeout: const Timeout(Duration(seconds: 120)), (WidgetTester tester) async {
