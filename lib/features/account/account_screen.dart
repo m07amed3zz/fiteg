@@ -108,6 +108,7 @@ class AccountScreen extends ConsumerWidget {
                 onTap: () => Navigator.of(context).push(sharedAxisRoute(const SettingsScreen())),
               ),
             ),
+          ],
         ),
       ),
     );
