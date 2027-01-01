@@ -12,6 +12,8 @@ import '../common/motion.dart';
 import '../common/ui.dart';
 import 'program_detail_screen.dart';
 import 'program_favorites.dart';
+import 'program_photo_slider.dart';
+import 'program_photos.dart';
 import 'programs_favorites_screen.dart';
 
 /// The ready-made program library: the Arabic cards in one slider and the
@@ -427,6 +429,7 @@ class _LibraryCoverCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final cover = program.cover(arabic);
+    final photos = programPhotos(program.id);
     return GestureDetector(
       onTap: onOpen,
       child: Semantics(
@@ -447,7 +450,9 @@ class _LibraryCoverCard extends StatelessWidget {
               child: Stack(
                 fit: StackFit.expand,
                 children: [
-                  if (cover != null)
+                  if (photos.isNotEmpty)
+                    ProgramPhotoSlider(photos: photos, arabic: arabic)
+                  else if (cover != null)
                     Image.asset(cover, fit: BoxFit.cover)
                   else
                     ColoredBox(color: scheme.surfaceContainerHighest),
