@@ -47,6 +47,8 @@ jobs:
         run: |
           flutter test test/e3d_frames_test.dart
           python3 tools/make_thumbs.py
+      - name: Check that only the rows on screen play
+        run: flutter test test/live_rows_test.dart
       - name: Capture the screens
         # A screen that fails must not stop the ones after it.
         shell: bash {0}
