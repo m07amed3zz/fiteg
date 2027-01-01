@@ -15,6 +15,7 @@ class SyncStatus {
     this.lastSync,
     this.days = 0,
     this.message,
+    this.email,
   });
 
   final bool signedIn;
@@ -22,6 +23,8 @@ class SyncStatus {
   final DateTime? lastSync;
   final int days;
   final String? message;
+  /// The account this phone is linked to, restored from storage on start.
+  final String? email;
 
   SyncStatus copyWith({
     bool? signedIn,
@@ -29,6 +32,7 @@ class SyncStatus {
     DateTime? lastSync,
     int? days,
     String? message,
+    String? email,
     bool clearMessage = false,
   }) =>
       SyncStatus(
@@ -37,6 +41,7 @@ class SyncStatus {
         lastSync: lastSync ?? this.lastSync,
         days: days ?? this.days,
         message: clearMessage ? null : (message ?? this.message),
+        email: email ?? this.email,
       );
 }
 
@@ -55,6 +60,12 @@ class SyncController extends Notifier<SyncStatus> {
     return const SyncStatus();
   }
 
+  static const String kAccessToken = 'sync_access_token';
+  static const String kRefreshToken = 'sync_refresh_token';
+  static const String kExpiresAt = 'sync_expires_at';
+  static const String kUserId = 'sync_user_id';
+  static const String kEmail = 'sync_email';
+
   Future<void> _restore() async {
     try {
       final dao = SyncDao(ref.read(appDatabaseProvider));
@@ -65,6 +76,62 @@ class SyncController extends Notifier<SyncStatus> {
       }
     } catch (_) {
       // A cold database is not an error worth showing.
+    }
+    // The session belongs to the account, not to the run of the app: read it
+    // back so a restart does not look like a sign-out, and so the days keep
+    // backing up without asking Google again.
+    try {
+      final settings = ref.read(settingsDaoProvider);
+      final access = await settings.get(kAccessToken);
+      if (access == null || access.isEmpty) return;
+      final service = SyncService();
+      final stored = <String, String>{'access_token': access};
+      const storedKeys = <String, String>{
+        kRefreshToken: 'refresh_token',
+        kExpiresAt: 'expires_at',
+        kUserId: 'user_id',
+        kEmail: 'email',
+      };
+      for (final entry in storedKeys.entries) {
+        final value = await settings.get(entry.key);
+        if (value != null && value.isNotEmpty) stored[entry.value] = value;
+      }
+      service.adopt(stored);
+      if (service.isExpired) {
+        final ok = await service.refresh();
+        if (!ok) {
+          await _clearSession();
+          return;
+        }
+        await _saveSession(service);
+      }
+      _service = service;
+      state = state.copyWith(signedIn: true, email: service.email);
+    } catch (_) {
+      // A stored session that cannot be used is simply not shown.
+    }
+  }
+
+  Future<void> _saveSession(SyncService service) async {
+    final settings = ref.read(settingsDaoProvider);
+    final session = service.session;
+    for (final entry in session.entries) {
+      final key = switch (entry.key) {
+        'access_token' => kAccessToken,
+        'refresh_token' => kRefreshToken,
+        'expires_at' => kExpiresAt,
+        'user_id' => kUserId,
+        'email' => kEmail,
+        _ => null,
+      };
+      if (key != null) await settings.save(key, entry.value);
+    }
+  }
+
+  Future<void> _clearSession() async {
+    final settings = ref.read(settingsDaoProvider);
+    for (final key in <String>[kAccessToken, kRefreshToken, kExpiresAt, kUserId, kEmail]) {
+      await settings.save(key, '');
     }
   }
 
@@ -83,7 +150,8 @@ class SyncController extends Notifier<SyncStatus> {
       final SyncService service = SyncService();
       await service.signInWithGoogleIdToken(account.idToken);
       _service = service;
-      state = state.copyWith(signedIn: true);
+      await _saveSession(service);
+      state = state.copyWith(signedIn: true, email: service.email ?? account.email);
       await syncNow();
     } on GoogleAuthUnavailable {
       state = state.copyWith(busy: false, message: 'تسجيل الدخول بجوجل متاح على أندرويد فقط.');
@@ -111,7 +179,8 @@ class SyncController extends Notifier<SyncStatus> {
       final SyncService service = SyncService();
       await service.signInWithGoogleIdToken(idToken);
       _service = service;
-      state = state.copyWith(signedIn: true);
+      await _saveSession(service);
+      state = state.copyWith(signedIn: true, email: service.email);
       await syncNow(firstRun: true);
       return true;
     } on SyncException catch (e) {
@@ -168,6 +237,7 @@ class SyncController extends Notifier<SyncStatus> {
   Future<void> signOut() async {
     await GoogleAuth.signOut();
     _service?.signOut();
+    await _clearSession();
     state = const SyncStatus();
   }
 

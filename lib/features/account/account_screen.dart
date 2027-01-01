@@ -240,8 +240,13 @@ class _GoogleAccountCardState extends ConsumerState<_GoogleAccountCard> {
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
-    final signed = _account != null;
     final sync = ref.watch(syncControllerProvider);
+    // Signed in is the account's state, not this widget's: the session is read
+    // back from storage on start, so the card still names him after a restart.
+    final signed = sync.signedIn || _account != null;
+    final String signedName = _account != null
+        ? _account!.displayName.ifEmpty(_account!.email)
+        : (sync.email ?? '');
     return AppCard(
       padding: const EdgeInsets.all(Insets.l),
       child: Column(
@@ -256,8 +261,7 @@ class _GoogleAccountCardState extends ConsumerState<_GoogleAccountCard> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(signed ? _account!.displayName.ifEmpty(_account!.email) : 'حساب جوجل',
-                    style: text.titleSmall),
+                Text(signed ? signedName : 'حساب جوجل', style: text.titleSmall),
                 const SizedBox(height: 2),
                 Text(
                   signed

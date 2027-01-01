@@ -97,10 +97,69 @@ class SyncService {
   final http.Client _client;
 
   String? _accessToken;
+  String? _refreshToken;
+  DateTime? _expiresAt;
   String? _userId;
+  String? _email;
 
   bool get isSignedIn => _accessToken != null;
   String? get userId => _userId;
+  String? get email => _email;
+  DateTime? get expiresAt => _expiresAt;
+
+  /// The session as it should be stored: everything needed to come back to the
+  /// same account after the app is closed, without asking Google again.
+  Map<String, String> get session => {
+        if (_accessToken != null) 'access_token': _accessToken!,
+        if (_refreshToken != null) 'refresh_token': _refreshToken!,
+        if (_expiresAt != null) 'expires_at': '${_expiresAt!.millisecondsSinceEpoch}',
+        if (_userId != null) 'user_id': _userId!,
+        if (_email != null) 'email': _email!,
+      };
+
+  /// Comes back to a stored session without touching the network.
+  void adopt(Map<String, String> stored) {
+    _accessToken = stored['access_token'];
+    _refreshToken = stored['refresh_token'];
+    final at = int.tryParse(stored['expires_at'] ?? '');
+    _expiresAt = at == null ? null : DateTime.fromMillisecondsSinceEpoch(at);
+    _userId = stored['user_id'];
+    _email = stored['email'];
+  }
+
+  bool get isExpired => _expiresAt != null && DateTime.now().isAfter(_expiresAt!.subtract(const Duration(minutes: 1)));
+
+  /// Trades the refresh token for a fresh access token. Returns false when the
+  /// account will not take it back, which is the only case that signs him out.
+  Future<bool> refresh() async {
+    final token = _refreshToken;
+    if (token == null) return false;
+    final res = await _client.post(
+      Uri.parse('$kSupabaseUrl/auth/v1/token?grant_type=refresh_token'),
+      headers: {'apikey': kSupabaseAnonKey, 'Content-Type': 'application/json'},
+      body: jsonEncode({'refresh_token': token}),
+    );
+    if (res.statusCode != 200) {
+      signOut();
+      return false;
+    }
+    _readSession(jsonDecode(res.body) as Map<String, dynamic>);
+    return true;
+  }
+
+  void _readSession(Map<String, dynamic> body) {
+    _accessToken = body['access_token'] as String?;
+    _refreshToken = (body['refresh_token'] as String?) ?? _refreshToken;
+    final expiresIn = body['expires_in'];
+    if (expiresIn is num) {
+      _expiresAt = DateTime.now().add(Duration(seconds: expiresIn.toInt()));
+    }
+    final user = body['user'];
+    if (user is Map) {
+      _userId = user['id'] as String?;
+      _email = user['email'] as String?;
+    }
+  }
 
   Map<String, String> get _headers => {
         'apikey': kSupabaseAnonKey,
@@ -121,15 +180,15 @@ class SyncService {
     if (res.statusCode != 200) {
       throw SyncException(res.body, status: res.statusCode);
     }
-    final body = jsonDecode(res.body) as Map<String, dynamic>;
-    _accessToken = body['access_token'] as String?;
-    final user = body['user'];
-    _userId = user is Map ? user['id'] as String? : null;
+    _readSession(jsonDecode(res.body) as Map<String, dynamic>);
   }
 
   void signOut() {
     _accessToken = null;
+    _refreshToken = null;
+    _expiresAt = null;
     _userId = null;
+    _email = null;
   }
 
   /// Upserts documents. Conflicts resolve on updated_at, so an older copy never
