@@ -30,6 +30,17 @@ class _ProgramPhotoSliderState extends State<ProgramPhotoSlider> {
   /// finger pressed.
   int _direction = 1;
 
+  @override
+  void didUpdateWidget(ProgramPhotoSlider oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // The list can shrink under us — a card whose second language has no photo
+    // yet, or a rebuilt card with one picture — and an index left at 1 would
+    // read past the end of it. Snap back to the last photo that exists.
+    if (_index >= widget.photos.length) {
+      _index = widget.photos.isEmpty ? 0 : widget.photos.length - 1;
+    }
+  }
+
   void _go(int delta) {
     final count = widget.photos.length;
     if (count < 2) return;
@@ -46,6 +57,8 @@ class _ProgramPhotoSliderState extends State<ProgramPhotoSlider> {
     if (photos.isEmpty) return const SizedBox.shrink();
     final rtl = Directionality.of(context) == TextDirection.rtl;
     final multi = photos.length > 1;
+    // Belt and braces: build only ever reads a photo that is there.
+    final index = _index < photos.length ? _index : photos.length - 1;
     final duration = MotionFlag.freeze ? Duration.zero : const Duration(milliseconds: 320);
     return Stack(
       fit: StackFit.expand,
@@ -60,7 +73,7 @@ class _ProgramPhotoSliderState extends State<ProgramPhotoSlider> {
               children: [...previous, if (current != null) current],
             ),
             transitionBuilder: (child, animation) {
-              final incoming = (child.key as ValueKey<int>?)?.value == _index;
+              final incoming = (child.key as ValueKey<int>?)?.value == index;
               // The photo that leaves travels the other way, so the two cross
               // instead of chasing each other.
               final from = (rtl ? -1.0 : 1.0) * _direction * (incoming ? 1 : -1);
@@ -72,8 +85,8 @@ class _ProgramPhotoSliderState extends State<ProgramPhotoSlider> {
               );
             },
             child: Image.asset(
-              photos[_index],
-              key: ValueKey<int>(_index),
+              photos[index],
+              key: ValueKey<int>(index),
               fit: BoxFit.cover,
               gaplessPlayback: true,
             ),
