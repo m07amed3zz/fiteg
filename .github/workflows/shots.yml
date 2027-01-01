@@ -78,6 +78,7 @@ jobs:
           shots shot_signin_controls_test.dart
           shots shot_onboarding_body_test.dart
           shots shot_notifications_test.dart
+          shots shot_store_test.dart
           if ! flutter test test/water_reminder_test.dart; then
             echo "::error::test/water_reminder_test.dart failed"
             red=$((red + 1))
