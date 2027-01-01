@@ -256,7 +256,7 @@ class _ExerciseRow extends StatelessWidget {
               borderRadius: BorderRadius.circular(Radii.chip),
               border: Border.all(color: Colors.white.withValues(alpha: 0.10)),
             ),
-            child: LiveModelThumb(slug: exercise.slug, size: 44, playing: playing, radius: 6),
+            child: LiveModelThumb(slug: exercise.exerciseId.replaceFirst('ex_', ''), size: 44, playing: playing, radius: 6),
           ),
           const SizedBox(width: Insets.m),
           Expanded(
