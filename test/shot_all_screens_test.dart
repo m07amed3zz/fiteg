@@ -20,6 +20,8 @@ import 'package:fiteg/features/sessions/session_summary_screen.dart';
 import 'package:fiteg/core/db/dao/settings_dao.dart';
 import 'package:fiteg/core/models/models.dart';
 import 'package:fiteg/core/providers.dart';
+import 'package:fiteg/core/sync/sync_dao.dart';
+import 'package:fiteg/core/sync/sync_service.dart';
 import 'package:fiteg/core/theme/app_theme.dart';
 import 'package:fiteg/features/common/app_background.dart';
 import 'package:fiteg/l10n/app_localizations.dart';
@@ -61,6 +63,26 @@ void main() {
 
   final Map<String, Future<Widget> Function(AppDatabase)> screens = <String, Future<Widget> Function(AppDatabase)>{
     'account': (_) async => const AccountScreen(),
+    // What the profile looks like after the account's answers were restored on
+    // a fresh install: the document goes in the same way a pulled one does.
+    'profile_restored': (db) async {
+      final doc = SyncDoc(
+        entity: 'profile',
+        id: 'me',
+        data: <String, dynamic>{
+          'height_cm': 178,
+          'weight_kg': 82,
+          'gender': 'male',
+          'goal': 'cut',
+          'activity_level': 3,
+          'birth_date': DateTime(DateTime.now().year - 34, DateTime.now().month, DateTime.now().day).toIso8601String().split('T').first,
+          'onboarding': <String, dynamic>{'completed': true, 'heightCm': 178, 'weightKg': 82, 'age': 34, 'goal': 'cut'},
+        },
+        updatedAt: DateTime.now(),
+      );
+      await SyncDao(db).applyProfileDocs([doc]);
+      return const AccountScreen();
+    },
     'credits': (_) async => const CreditsScreen(),
     'muscle_groups': (_) async => const MuscleGroupsScreen(),
     'core': (_) async => const CoreScreen(),

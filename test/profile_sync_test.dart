@@ -234,65 +234,6 @@ void main() {
     await tester.runAsync(db.close);
   });
 
-  testWidgets('the profile shows the restored answers', timeout: const Timeout(Duration(seconds: 120)), (WidgetTester tester) async {
-    MotionFlag.freeze = true;
-    addTearDown(() => MotionFlag.freeze = false);
-    final dir = await Directory.systemTemp.createTemp('fiteg-shot');
-    final source = await _open('${dir.path}/source.db');
-    final fresh = await _open('${dir.path}/fresh.db');
-    late AppSettings settings;
-    await tester.runAsync(() async {
-      await SettingsDao(source).save(kOnboardingKey, json.encode(kAnswered.toJson()));
-      await ProfileDao(source).save(Profile(
-        gender: 'male',
-        heightCm: 178,
-        weightKg: 82,
-        birthDate: DateTime(DateTime.now().year - 34, DateTime.now().month, DateTime.now().day),
-        activityLevel: 3,
-        goal: 'cut',
-      ));
-      final SyncDoc? doc = await SyncDao(source).profileDoc();
-      await SyncDao(fresh).applyProfileDocs([doc!]);
-      settings = await SettingsDao(fresh).load();
-    });
-    tester.view.physicalSize = const Size(720, 1600);
-    tester.view.devicePixelRatio = 1.0;
-    addTearDown(tester.view.reset);
-
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: [
-          appDatabaseProvider.overrideWithValue(fresh),
-          initialSettingsProvider.overrideWithValue(settings),
-        ],
-        child: MaterialApp(
-          debugShowCheckedModeBanner: false,
-          locale: const Locale('ar'),
-          supportedLocales: L.supportedLocales,
-          localizationsDelegates: L.localizationsDelegates,
-          theme: AppTheme.dark(),
-          home: const AppBackground(scene: true, child: AccountScreen()),
-        ),
-      ),
-    );
-    await tester.runAsync(() async {
-      await precacheImage(
-        const AssetImage('assets/bg/hero.jpg'),
-        tester.element(find.byType(MaterialApp)),
-      );
-    });
-    await tester.pump();
-    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 1200)));
-    for (int i = 0; i < 12; i++) {
-      await tester.pump(const Duration(milliseconds: 120));
-      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 10)));
-    }
-    await tester.pump(const Duration(milliseconds: 300));
-    await expectLater(find.byType(MaterialApp), matchesGoldenFile('shots/profile_after_restore.png'));
-    await tester.runAsync(source.close);
-    await tester.runAsync(fresh.close);
-  });
-
   testWidgets('restoring brings the answers back and clears the choice', timeout: const Timeout(Duration(seconds: 120)), (WidgetTester tester) async {
     MotionFlag.freeze = true;
     addTearDown(() => MotionFlag.freeze = false);
