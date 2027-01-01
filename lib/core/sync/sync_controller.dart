@@ -97,11 +97,13 @@ class SyncController extends Notifier<SyncStatus> {
   }
 
   /// Same as [signInAndSync] but with a token the caller already obtained, so
-  /// the account screen does not ask Google twice.
-  Future<void> startWithToken(String idToken) async {
+  /// the account screen does not ask Google twice. Returns true only when the
+  /// cloud accepted the token: the caller must not treat a refused session as
+  /// a signed-in phone.
+  Future<bool> startWithToken(String idToken) async {
     if (!configured) {
       state = state.copyWith(message: 'المزامنة غير مهيّأة على هذا الإصدار.');
-      return;
+      return false;
     }
     state = state.copyWith(busy: true, clearMessage: true);
     try {
@@ -110,10 +112,13 @@ class SyncController extends Notifier<SyncStatus> {
       _service = service;
       state = state.copyWith(signedIn: true);
       await syncNow(firstRun: true);
+      return true;
     } on SyncException catch (e) {
       state = state.copyWith(busy: false, message: 'تعذّر الاتصال بالسحابة (${e.status ?? e.message}).');
+      return false;
     } catch (_) {
       state = state.copyWith(busy: false, message: 'تعذّرت المزامنة.');
+      return false;
     }
   }
 

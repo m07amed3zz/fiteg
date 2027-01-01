@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/auth/auth_messages.dart';
 import '../../core/auth/google_auth.dart';
 import '../../core/sync/sync_controller.dart';
 import '../../core/db/dao/profile_dao.dart';
@@ -172,11 +173,13 @@ class _GoogleAccountCardState extends ConsumerState<_GoogleAccountCard> {
       if (!mounted) return;
       setState(() => _account = account);
       // Signing in is only useful if the days get backed up, so do both here.
-      await ref.read(syncControllerProvider.notifier).startWithToken(account.idToken);
+      final ok = await ref.read(syncControllerProvider.notifier).startWithToken(account.idToken);
       if (!mounted) return;
       final sync = ref.read(syncControllerProvider);
       messenger.showSnackBar(SnackBar(
-        content: Text(sync.message ?? 'تم تسجيل الدخول: ${account.email}'),
+        content: Text(ok
+            ? (sync.message ?? 'تم تسجيل الدخول: ${account.email}')
+            : (sync.message ?? 'تم الدخول بجوجل، بس النسخ الاحتياطي ما اتظبطش.')),
       ));
     } on GoogleAuthUnavailable catch (e) {
       messenger.showSnackBar(SnackBar(
@@ -185,8 +188,9 @@ class _GoogleAccountCardState extends ConsumerState<_GoogleAccountCard> {
             : 'تسجيل الدخول بجوجل متاح على أندرويد فقط.'),
       ));
     } on GoogleAuthFailure catch (e) {
-      if (e.code != 'canceled') {
-        messenger.showSnackBar(SnackBar(content: Text('تعذّر تسجيل الدخول بحساب جوجل (${e.code}).')));
+      final message = signInFailureMessage(e, arabic: true);
+      if (message != null) {
+        messenger.showSnackBar(SnackBar(content: Text(message)));
       }
     } finally {
       if (mounted) setState(() => _busy = false);

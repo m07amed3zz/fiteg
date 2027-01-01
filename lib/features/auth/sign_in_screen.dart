@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/auth/auth_messages.dart';
 import '../../core/auth/google_auth.dart';
 import '../../core/motion_flag.dart';
 import '../../core/providers.dart';
@@ -51,23 +52,23 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
     });
     try {
       final account = await GoogleAuth.signIn();
-      await ref.read(syncControllerProvider.notifier).startWithToken(account.idToken);
+      // The account is only signed in when the cloud accepted the token. A
+      // refused session used to be swallowed here and the phone was marked
+      // signed in anyway, so a broken backup looked like a success.
+      final ok = await ref.read(syncControllerProvider.notifier).startWithToken(account.idToken);
+      if (!ok) {
+        if (!mounted) return;
+        final cloud = ref.read(syncControllerProvider).message;
+        setState(() => _error = cloud ??
+            (_arabic ? 'تعذّر تجهيز النسخ الاحتياطي. جرّب تاني.' : 'Could not set up the backup. Try again.'));
+        return;
+      }
       await ref.read(settingsDaoProvider).save('signed_in', '1');
       ref.invalidate(signedInProvider);
       if (mounted) widget.onSignedIn();
-    } on GoogleAuthUnavailable catch (e) {
+    } catch (e) {
       if (!mounted) return;
-      setState(() => _error = e.reason == 'client_id_missing'
-          ? (_arabic ? 'تسجيل الدخول بجوجل مش متظبط على الجهاز ده.' : 'Google sign-in is not set up on this device.')
-          : (_arabic ? 'تسجيل الدخول بجوجل متاح على أندرويد بس.' : 'Google sign-in works on Android only.'));
-    } on GoogleAuthFailure catch (e) {
-      if (!mounted) return;
-      setState(() => _error = e.code == 'canceled'
-          ? (_arabic ? 'الدخول اتلغى. جرّب تاني وقت ما تحب.' : 'Sign-in cancelled. Try again whenever you like.')
-          : (_arabic ? 'تعذّر تسجيل الدخول. جرّب تاني.' : 'Could not sign in. Try again.'));
-    } catch (_) {
-      if (!mounted) return;
-      setState(() => _error = _arabic ? 'مفيش اتصال بالإنترنت. جرّب تاني.' : 'No internet connection. Try again.');
+      setState(() => _error = signInFailureMessage(e, arabic: _arabic));
     } finally {
       if (mounted) setState(() => _busy = false);
     }

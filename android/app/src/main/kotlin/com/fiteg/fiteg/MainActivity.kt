@@ -84,7 +84,17 @@ class MainActivity : FlutterActivity() {
             } catch (e: GetCredentialCancellationException) {
                 result.error("canceled", "Sign-in canceled", null)
             } catch (e: GetCredentialException) {
-                result.error("credential_error", e.message ?: e.type, null)
+                // The type is the only thing that separates "no Google account on
+                // this phone" from "this build's certificate is not registered",
+                // and the screen used to show one line for both.
+                val type = e.type ?: ""
+                val code = when {
+                    type.contains("NoCredential", ignoreCase = true) -> "no_credentials"
+                    type.contains("ProviderConfiguration", ignoreCase = true) -> "provider_config"
+                    type.contains("Unsupported", ignoreCase = true) -> "unsupported"
+                    else -> "credential_error"
+                }
+                result.error(code, "${type}: ${e.message ?: ""}", null)
             } catch (e: Exception) {
                 result.error("error", e.message, null)
             }
