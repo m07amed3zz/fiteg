@@ -446,7 +446,11 @@ class _LibraryCoverCard extends StatelessWidget {
           child: ClipRRect(
             borderRadius: BorderRadius.circular(Radii.card),
             child: AspectRatio(
-              aspectRatio: 16 / 9,
+              // The user's photo cards are 4:5 and carry the program's name and
+              // day count inside the picture, so the card takes their shape
+              // instead of cropping them; a program still on its old cover
+              // artwork keeps the wide shape that artwork was drawn for.
+              aspectRatio: photos.isEmpty ? 16 / 9 : 4 / 5,
               child: Stack(
                 fit: StackFit.expand,
                 children: [

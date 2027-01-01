@@ -104,6 +104,7 @@ flutter:
     - assets/muscle_map/
     - assets/lottie/
     - assets/bg/
+    - assets/covers/photos/
   fonts:
     - family: NotoSansArabic
       fonts:
