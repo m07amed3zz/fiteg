@@ -166,7 +166,7 @@ class NotifPrefs {
     this.quiet = true,
     this.quietFrom = 23 * 60,
     this.quietTo = 7 * 60,
-    this.waterTime = 22 * 60,
+    this.waterTimes = const <int>[22 * 60],
   });
 
   final bool rest;
@@ -175,16 +175,20 @@ class NotifPrefs {
   final int quietFrom; // minutes since midnight
   final int quietTo;
 
-  /// When the water nudge goes out, in minutes since midnight.
-  final int waterTime;
+  /// The hours the water nudges go out on, in minutes since midnight. He can
+  /// pick several in a day, so this is a list and not one time.
+  final List<int> waterTimes;
 
-  NotifPrefs copyWith({bool? rest, bool? water, bool? quiet, int? quietFrom, int? quietTo, int? waterTime}) => NotifPrefs(
+  /// The first hour he picked, for the places with room for only one time.
+  int get waterTime => waterTimes.isEmpty ? 22 * 60 : waterTimes.first;
+
+  NotifPrefs copyWith({bool? rest, bool? water, bool? quiet, int? quietFrom, int? quietTo, List<int>? waterTimes}) => NotifPrefs(
         rest: rest ?? this.rest,
         water: water ?? this.water,
         quiet: quiet ?? this.quiet,
         quietFrom: quietFrom ?? this.quietFrom,
         quietTo: quietTo ?? this.quietTo,
-        waterTime: waterTime ?? this.waterTime,
+        waterTimes: waterTimes ?? this.waterTimes,
       );
 
   /// True when [minutes] (since midnight) falls inside the sleep window. The
@@ -207,6 +211,7 @@ class NotifPrefsNotifier extends AsyncNotifier<NotifPrefs> {
   static const String kFrom = 'notif_quiet_from';
   static const String kTo = 'notif_quiet_to';
   static const String kWaterTime = 'notif_water_time';
+  static const String kWaterTimes = 'notif_water_times';
 
   @override
   Future<NotifPrefs> build() async {
@@ -216,14 +221,28 @@ class NotifPrefsNotifier extends AsyncNotifier<NotifPrefs> {
     final quiet = await dao.get(kQuiet);
     final from = await dao.get(kFrom);
     final to = await dao.get(kTo);
+    final waterTimes = await dao.get(kWaterTimes);
     final waterTime = await dao.get(kWaterTime);
+    // A phone that saved one time before this change keeps it as the first of
+    // several, so nothing he already set is thrown away.
+    final picked = <int>[];
+    if (waterTimes != null) {
+      for (final part in waterTimes.split(',')) {
+        final m = int.tryParse(part.trim());
+        if (m != null) picked.add(m);
+      }
+    }
+    if (picked.isEmpty) {
+      final single = int.tryParse(waterTime ?? '');
+      if (single != null) picked.add(single);
+    }
     return NotifPrefs(
       rest: rest != '0',
       water: water == '1',
       quiet: quiet != '0',
       quietFrom: int.tryParse(from ?? '') ?? 23 * 60,
       quietTo: int.tryParse(to ?? '') ?? 7 * 60,
-      waterTime: int.tryParse(waterTime ?? '') ?? 22 * 60,
+      waterTimes: picked.isEmpty ? const <int>[22 * 60] : (picked..sort()),
     );
   }
 
@@ -234,6 +253,7 @@ class NotifPrefsNotifier extends AsyncNotifier<NotifPrefs> {
     await dao.save(kQuiet, next.quiet ? '1' : '0');
     await dao.save(kFrom, '${next.quietFrom}');
     await dao.save(kTo, '${next.quietTo}');
+    await dao.save(kWaterTimes, next.waterTimes.join(','));
     await dao.save(kWaterTime, '${next.waterTime}');
     state = AsyncData(next);
     await _applyWater(next);
@@ -245,17 +265,18 @@ class NotifPrefsNotifier extends AsyncNotifier<NotifPrefs> {
   Future<void> _applyWater(NotifPrefs prefs) async {
     final service = NotificationService.instance;
     try {
-    if (!prefs.water) {
-      await service.cancelWater();
-      return;
-    }
-    await service.scheduleWaterDaily(
-      prefs.waterTime,
-      title: 'المية ناقصة النهاردة',
-      body: 'لسه فاضل شرب مية قبل ما اليوم يخلص.',
-      quietFrom: prefs.quiet ? prefs.quietFrom : null,
-      quietTo: prefs.quiet ? prefs.quietTo : null,
+    await service.cancelWater();
+    if (!prefs.water) return;
+    for (final minutes in prefs.waterTimes) {
+      await service.scheduleWaterDaily(
+        minutes,
+        id: 1002 + ((minutes ~/ 60) % 24),
+        title: 'المية ناقصة النهاردة',
+        body: 'لسه فاضل شرب مية قبل ما اليوم يخلص.',
+        quietFrom: prefs.quiet ? prefs.quietFrom : null,
+        quietTo: prefs.quiet ? prefs.quietTo : null,
       );
+    }
     } catch (_) {
       // A phone that refuses notifications must not break the settings write.
     }
@@ -265,7 +286,20 @@ class NotifPrefsNotifier extends AsyncNotifier<NotifPrefs> {
 
   Future<void> setRest(bool on) => _write(_now.copyWith(rest: on));
   Future<void> setWater(bool on) => _write(_now.copyWith(water: on));
-  Future<void> setWaterTime(int minutes) => _write(_now.copyWith(waterTime: minutes));
+  /// Ticking an hour adds it to the day's nudges; unticking takes it out. The
+  /// last one stays, so the switch on never means nothing is scheduled.
+  Future<void> toggleWaterHour(int minutes) {
+    final now = _now.waterTimes;
+    final next = <int>[...now];
+    if (next.contains(minutes)) {
+      if (next.length == 1) return Future<void>.value();
+      next.remove(minutes);
+    } else {
+      next.add(minutes);
+    }
+    next.sort();
+    return _write(_now.copyWith(waterTimes: next));
+  }
   Future<void> setQuiet(bool on) => _write(_now.copyWith(quiet: on));
   Future<void> setQuietFrom(int minutes) => _write(_now.copyWith(quietFrom: minutes));
   Future<void> setQuietTo(int minutes) => _write(_now.copyWith(quietTo: minutes));

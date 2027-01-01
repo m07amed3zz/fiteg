@@ -109,6 +109,7 @@ class NotificationService {
     required String body,
     int? quietFrom,
     int? quietTo,
+    int id = _waterId,
   }) async {
     await init();
     if (quietFrom != null && quietTo != null && quietFrom != quietTo) {
@@ -120,14 +121,13 @@ class NotificationService {
         return null;
       }
     }
-    await cancelWater();
     final now = tz.TZDateTime.now(tz.local);
     var when = tz.TZDateTime(tz.local, now.year, now.month, now.day, minutes ~/ 60, minutes % 60);
     if (!when.isAfter(now)) when = when.add(const Duration(days: 1));
     scheduled.add((kind: 'water', when: when, title: title));
     if (dryRun) return when;
     await _plugin.zonedSchedule(
-      _waterId,
+      id,
       title,
       body,
       when,
@@ -148,9 +148,18 @@ class NotificationService {
     return when;
   }
 
-  Future<void> cancelWater() async {
+  /// Cancels the water nudges. Every hour he picked has its own id, so this
+  /// clears the whole day's set unless one id is named.
+  Future<void> cancelWater({int? id}) async {
     try {
-      if (!dryRun) await _plugin.cancel(_waterId);
+      if (dryRun) return;
+      if (id != null) {
+        await _plugin.cancel(id);
+        return;
+      }
+      for (var h = 0; h < 24; h++) {
+        await _plugin.cancel(_waterId + h);
+      }
     } catch (_) {}
   }
 

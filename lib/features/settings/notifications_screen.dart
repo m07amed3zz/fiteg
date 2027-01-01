@@ -11,8 +11,9 @@ import '../common/ui.dart';
 /// water nudge goes out, and the sleep window in which it must stay quiet.
 ///
 /// Every time on this screen is 12-hour with صباحاً / مساءً, nothing is typed:
-/// the water time is picked from two columns of empty buttons with the hour
-/// printed beside each one, and the sleep window is dragged on a 24-hour bar.
+/// both cards use the same two columns of hour buttons with the hour printed
+/// beside each one, the water card takes several hours a day, and the sleep
+/// card takes the hours he slept and turns them into the window.
 class NotificationsScreen extends ConsumerStatefulWidget {
   const NotificationsScreen({super.key});
 
@@ -23,9 +24,54 @@ class NotificationsScreen extends ConsumerStatefulWidget {
 class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
   bool _waterOpen = false;
 
+  /// The hours a window covers, so the grid can show them ticked. The window
+  /// wraps past midnight, and an empty window covers nothing.
+  static Set<int> _windowHours(int from, int to) {
+    final hours = <int>{};
+    if (from == to) return hours;
+    for (var h = 0; h < 24; h++) {
+      final m = h * 60;
+      final inside = from < to ? (m >= from && m < to) : (m >= from || m < to);
+      if (inside) hours.add(h);
+    }
+    return hours;
+  }
+
+  /// Ticking an hour he slept widens the window to take it in; unticking one
+  /// already inside pulls the nearer end past it. What gets stored is still the
+  /// one window the rest of the app reads, so the card keeps its function.
+  void _toggleSleepHour(NotifPrefsNotifier controller, NotifPrefs value, int hour) {
+    final from = value.quietFrom;
+    final to = value.quietTo;
+    final start = hour * 60;
+    final end = ((hour + 1) % 24) * 60;
+    if (from == to) {
+      controller.setQuietFrom(start);
+      controller.setQuietTo(end);
+      return;
+    }
+    if (_windowHours(from, to).contains(hour)) {
+      final fromSide = (start - from) % 1440;
+      final toSide = (to - start) % 1440;
+      if (fromSide <= toSide) {
+        controller.setQuietFrom(end);
+      } else {
+        controller.setQuietTo(start);
+      }
+      return;
+    }
+    // Outside the window: take the shorter way round to reach the hour.
+    final backToStart = (from - end) % 1440;
+    final forwardToEnd = (end - to) % 1440;
+    if (backToStart <= forwardToEnd) {
+      controller.setQuietFrom(start);
+    } else {
+      controller.setQuietTo(end);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
     final arabic = ref.watch(settingsProvider).locale == 'ar';
     final prefs = ref.watch(notifPrefsProvider);
@@ -68,8 +114,8 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                     icon: Icons.water_drop_outlined,
                     title: arabic ? 'تذكير المية آخر اليوم' : 'End-of-day water nudge',
                     subtitle: arabic
-                        ? 'إشعار الساعة ${clock(value.waterTime)}${value.quietAt(value.waterTime) ? ' · جوّه نافذة النوم' : ''}'
-                        : 'A notification at ${clock(value.waterTime)}${value.quietAt(value.waterTime) ? ' · inside the sleep window' : ''}',
+                        ? 'إشعارات الساعة ${value.waterTimes.map(clock).join(' · ')}${value.waterTimes.any(value.quietAt) ? ' · فيهم وقت جوّه نافذة النوم' : ''}'
+                        : 'Notifications at ${value.waterTimes.map(clock).join(' · ')}${value.waterTimes.any(value.quietAt) ? ' · one lands inside the sleep window' : ''}',
                     value: value.water,
                     onChanged: (on) {
                       setState(() => _waterOpen = on);
@@ -80,10 +126,14 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                   ),
                   if (value.water && _waterOpen) ...[
                     Divider(height: 1, indent: 64, color: scheme.outlineVariant),
-                    _WaterTimePicker(
+                    _HourGrid(
                       arabic: arabic,
-                      minutes: value.waterTime,
-                      onPick: controller.setWaterTime,
+                      title: arabic ? 'مواعيد التذكير' : 'Reminder hours',
+                      hint: arabic
+                          ? 'دوس على كل ساعة عايزه فيها · مفيش كتابة ولا كيبورد'
+                          : 'Tap every hour you want · no typing',
+                      hours: value.waterTimes.map((m) => (m ~/ 60) % 24).toSet(),
+                      onTap: (hour) => controller.toggleWaterHour(hour * 60),
                     ),
                   ],
                 ],
@@ -105,43 +155,17 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                   Divider(height: 1, indent: 64, color: scheme.outlineVariant),
                   Opacity(
                     opacity: value.quiet ? 1 : 0.45,
-                    child: Padding(
-                      padding: const EdgeInsets.fromLTRB(Insets.l, Insets.m, Insets.l, Insets.m),
-                      child: Column(
-                        children: [
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Text(arabic ? 'من' : 'From', style: text.titleSmall),
-                              _TimePill(text: clock(value.quietFrom)),
-                            ],
-                          ),
-                          const SizedBox(height: Insets.m),
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Text(arabic ? 'إلى' : 'To', style: text.titleSmall),
-                              _TimePill(text: clock(value.quietTo)),
-                            ],
-                          ),
-                          const SizedBox(height: Insets.l),
-                          _DayWindowBar(
-                            from: value.quietFrom,
-                            to: value.quietTo,
-                            enabled: value.quiet,
-                            arabic: arabic,
-                            onFrom: controller.setQuietFrom,
-                            onTo: controller.setQuietTo,
-                          ),
-                          const SizedBox(height: 6),
-                          Text(
-                            arabic
-                                ? 'اسحب طرفي النافذة · بتلف على اليوم لو «من» بعد «إلى»'
-                                : 'Drag either end · the window wraps past midnight',
-                            style: text.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
-                          ),
-                        ],
-                      ),
+                    child: _HourGrid(
+                      arabic: arabic,
+                      title: arabic ? 'ساعات النوم' : 'Hours slept',
+                      hint: arabic
+                          ? 'دوس على الساعات اللي نمتها · النافذة من أول ساعة لآخر ساعة'
+                          : 'Tap the hours you slept · the window runs from the first to the last',
+                      hours: _windowHours(value.quietFrom, value.quietTo),
+                      onTap: (hour) => _toggleSleepHour(controller, value, hour),
+                      footnote: arabic
+                          ? 'النافذة: من ${clock(value.quietFrom)} إلى ${clock(value.quietTo)}'
+                          : 'Window: ${clock(value.quietFrom)} → ${clock(value.quietTo)}',
                     ),
                   ),
                 ],
@@ -154,49 +178,39 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
   }
 }
 
-class _TimePill extends StatelessWidget {
-  const _TimePill({required this.text});
-  final String text;
+/// One grid for both cards: صباحاً on the right, مساءً on the left, twelve hours
+/// under each, and any number of them ticked. The hour is printed beside the
+/// button and the button itself only carries the choice.
+class _HourGrid extends StatelessWidget {
+  const _HourGrid({
+    required this.arabic,
+    required this.title,
+    required this.hint,
+    required this.hours,
+    required this.onTap,
+    this.footnote,
+  });
 
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: Insets.m, vertical: 6),
-      decoration: BoxDecoration(
-        color: scheme.primary.withValues(alpha: 0.16),
-        borderRadius: BorderRadius.circular(Radii.chip),
-        border: Border.all(color: scheme.primary.withValues(alpha: 0.45)),
-      ),
-      child: Text(text, style: Theme.of(context).textTheme.titleSmall?.copyWith(color: scheme.primary)),
-    );
-  }
-}
-
-/// The water time: صباحاً on the right, مساءً on the left, twelve buttons under
-/// each with the hour printed outside the button. The button itself is empty;
-/// its fill and border say which hour is chosen.
-class _WaterTimePicker extends StatelessWidget {
-  const _WaterTimePicker({required this.arabic, required this.minutes, required this.onPick});
   final bool arabic;
-  final int minutes;
-  final ValueChanged<int> onPick;
+  final String title;
+  final String hint;
+
+  /// The ticked hours, as hours since midnight.
+  final Set<int> hours;
+  final ValueChanged<int> onTap;
+  final String? footnote;
 
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
-    final hour24 = minutes ~/ 60;
-    final isPm = hour24 >= 12;
-    var hour12 = hour24 % 12;
-    if (hour12 == 0) hour12 = 12;
 
     Widget column({required bool pm}) {
-      final title = pm ? (arabic ? 'مساءً' : 'PM') : (arabic ? 'صباحاً' : 'AM');
+      final label = pm ? (arabic ? 'مساءً' : 'PM') : (arabic ? 'صباحاً' : 'AM');
       return Expanded(
         child: Column(
           children: [
-            Text(title, style: text.labelMedium?.copyWith(color: scheme.primary, letterSpacing: 0)),
+            Text(label, style: text.labelMedium?.copyWith(color: scheme.primary, letterSpacing: 0)),
             const SizedBox(height: Insets.s),
             Wrap(
               spacing: 8,
@@ -206,9 +220,9 @@ class _WaterTimePicker extends StatelessWidget {
                 for (var h = 1; h <= 12; h++)
                   _HourCell(
                     hour: h,
-                    selected: isPm == pm && hour12 == h,
+                    selected: hours.contains((h % 12) + (pm ? 12 : 0)),
                     arabic: arabic,
-                    onTap: () => onPick(((h % 12) + (pm ? 12 : 0)) * 60),
+                    onTap: () => onTap((h % 12) + (pm ? 12 : 0)),
                   ),
               ],
             ),
@@ -222,12 +236,9 @@ class _WaterTimePicker extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(arabic ? 'وقت التذكير' : 'Reminder time', style: text.titleSmall),
+          Text(title, style: text.titleSmall),
           const SizedBox(height: 2),
-          Text(
-            arabic ? 'اختار الساعة بالضغط، مفيش كتابة ولا كيبورد' : 'Pick the hour by tapping, no typing',
-            style: text.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
-          ),
+          Text(hint, style: text.bodySmall?.copyWith(color: scheme.onSurfaceVariant)),
           const SizedBox(height: Insets.m),
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -239,6 +250,13 @@ class _WaterTimePicker extends StatelessWidget {
               column(pm: true),
             ],
           ),
+          if (footnote != null) ...[
+            const SizedBox(height: Insets.m),
+            Text(
+              footnote!,
+              style: text.bodySmall?.copyWith(color: scheme.primary, fontWeight: FontWeight.w600),
+            ),
+          ],
         ],
       ),
     );
@@ -293,170 +311,6 @@ class _HourCell extends StatelessWidget {
           ],
         ),
       ),
-    );
-  }
-}
-
-/// The sleep window on a 24-hour bar: two ends he drags, the window between
-/// them painted amber, and the wrap past midnight drawn as two pieces.
-class _DayWindowBar extends StatefulWidget {
-  const _DayWindowBar({
-    required this.from,
-    required this.to,
-    required this.enabled,
-    required this.arabic,
-    required this.onFrom,
-    required this.onTo,
-  });
-
-  final int from;
-  final int to;
-  final bool enabled;
-  final bool arabic;
-  final ValueChanged<int> onFrom;
-  final ValueChanged<int> onTo;
-
-  @override
-  State<_DayWindowBar> createState() => _DayWindowBarState();
-}
-
-class _DayWindowBarState extends State<_DayWindowBar> {
-  bool _draggingFrom = true;
-
-  int _minutesAt(double dx, double width) {
-    final ratio = (dx / width).clamp(0.0, 1.0);
-    return (ratio * 1440).round();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final text = Theme.of(context).textTheme;
-    final fromF = widget.from / 1440;
-    final toF = widget.to / 1440;
-    final wraps = widget.to <= widget.from;
-
-    String label(int minutes) {
-      final h24 = (minutes ~/ 60) % 24;
-      final h12 = h24 % 12 == 0 ? 12 : h24 % 12;
-      final suffix = h24 >= 12 ? (widget.arabic ? 'م' : 'PM') : (widget.arabic ? 'ص' : 'AM');
-      final value = widget.arabic ? arDigits('$h12') : '$h12';
-      return '$value $suffix';
-    }
-
-    return LayoutBuilder(
-      builder: (context, box) {
-        final width = box.maxWidth;
-        return Column(
-          children: [
-            GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onHorizontalDragStart: (d) {
-                // The end nearer the finger is the one that moves.
-                final x = d.localPosition.dx;
-                final dFrom = (x - fromF * width).abs();
-                final dTo = (x - toF * width).abs();
-                _draggingFrom = dFrom <= dTo;
-              },
-              onHorizontalDragUpdate: widget.enabled
-                  ? (d) {
-                      final m = _minutesAt(d.localPosition.dx, width);
-                      if (_draggingFrom) {
-                        widget.onFrom(m);
-                      } else {
-                        widget.onTo(m);
-                      }
-                    }
-                  : null,
-              onTapDown: widget.enabled
-                  ? (d) {
-                      final m = _minutesAt(d.localPosition.dx, width);
-                      final dFrom = (d.localPosition.dx - fromF * width).abs();
-                      final dTo = (d.localPosition.dx - toF * width).abs();
-                      if (dFrom <= dTo) {
-                        widget.onFrom(m);
-                      } else {
-                        widget.onTo(m);
-                      }
-                    }
-                  : null,
-              child: SizedBox(
-                height: 44,
-                child: Stack(
-                  alignment: Alignment.centerLeft,
-                  children: [
-                    Container(
-                      height: 26,
-                      decoration: BoxDecoration(
-                        color: scheme.surfaceContainerHighest,
-                        borderRadius: BorderRadius.circular(Radii.pill),
-                        border: Border.all(color: scheme.outlineVariant),
-                      ),
-                    ),
-                    // The window itself, in one piece or two when it wraps.
-                    if (!wraps)
-                      Positioned(
-                        left: fromF * width,
-                        width: (toF - fromF) * width,
-                        child: _WindowSpan(color: scheme.primary),
-                      )
-                    else ...[
-                      Positioned(left: 0, width: toF * width, child: _WindowSpan(color: scheme.primary)),
-                      Positioned(left: fromF * width, width: (1 - fromF) * width, child: _WindowSpan(color: scheme.primary)),
-                    ],
-                    Positioned(left: (fromF * width) - 11, child: _Handle(color: scheme.primary, ink: scheme.surface)),
-                    Positioned(left: (toF * width) - 11, child: _Handle(color: scheme.primary, ink: scheme.surface)),
-                  ],
-                ),
-              ),
-            ),
-            const SizedBox(height: 4),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text('${widget.arabic ? '١٢' : '12'} ${widget.arabic ? 'ص' : 'AM'}', style: text.labelSmall),
-                Text('${widget.arabic ? '١٢' : '12'} ${widget.arabic ? 'م' : 'PM'}', style: text.labelSmall),
-              ],
-            ),
-            const SizedBox(height: 6),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(label(widget.from), style: text.titleSmall?.copyWith(color: scheme.primary)),
-                Text(label(widget.to), style: text.titleSmall?.copyWith(color: scheme.primary)),
-              ],
-            ),
-          ],
-        );
-      },
-    );
-  }
-}
-
-class _WindowSpan extends StatelessWidget {
-  const _WindowSpan({required this.color});
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      height: 26,
-      decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(Radii.pill)),
-    );
-  }
-}
-
-class _Handle extends StatelessWidget {
-  const _Handle({required this.color, required this.ink});
-  final Color color;
-  final Color ink;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: 22,
-      height: 22,
-      decoration: BoxDecoration(shape: BoxShape.circle, color: ink, border: Border.all(color: color, width: 3)),
     );
   }
 }
