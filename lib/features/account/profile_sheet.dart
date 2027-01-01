@@ -4,6 +4,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/db/dao/profile_dao.dart';
+import '../../core/plan/injury_catalog.dart';
 import '../../core/providers.dart';
 import '../../core/theme/tokens.dart';
 import '../common/ui.dart';
@@ -43,6 +44,14 @@ class _ProfileSheetState extends ConsumerState<_ProfileSheet> {
   /// again; the warnings follow whatever this holds.
   Set<String>? _injuries;
 
+  /// The rest of the answers the plan is chosen from. Shown here so every
+  /// question he answered is visible on this page and can be changed without
+  /// walking through the first-run screens again.
+  int? _days;
+  int? _level;
+  String? _equipment;
+  int? _minutes;
+
   static const _months = [
     'يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو',
     'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر',
@@ -79,7 +88,14 @@ class _ProfileSheetState extends ConsumerState<_ProfileSheet> {
       goal: _goal,
     );
     await ref.read(profileControllerProvider).save(profile);
-    await ref.read(onboardingInjuriesWriterProvider)(_injuries ?? const <String>{});
+    await ref.read(onboardingPatchWriterProvider)({
+      'goal': _goal,
+      'injuries': (_injuries ?? const <String>{}).toList()..sort(),
+      if (_days != null) 'daysPerWeek': _days,
+      if (_level != null) 'experience': _level,
+      if (_equipment != null) 'equipment': _equipment,
+      if (_minutes != null) 'sessionMinutes': _minutes,
+    });
     if (mounted) Navigator.of(context).pop();
   }
 
@@ -87,7 +103,12 @@ class _ProfileSheetState extends ConsumerState<_ProfileSheet> {
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
-    _injuries ??= {...?ref.watch(onboardingProvider).asData?.value.injuries};
+    final answers = ref.watch(onboardingProvider).asData?.value;
+    _injuries ??= {...?answers?.injuries};
+    _days ??= answers?.daysPerWeek;
+    _level ??= answers?.experience;
+    _equipment ??= answers?.equipment;
+    _minutes ??= answers?.sessionMinutes;
     final targets = computeTargets(widget.profile.copyWith(
       weightKg: _weight,
       heightCm: _height,
@@ -160,22 +181,71 @@ class _ProfileSheetState extends ConsumerState<_ProfileSheet> {
                 ],
               ),
               const SizedBox(height: Insets.l),
+              MicroLabel('أيام التمرين في الأسبوع'),
+              const SizedBox(height: 6),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  for (final entry in const {2: 'يومان', 3: '٣ أيام', 4: '٤ أيام', 5: '٥ أيام', 6: '٦ أيام'}.entries)
+                    _PickChip(label: entry.value, selected: _days == entry.key, onTap: () => setState(() => _days = entry.key)),
+                ],
+              ),
+              const SizedBox(height: Insets.l),
+              MicroLabel('المستوى'),
+              const SizedBox(height: 6),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  for (final entry in const {1: 'مبتدئ', 2: 'متوسط', 3: 'متقدم'}.entries)
+                    _PickChip(label: entry.value, selected: _level == entry.key, onTap: () => setState(() => _level = entry.key)),
+                ],
+              ),
+              const SizedBox(height: Insets.l),
+              MicroLabel('الأجهزة المتاحة'),
+              const SizedBox(height: 6),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  for (final entry in const {'gym': 'جيم كامل', 'barbell': 'بار ودمبل', 'home': 'بيت (دمبل ومطاط)', 'minimal': 'بسيط (وزن الجسم)'}.entries)
+                    _PickChip(label: entry.value, selected: _equipment == entry.key, onTap: () => setState(() => _equipment = entry.key)),
+                ],
+              ),
+              const SizedBox(height: Insets.l),
+              MicroLabel('مدة الجلسة'),
+              const SizedBox(height: 6),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  for (final entry in const {45: '٤٥ دقيقة', 60: 'ساعة', 75: '٧٥ دقيقة'}.entries)
+                    _PickChip(label: entry.value, selected: _minutes == entry.key, onTap: () => setState(() => _minutes = entry.key)),
+                ],
+              ),
+              const SizedBox(height: Insets.l),
               MicroLabel('إصابة أو ألم'),
               const SizedBox(height: 6),
-              Row(
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
                 children: [
-                  for (final entry in const {'back': 'أسفل الظهر', 'shoulder': 'الكتف', 'knee': 'الركبة'}.entries) ...[
+                  for (final (code, label, _) in kInjuryQuestion)
                     _PickChip(
-                      label: entry.value,
-                      selected: (_injuries ?? const <String>{}).contains(entry.key),
+                      label: label,
+                      selected: (_injuries ?? const <String>{}).any((c) => c == code || kLegacyInjuryCodes[c] == code),
                       onTap: () => setState(() {
                         final next = {...(_injuries ?? const <String>{})};
-                        if (!next.remove(entry.key)) next.add(entry.key);
+                        final hit = next.firstWhere((c) => c == code || kLegacyInjuryCodes[c] == code, orElse: () => '');
+                        if (hit.isEmpty) {
+                          next.add(code);
+                        } else {
+                          next.remove(hit);
+                        }
                         _injuries = next;
                       }),
                     ),
-                    if (entry.key != 'knee') const SizedBox(width: 8),
-                  ],
                 ],
               ),
               const SizedBox(height: 4),

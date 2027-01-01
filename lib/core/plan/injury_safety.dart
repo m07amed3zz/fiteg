@@ -1,4 +1,5 @@
 import '../models/models.dart';
+import 'injury_catalog.dart';
 
 /// One injury and the movements the plan keeps away from.
 class InjuryRule {
@@ -77,8 +78,45 @@ InjuryRule? ruleForInjury(String? code) => code == null ? null : injuryRules[cod
 List<InjuryRule> rulesForInjuries(Iterable<String> codes) =>
     [for (final code in injuryRules.keys) if (codes.contains(code)) injuryRules[code]!];
 
-/// True when this exercise is on the avoid list for any picked injury.
+/// The catalog slug for a stored answer: the three codes the questions used
+/// before the list widened map forward, and a slug answers as itself.
+String injuryCodeFor(String code) => kLegacyInjuryCodes[code] ?? code;
+
+/// The picked injuries whose curated avoid list holds this exercise.
+List<String> injuriesAvoiding(String slug, Iterable<String> injuries) {
+  final lower = slug.toLowerCase();
+  final hits = <String>[];
+  for (final raw in injuries) {
+    final code = injuryCodeFor(raw);
+    if ((kInjuryAvoid[code] ?? const <String>{}).contains(lower)) hits.add(code);
+  }
+  return hits;
+}
+
+/// The name of one injury, from the catalog, in the language asked for.
+String? injuryLabel(String code, bool arabic) {
+  final resolved = injuryCodeFor(code);
+  return arabic ? kInjuryLabelAr[resolved] : kInjuryLabelEn[resolved];
+}
+
+/// The line an exercise that conflicts with his injuries carries, or null.
+/// A warning only: nothing is hidden, removed or reordered because of it.
+String? injuryWarningAr(String slug, Iterable<String> injuries) {
+  final hits = injuriesAvoiding(slug, injuries);
+  if (hits.isEmpty) return null;
+  return '⚠️ خطر على إصابتك: ${hits.map((c) => kInjuryLabelAr[c] ?? c).join('، ')}';
+}
+
+String? injuryWarningEn(String slug, Iterable<String> injuries) {
+  final hits = injuriesAvoiding(slug, injuries);
+  if (hits.isEmpty) return null;
+  return '⚠️ Risky for your injury: ${hits.map((c) => kInjuryLabelEn[c] ?? c).join(', ')}';
+}
+
+/// True when this exercise is on the avoid list for any picked injury: the
+/// curated catalog first, then the movement rules for the three older codes.
 bool blockedByInjuries(Exercise e, Iterable<String> injuries) {
+  if (injuriesAvoiding(e.slug, injuries).isNotEmpty) return true;
   for (final rule in rulesForInjuries(injuries)) {
     if (rule.blocks(e)) return true;
   }
@@ -87,6 +125,8 @@ bool blockedByInjuries(Exercise e, Iterable<String> injuries) {
 
 /// The injury that rules this exercise out, for the message shown to the user.
 InjuryRule? blockingRule(Exercise e, Iterable<String> injuries) {
+  final catalog = injuriesAvoiding(e.slug, injuries);
+  if (catalog.isNotEmpty) return injuryRules[injuryCodeFor(catalog.first)];
   for (final rule in rulesForInjuries(injuries)) {
     if (rule.blocks(e)) return rule;
   }
@@ -98,6 +138,8 @@ InjuryRule? blockingRule(Exercise e, Iterable<String> injuries) {
 /// [blockingRule], matched on the slug instead of a loaded Exercise.
 InjuryRule? blockingRuleForSlug(String slug, Iterable<String> injuries, {String? pattern}) {
   final lower = slug.toLowerCase();
+  final catalog = injuriesAvoiding(lower, injuries);
+  if (catalog.isNotEmpty) return injuryRules[injuryCodeFor(catalog.first)];
   for (final rule in rulesForInjuries(injuries)) {
     for (final part in rule.slugParts) {
       if (lower.contains(part)) return rule;
@@ -109,19 +151,25 @@ InjuryRule? blockingRuleForSlug(String slug, Iterable<String> injuries, {String?
 
 /// One line for the plan card, or null when there is nothing to say.
 String? injuryNoteAr(Iterable<String> injuries, {int blockedCount = 0}) {
-  final rules = rulesForInjuries(injuries);
-  if (rules.isEmpty) return null;
-  final labels = rules.map((r) => r.labelAr).join('، ');
-  final base = 'إصاباتك: $labels. ${rules.map((r) => r.adviceAr).join(' ')}';
+  final codes = [for (final c in injuries) injuryCodeFor(c)];
+  if (codes.isEmpty) return null;
+  final labels = codes.map((c) => kInjuryLabelAr[c] ?? c).join('، ');
+  final advice = [
+    for (final rule in rulesForInjuries(injuries)) rule.adviceAr,
+  ].join(' ');
+  final base = 'إصاباتك: $labels. ${advice.isEmpty ? 'بنبعد عن التمارين اللي بتزودها، والعلامة ⚠️ بتظهر على كل تمرين بيتعارض معاها.' : advice}';
   if (blockedCount <= 0) return base;
-  return '$base استُثني $blockedCount تمرينًا.';
+  return '$base $blockedCount تمرينًا عليها العلامة.';
 }
 
 String? injuryNoteEn(Iterable<String> injuries, {int blockedCount = 0}) {
-  final rules = rulesForInjuries(injuries);
-  if (rules.isEmpty) return null;
-  final labels = rules.map((r) => r.labelEn.toLowerCase()).join(', ');
-  final base = 'Injuries: $labels. ${rules.map((r) => r.adviceEn).join(' ')}';
+  final codes = [for (final c in injuries) injuryCodeFor(c)];
+  if (codes.isEmpty) return null;
+  final labels = codes.map((c) => (kInjuryLabelEn[c] ?? c).toLowerCase()).join(', ');
+  final advice = [
+    for (final rule in rulesForInjuries(injuries)) rule.adviceEn,
+  ].join(' ');
+  final base = 'Injuries: $labels. ${advice.isEmpty ? 'We keep the movements that load them out, and every exercise that conflicts carries a ⚠️ line.' : advice}';
   if (blockedCount <= 0) return base;
-  return '$base $blockedCount exercises removed.';
+  return '$base $blockedCount exercises are flagged.';
 }

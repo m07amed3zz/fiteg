@@ -67,40 +67,36 @@ class _ExercisePickerScreenState extends ConsumerState<ExercisePickerScreen> {
                 separatorBuilder: (_, _) => const SizedBox(height: 8),
                 itemBuilder: (context, i) {
                   final Exercise e = list[i];
-                  final blocked = blockedByInjuries(e, injuries);
+                  final warning = isArabic ? injuryWarningAr(e.slug, injuries) : injuryWarningEn(e.slug, injuries);
                   return AppCard(
                     padding: const EdgeInsets.symmetric(horizontal: Insets.l, vertical: Insets.m),
-                    onTap: () {
-                      if (blocked) {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                            content: Text(isArabic
-                                ? 'التمرين ده مش مناسب لإصابة ${blockingRule(e, injuries)!.labelAr}.'
-                                : 'Not recommended with a ${blockingRule(e, injuries)!.labelEn.toLowerCase()} injury.'),
-                          ),
-                        );
-                        return;
-                      }
-                      Navigator.of(context).pop(e.id);
-                    },
+                    onTap: () => Navigator.of(context).pop(e.id),
                     child: Row(
                       children: [
                         Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(
-                                e.name(isArabic),
-                                style: text.titleSmall?.copyWith(
-                                  color: blocked ? Theme.of(context).colorScheme.onSurfaceVariant : null,
-                                ),
-                              ),
+                              Text(e.name(isArabic), style: text.titleSmall),
                               Text(e.name(!isArabic), style: text.bodySmall),
+                              // A warning, never a block: the row still adds
+                              // the exercise when he taps it.
+                              if (warning != null)
+                                Padding(
+                                  padding: const EdgeInsets.only(top: 4),
+                                  child: Text(
+                                    warning,
+                                    style: text.bodySmall?.copyWith(
+                                      color: const Color(0xFFFFB020),
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                ),
                             ],
                           ),
                         ),
-                        if (blocked)
-                          Icon(LucideIcons.shieldAlert, size: 18, color: Theme.of(context).colorScheme.tertiary)
+                        if (warning != null)
+                          const Icon(LucideIcons.shieldAlert, size: 18, color: Color(0xFFFFB020))
                         else
                           const Icon(LucideIcons.plus, size: 18),
                       ],

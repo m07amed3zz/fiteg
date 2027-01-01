@@ -11,7 +11,7 @@ void main() {
 
   test('every injury has both lists, real slugs, no overlap', () {
     final list = (injuries['injuries'] as List).cast<Map<String, dynamic>>();
-    expect(list.length, 14);
+    expect(list.length, 19);
     for (final i in list) {
       final suitable = (i['suitable'] as List).cast<String>();
       final avoid = (i['avoid'] as List).cast<String>();

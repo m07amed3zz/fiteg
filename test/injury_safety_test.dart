@@ -54,7 +54,7 @@ void main() {
     expect(slugs, contains('behind_neck_press'));
     expect(slugs, contains('upright_row'));
     expect(slugs.any((s) => s.contains('dip')), isTrue);
-    expect(slugs, isNot(contains('seated_cable_row')));
+    expect(slugs, isNot(contains('barbell_bench_press')));
   });
 
   test('a knee injury blocks jumps, lunges and knee extension', () {

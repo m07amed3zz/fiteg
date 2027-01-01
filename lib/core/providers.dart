@@ -46,6 +46,33 @@ final onboardingProvider = FutureProvider<OnboardingAnswers>((ref) async {
   }
 });
 
+/// Writes any part of the questionnaire answers he changes after the first
+/// run, so the plan and the warnings follow it without asking again.
+final onboardingPatchWriterProvider = Provider<Future<void> Function(Map<String, Object?>)>((ref) {
+  return (patch) async {
+    final db = ref.watch(appDatabaseProvider);
+    final rows = await db.db.query('app_settings', where: 'key = ?', whereArgs: ['onboarding'], limit: 1);
+    Map<String, Object?> answers = <String, Object?>{};
+    if (rows.isNotEmpty) {
+      try {
+        final raw = rows.first['value'] as String?;
+        if (raw != null && raw.isNotEmpty) {
+          answers = Map<String, Object?>.from(jsonDecode(raw) as Map);
+        }
+      } catch (_) {
+        // An unreadable sheet is replaced rather than failing the save.
+      }
+    }
+    answers.addAll(patch);
+    await db.db.insert(
+      'app_settings',
+      {'key': 'onboarding', 'value': jsonEncode(answers), 'updated_at': DateTime.now().millisecondsSinceEpoch},
+      conflictAlgorithm: ConflictAlgorithm.replace,
+    );
+    ref.invalidate(onboardingProvider);
+  };
+});
+
 /// Writes the injuries he keeps in the questionnaire answers, so the plan and
 /// the warnings follow it without asking the first-run questions again.
 final onboardingInjuriesWriterProvider = Provider<Future<void> Function(Set<String>)>((ref) {

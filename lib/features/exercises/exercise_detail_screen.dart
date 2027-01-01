@@ -98,19 +98,20 @@ class ExerciseDetailScreen extends ConsumerWidget {
                     if (e.mechanic != null) _Pill(label: e.mechanic == 'compound' ? (isArabic ? 'مركب' : 'Compound') : (isArabic ? 'عزل' : 'Isolation')),
                   ],
                 ),
-                if (blockedByInjuries(e, ref.watch(onboardingProvider).asData?.value.injuries ?? const <String>{})) ...[
+                if ((isArabic
+                        ? injuryWarningAr(e.slug, ref.watch(onboardingProvider).asData?.value.injuries ?? const <String>{})
+                        : injuryWarningEn(e.slug, ref.watch(onboardingProvider).asData?.value.injuries ?? const <String>{}))
+                    case final warning?) ...[
                   const SizedBox(height: Insets.m),
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Icon(LucideIcons.shieldAlert, size: 16, color: scheme.tertiary),
+                      Icon(LucideIcons.shieldAlert, size: 16, color: const Color(0xFFFFB020)),
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
-                          isArabic
-                              ? 'غير مناسب لإصابتك (${blockingRule(e, ref.watch(onboardingProvider).asData?.value.injuries ?? const <String>{})!.labelAr}).'
-                              : 'Not recommended for your injury.',
-                          style: text.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
+                          warning,
+                          style: text.bodySmall?.copyWith(color: const Color(0xFFFFB020), fontWeight: FontWeight.w600),
                         ),
                       ),
                     ],

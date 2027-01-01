@@ -313,7 +313,7 @@ class AppDatabase {
     }
   }
 
-  static const int _seedVersion = 30;
+  static const int _seedVersion = 31;
 
   /// The ready-made library: twelve systems, each with an Arabic and an
   /// English cover. Rows are updated in place by id so a session already

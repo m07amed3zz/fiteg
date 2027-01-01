@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/db/dao/profile_dao.dart';
 import '../../core/db/dao/settings_dao.dart';
 import '../../core/format/ar_num.dart';
+import '../../core/plan/injury_catalog.dart';
 import '../../core/plan/onboarding.dart';
 import '../../core/providers.dart';
 import '../../core/sync/sync_controller.dart';
@@ -182,6 +183,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                         (3, '٣ أيام', 'دفع / سحب / أرجل'),
                         (4, '٤ أيام', 'دفع / سحب / أرجل / علوي'),
                         (5, '٥ أيام', 'خمسة أيام كاملة'),
+                        (6, '٦ أيام', 'ستة أيام كاملة'),
                       ],
                       selected: _answers.daysPerWeek,
                       onPick: (v) => setState(() => _answers = _answers.copyWith(daysPerWeek: v as int)),
@@ -204,6 +206,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                       subtitle: 'نختار تمارين تناسب ما عندك.',
                       options: const [
                         ('gym', 'جيم كامل', 'أجهزة وبارات ودمبل'),
+                        ('barbell', 'بار ودمبل', 'بار ودمبل بدون أجهزة'),
                         ('home', 'بيت', 'دمبل ومطاط فقط'),
                         ('minimal', 'بسيط', 'وزن الجسم والمطاط'),
                       ],
@@ -214,11 +217,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                     _MultiQuestion(
                       title: 'هل عندك إصابة أو ألم؟',
                       subtitle: 'تقدر تعلّم أكثر من واحدة، ونتجنب تمارينها كلها.',
-                      options: const [
-                        ('back', 'أسفل الظهر', 'نتجنب الانحناء المحوري'),
-                        ('shoulder', 'الكتف', 'نتجنب الضغط فوق الرأس والغطس'),
-                        ('knee', 'الركبة', 'نتجنب القفز والطعنات والمد الكامل'),
-                      ],
+                      options: kInjuryQuestion,
                       noneLabel: 'لا يوجد',
                       noneHint: 'أتمرن بلا مشاكل',
                       selected: _answers.injuries,

@@ -199,7 +199,9 @@ class _ProgramDetailScreenState extends ConsumerState<ProgramDetailScreen> {
                               exercise: e,
                               index: j,
                               arabic: arabic,
-                              injury: blockingRuleForSlug(e.exerciseId.replaceFirst('ex_', ''), answers?.injuries ?? const <String>{}),
+                              injury: arabic
+                                  ? injuryWarningAr(e.exerciseId.replaceFirst('ex_', ''), answers?.injuries ?? const <String>{})
+                                  : injuryWarningEn(e.exerciseId.replaceFirst('ex_', ''), answers?.injuries ?? const <String>{}),
                             ),
                           ),
                         ),
@@ -225,7 +227,7 @@ class _ExerciseRow extends StatelessWidget {
 
   /// The injury this exercise conflicts with, when the answers name one. The
   /// row warns and nothing else: the program keeps its exercises.
-  final InjuryRule? injury;
+  final String? injury;
 
   /// False while the program list is scrolling.
   final bool playing;
@@ -304,14 +306,12 @@ class _ExerciseRow extends StatelessWidget {
                     ],
                   ),
                 ),
-                if (injury case final rule?) ...[
+                if (injury case final line?) ...[
                   const SizedBox(height: 4),
                   Padding(
                     padding: const EdgeInsetsDirectional.only(start: 18),
                     child: Text(
-                      arabic
-                          ? '⚠️ التمرين ده خطر على إصابتك: ${rule.labelAr}'
-                          : '⚠️ This exercise is risky for your ${rule.labelEn.toLowerCase()} injury',
+                      line,
                       style: text.bodySmall?.copyWith(color: const Color(0xFFFFB020), fontWeight: FontWeight.w600),
                     ),
                   ),
