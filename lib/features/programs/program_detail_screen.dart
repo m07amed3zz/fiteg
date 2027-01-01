@@ -1,16 +1,14 @@
 import 'dart:async';
-import 'dart:ui' show ImageFilter;
-
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/db/dao/program_dao.dart';
 import '../../core/format/ar_num.dart';
-import '../../core/motion_flag.dart';
 import '../../core/plan/injury_safety.dart';
 import '../../core/providers.dart';
 import '../../core/theme/tokens.dart';
+import '../common/app_background.dart';
 import '../common/motion.dart';
 import '../sessions/session_screen.dart';
 import '../exercises/exercise_detail_screen.dart';
@@ -81,11 +79,9 @@ class _ProgramDetailScreenState extends ConsumerState<ProgramDetailScreen> {
     ];
     final total = days.fold<int>(0, (sum, d) => sum + d.exercises.where((e) => _matches(e, query)).length);
 
-    return Stack(
-      fit: StackFit.expand,
-      children: [
-        const _SceneBackground(),
-        Scaffold(
+    return AppBackground(
+      scene: true,
+      child: Scaffold(
         backgroundColor: Colors.transparent,
         appBar: AppBar(backgroundColor: Colors.transparent),
         body: ListView.builder(
@@ -210,7 +206,6 @@ class _ProgramDetailScreenState extends ConsumerState<ProgramDetailScreen> {
           },
         ),
       ),
-      ],
     );
   }
 }
@@ -490,107 +485,6 @@ class _StaggeredRowState extends State<_StaggeredRow> with SingleTickerProviderS
 /// barbell — pushing in and drifting, then reversing on the same path, so the
 /// loop has no jump. Paused when the app is backgrounded, still under reduced
 /// motion.
-class _SceneBackground extends StatefulWidget {
-  const _SceneBackground();
-
-  static const String scene = 'assets/bg/program_scene.jpg';
-
-  @override
-  State<_SceneBackground> createState() => _SceneBackgroundState();
-}
-
-class _SceneBackgroundState extends State<_SceneBackground>
-    with SingleTickerProviderStateMixin, WidgetsBindingObserver {
-  late final AnimationController _drift =
-      AnimationController(vsync: this, duration: const Duration(seconds: 24))..repeat(reverse: true);
-  bool _visible = true;
-
-  @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addObserver(this);
-  }
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    final reduce = MotionFlag.freeze || (MediaQuery.maybeOf(context)?.disableAnimations ?? false);
-    if (reduce) {
-      _drift.stop();
-    } else if (_visible && !_drift.isAnimating) {
-      _drift.repeat(reverse: true);
-    }
-  }
-
-  @override
-  void didChangeAppLifecycleState(AppLifecycleState state) {
-    final visible = state == AppLifecycleState.resumed;
-    if (visible == _visible) return;
-    _visible = visible;
-    if (visible && !MotionFlag.freeze) {
-      _drift.repeat(reverse: true);
-    } else {
-      _drift.stop();
-    }
-  }
-
-  @override
-  void dispose() {
-    WidgetsBinding.instance.removeObserver(this);
-    _drift.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return ClipRect(
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          AnimatedBuilder(
-            animation: _drift,
-            builder: (context, child) {
-              final t = Curves.easeInOut.transform(_drift.value);
-              return Transform.scale(
-                // Slight overscan so the softened edges never show.
-                scale: 1.04 + 0.12 * t,
-                child: Transform.translate(offset: Offset(-12 + 24 * t, 8 - 16 * t), child: child),
-              );
-            },
-            // A light blur on the scene only: the gym stays recognisable
-            // (neon, rack, barbell) but the type over it reads cleanly. The
-            // glass rows and the text sit above this layer and stay sharp.
-            child: ImageFiltered(
-              imageFilter: ImageFilter.blur(sigmaX: 3, sigmaY: 3, tileMode: TileMode.clamp),
-              child: Image.asset(
-                _SceneBackground.scene,
-                fit: BoxFit.cover,
-                alignment: Alignment.center,
-                cacheWidth: 1200,
-              ),
-            ),
-          ),
-          // Light enough that the neon and the barbell read through it.
-          DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [
-                  Colors.black.withValues(alpha: 0.10),
-                  Colors.black.withValues(alpha: 0.26),
-                  Colors.black.withValues(alpha: 0.44),
-                ],
-                stops: const [0, 0.45, 1],
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
 class _DayBadge extends StatelessWidget {
   const _DayBadge({required this.index});
   final int index;

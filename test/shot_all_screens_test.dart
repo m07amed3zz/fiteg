@@ -119,7 +119,7 @@ void main() {
       // an empty gradient in the screenshot.
       await tester.runAsync(() async {
         await precacheImage(
-          const AssetImage('assets/bg/program_scene.jpg'),
+          const AssetImage(AppBackground.heroAsset),
           tester.element(find.byType(MaterialApp)),
         );
       });
