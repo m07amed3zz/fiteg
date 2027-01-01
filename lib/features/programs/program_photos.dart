@@ -24,6 +24,16 @@ class ProgramPhotos {
 /// cut away (1024 wide, about 1173 tall).
 const double kProgramCardAspect = 1024 / 1173;
 
+/// The one card picture for the language the app is in: the Arabic artwork in
+/// Arabic and the English artwork in English, never both. A card no longer
+/// carries its own language arrows; the language is the app's.
+String? programCardPhoto(String programId, bool arabic) {
+  final photos = kProgramPhotos[programId];
+  if (photos == null) return null;
+  final list = arabic ? photos.ar : photos.en;
+  return list.isEmpty ? null : list.first;
+}
+
 const Map<String, ProgramPhotos> kProgramPhotos = <String, ProgramPhotos>{
   'prog_ppl': ProgramPhotos(
     ar: ['assets/covers/photos/ppl_ar.jpg'],

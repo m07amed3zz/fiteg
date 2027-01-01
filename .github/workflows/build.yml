@@ -74,6 +74,7 @@ jobs:
           flutter test test/notif_prefs_test.dart
           flutter test test/sleep_night_test.dart
           flutter test test/program_rows_still_test.dart
+          flutter test test/program_cards_open_test.dart
 
       - name: Capture the 3D exercise screen (best effort)
         continue-on-error: true
