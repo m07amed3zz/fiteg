@@ -3,11 +3,25 @@
 //
 // The shots are the preview the user sees before the change ships, so they are
 // drawn from the real assets the app bundles, not from copies.
+import 'dart:io';
+
 import 'package:fiteg/features/programs/program_photo_slider.dart';
 import 'package:fiteg/features/programs/program_photos.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
+
+/// The arrows are Lucide glyphs; without their font they come out as empty
+/// boxes in the capture even though the app itself ships the font.
+Future<void> _fonts() async {
+  final lucide = File('${Platform.environment['HOME']}/.pub-cache/hosted/pub.dev/lucide_icons_flutter-4.0.5/assets/lucide.ttf');
+  if (lucide.existsSync()) {
+    final loader = FontLoader('packages/lucide_icons_flutter/Lucide');
+    loader.addFont(Future.value(ByteData.view(lucide.readAsBytesSync().buffer)));
+    await loader.load();
+  }
+}
 
 Widget _card(String id) => ClipRRect(
       borderRadius: BorderRadius.circular(18),
@@ -22,13 +36,15 @@ Widget _grid(List<String> ids) => MaterialApp(
       theme: ThemeData.dark(),
       home: Scaffold(
         backgroundColor: const Color(0xFF0B0A08),
-        body: Padding(
-          padding: const EdgeInsets.all(14),
-          child: Column(
-            children: [
-              for (var row = 0; row < 2; row++)
-                Expanded(
-                  child: Row(
+        body: Align(
+          alignment: Alignment.topCenter,
+          child: Padding(
+            padding: const EdgeInsets.all(12),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                for (var row = 0; row < 2; row++)
+                  Row(
                     children: [
                       for (var col = 0; col < 3; col++)
                         Expanded(
@@ -39,8 +55,8 @@ Widget _grid(List<String> ids) => MaterialApp(
                         ),
                     ],
                   ),
-                ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
@@ -76,9 +92,10 @@ Future<void> _precache(WidgetTester tester, List<String> ids) async {
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+  setUpAll(_fonts);
 
   testWidgets('the twelve cards, first half', (tester) async {
-    tester.view.physicalSize = const Size(1080, 1500);
+    tester.view.physicalSize = const Size(1080, 960);
     tester.view.devicePixelRatio = 2.0;
     addTearDown(tester.view.reset);
     final ids = kLibraryProgramIds.take(6).toList();
@@ -88,7 +105,7 @@ void main() {
   });
 
   testWidgets('the twelve cards, second half', (tester) async {
-    tester.view.physicalSize = const Size(1080, 1500);
+    tester.view.physicalSize = const Size(1080, 960);
     tester.view.devicePixelRatio = 2.0;
     addTearDown(tester.view.reset);
     final ids = kLibraryProgramIds.skip(6).toList();
@@ -98,7 +115,7 @@ void main() {
   });
 
   testWidgets('one card flips to its English artwork', (tester) async {
-    tester.view.physicalSize = const Size(1080, 1500);
+    tester.view.physicalSize = const Size(1080, 960);
     tester.view.devicePixelRatio = 2.0;
     addTearDown(tester.view.reset);
     const id = 'prog_wendler';
