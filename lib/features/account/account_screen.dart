@@ -253,7 +253,7 @@ class _GoogleAccountCardState extends ConsumerState<_GoogleAccountCard> {
                 const SizedBox(height: 2),
                 Text(
                   signed
-                      ? 'الدخول مفعّل على هذا الجهاز'
+                      ? 'متصل بحسابك، وسجلك بيتحفظ في السحابة'
                       : 'سجّل الدخول بحساب جوجل الموجود على جهازك، ليُحفظ سجلك في حسابك ويُستعاد على أي جهاز آخر.',
                   style: text.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
                 ),
