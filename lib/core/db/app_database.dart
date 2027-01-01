@@ -139,6 +139,24 @@ class AppDatabase {
     }
   }
 
+  /// Writes a seeded row without ever deleting the one already there.
+  ///
+  /// `INSERT OR REPLACE` is a delete followed by an insert, and the delete is
+  /// refused by any row of his that points at the seed (a program day's
+  /// exercise, a session's exercise, a diary entry's food) because those
+  /// foreign keys are ON DELETE RESTRICT. One refused delete rolled the whole
+  /// seed back, so an installed app never took a new program or a new food.
+  Future<void> _upsertSeed(Transaction txn, String table, Map<String, Object?> values) async {
+    final columns = values.keys.toList();
+    final placeholders = List<String>.filled(columns.length, '?').join(', ');
+    final updates = columns.where((c) => c != 'id').map((c) => '$c = excluded.$c').join(', ');
+    await txn.rawInsert(
+      'INSERT INTO $table (${columns.join(', ')}) VALUES ($placeholders) '
+      'ON CONFLICT(id) DO UPDATE SET $updates',
+      values.values.toList(),
+    );
+  }
+
   Future<void> _seedIfNeeded() async {
     final existing = Sqflite.firstIntValue(await db.rawQuery('SELECT COUNT(*) FROM exercises')) ?? 0;
     final currentVersion = int.tryParse(await _getSyncValue('seed_version') ?? '0') ?? 0;
@@ -169,7 +187,7 @@ class AppDatabase {
       }
       for (final x in exercises) {
         final slug = x['slug'] as String;
-        await txn.insert('exercises', {
+        await _upsertSeed(txn, 'exercises', {
           'id': 'ex_$slug',
           'slug': slug,
           'name_ar': x['ar'],
@@ -194,7 +212,7 @@ class AppDatabase {
           'media_attribution': x['media_credit'],
           'anim3d': x['anim3d'],
           'updated_at': DateTime.now().millisecondsSinceEpoch,
-        }, conflictAlgorithm: ConflictAlgorithm.replace);
+        });
         for (final s in (x['secondary'] as List<Object?>? ?? const [])) {
           await txn.insert('exercise_muscles', {
             'exercise_id': 'ex_$slug',
@@ -208,16 +226,24 @@ class AppDatabase {
       // curated data, so a new version replaces the old rows. Anything he
       // added himself (is_custom = 1) survives.
       final foodsRaw = json.decode(await rootBundle.loadString(_foodsAsset)) as Map<String, Object?>;
-      await txn.delete('foods', where: 'is_custom = 0');
+      // A seeded food his diary or a saved meal points at is updated in place,
+      // never removed: the foreign key on those rows is RESTRICT, and a refused
+      // delete would take the whole seed with it. Only a seeded food nothing
+      // points at is dropped.
+      await txn.rawDelete(
+        'DELETE FROM foods WHERE is_custom = 0 AND id NOT IN ('
+        'SELECT food_id FROM diary_entries WHERE food_id IS NOT NULL '
+        'UNION SELECT food_id FROM saved_meal_items)',
+      );
       await txn.delete('food_categories');
       final categories = (foodsRaw['categories'] as List<Object?>?)?.cast<Map<String, Object?>>() ?? const [];
       for (final c in categories) {
-        await txn.insert('food_categories', {
+        await _upsertSeed(txn, 'food_categories', {
           'id': c['id'],
           'name_ar': c['ar'],
           'name_en': c['en'],
           'sort': c['sort'] ?? 0,
-        }, conflictAlgorithm: ConflictAlgorithm.replace);
+        });
       }
       for (final f in (foodsRaw['foods'] as List<Object?>).cast<Map<String, Object?>>()) {
         // A duplicate of a row we already seed keeps its entry in the data file
@@ -227,7 +253,7 @@ class AppDatabase {
         final servings = (f['servings'] as List<Object?>?)?.cast<Map<String, Object?>>() ?? const [];
         final first = servings.isEmpty ? null : servings.first;
         final alt = (f['alt'] as List<Object?>?)?.cast<String>() ?? const <String>[];
-        await txn.insert('foods', {
+        await _upsertSeed(txn, 'foods', {
           'id': id,
           'slug': f['slug'],
           'name_ar': f['ar'],
@@ -246,7 +272,7 @@ class AppDatabase {
           'source': f['source'],
           'source_ref': f['ref'],
           'search_text': _normalize('${f['ar']} ${f['en']} ${alt.join(' ')}'),
-        }, conflictAlgorithm: ConflictAlgorithm.replace);
+        });
         for (var i = 0; i < servings.length; i++) {
           await txn.insert('food_servings', {
             'id': '${id}_s$i',

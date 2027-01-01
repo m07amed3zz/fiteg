@@ -78,6 +78,7 @@ jobs:
           flutter test test/injury_safety_test.dart
           flutter test test/injury_data_test.dart
           flutter test test/injury_catalog_test.dart
+          flutter test test/seed_upgrade_test.dart
 
       - name: Capture the 3D exercise screen (best effort)
         continue-on-error: true
