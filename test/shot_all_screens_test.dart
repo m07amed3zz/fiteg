@@ -89,6 +89,12 @@ void main() {
     'injury': (_) async => const InjuryScreen(slug: 'cervical_disc'),
     'exercise_detail': (_) async => const ExerciseDetailScreen(exerciseId: 'ex_lat_pulldown'),
     'program_detail': (db) async => ProgramDetailScreen(program: (await ProgramDao(db).programs()).first),
+    // A library program, not the starter one: this day used to show three
+    // rows with no model (machine shoulder press, chest-supported row, cable
+    // lateral raise) and every row now carries its own clip.
+    'program_day_filled': (db) async => ProgramDetailScreen(
+          program: (await ProgramDao(db).programs()).firstWhere((p) => p.id == 'prog_ul'),
+        ),
     'program_favorites': (_) async => const ProgramsFavoritesScreen(),
     'nutrition': (_) async => const NutritionScreen(),
     'photo_food': (_) async => PhotoFoodScreen(onPickManually: () {}, mealSlot: 'lunch', mealLabel: 'الغداء'),
