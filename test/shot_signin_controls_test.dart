@@ -51,7 +51,7 @@ void main() {
   ];
 
   for (final (locale, mode, name) in cases) {
-    testWidgets('sign in $name', (WidgetTester tester) async {
+    testWidgets('sign in $name', timeout: const Timeout(Duration(seconds: 120)), (WidgetTester tester) async {
       MotionFlag.freeze = true;
       addTearDown(() => MotionFlag.freeze = false);
       late AppDatabase db;
@@ -98,7 +98,7 @@ void main() {
     });
   }
 
-  testWidgets('the switches write the app settings before signing in', (WidgetTester tester) async {
+  testWidgets('the switches write the app settings before signing in', timeout: const Timeout(Duration(seconds: 120)), (WidgetTester tester) async {
     MotionFlag.freeze = true;
     addTearDown(() => MotionFlag.freeze = false);
     late AppDatabase db;

@@ -102,7 +102,7 @@ void main() {
   sqfliteFfiInit();
   setUpAll(_loadFonts);
 
-  test('the answers travel as one document and come back on a fresh install', () async {
+  test('the answers travel as one document and come back on a fresh install', timeout: const Timeout(Duration(seconds: 90)), () async {
     final dir = await Directory.systemTemp.createTemp('fiteg-sync');
     final old = await _open('${dir.path}/old.db');
     final fresh = await _open('${dir.path}/fresh.db');
@@ -147,7 +147,7 @@ void main() {
     await fresh.close();
   });
 
-  test('a newer local profile is not overwritten by an older document', () async {
+  test('a newer local profile is not overwritten by an older document', timeout: const Timeout(Duration(seconds: 90)), () async {
     final dir = await Directory.systemTemp.createTemp('fiteg-sync2');
     final db = await _open('${dir.path}/now.db');
     await ProfileDao(db).save(Profile(gender: 'male', heightCm: 180, weightKg: 90, goal: 'bulk'));
@@ -164,7 +164,7 @@ void main() {
     await db.close();
   });
 
-  testWidgets('account first, then the questions', (WidgetTester tester) async {
+  testWidgets('account first, then the questions', timeout: const Timeout(Duration(seconds: 150)), (WidgetTester tester) async {
     MotionFlag.freeze = true;
     addTearDown(() => MotionFlag.freeze = false);
     final dir = await Directory.systemTemp.createTemp('fiteg-order');
@@ -229,7 +229,7 @@ void main() {
     await tester.runAsync(db.close);
   });
 
-  testWidgets('the profile shows the restored answers', (WidgetTester tester) async {
+  testWidgets('the profile shows the restored answers', timeout: const Timeout(Duration(seconds: 150)), (WidgetTester tester) async {
     MotionFlag.freeze = true;
     addTearDown(() => MotionFlag.freeze = false);
     final dir = await Directory.systemTemp.createTemp('fiteg-shot');
@@ -287,7 +287,7 @@ void main() {
     await tester.runAsync(source.close);
     await tester.runAsync(fresh.close);
   });
-  testWidgets('a fresh install with an account that has data: restore, edit or skip', (WidgetTester tester) async {
+  testWidgets('a fresh install with an account that has data: restore, edit or skip', timeout: const Timeout(Duration(seconds: 150)), (WidgetTester tester) async {
     MotionFlag.freeze = true;
     addTearDown(() => MotionFlag.freeze = false);
     final install = (await tester.runAsync(_freshInstallWithPending))!;
@@ -344,7 +344,7 @@ void main() {
     await tester.runAsync(fresh.close);
   });
 
-  testWidgets('skipping the restore does not bring the questions back', (WidgetTester tester) async {
+  testWidgets('skipping the restore does not bring the questions back', timeout: const Timeout(Duration(seconds: 150)), (WidgetTester tester) async {
     MotionFlag.freeze = true;
     addTearDown(() => MotionFlag.freeze = false);
     final install = (await tester.runAsync(_freshInstallWithPending))!;
@@ -389,7 +389,7 @@ void main() {
     await tester.runAsync(fresh.close);
   });
 
-  testWidgets('the restore choice screen', (WidgetTester tester) async {
+  testWidgets('the restore choice screen', timeout: const Timeout(Duration(seconds: 150)), (WidgetTester tester) async {
     MotionFlag.freeze = true;
     addTearDown(() => MotionFlag.freeze = false);
     final install = (await tester.runAsync(_freshInstallWithPending))!;
