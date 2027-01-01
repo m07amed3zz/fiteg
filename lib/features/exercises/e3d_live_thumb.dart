@@ -108,10 +108,7 @@ class _LiveModelThumbState extends State<LiveModelThumb> {
   @override
   Widget build(BuildContext context) {
     final id = kE3dExerciseIds[widget.slug];
-    // The grid moves exactly like the exercise screen does: that screen plays
-    // its model whatever the phone's animation setting says, so the rows do
-    // too. Only a frozen capture (tests) keeps a row on its poster.
-    final reduce = MotionFlag.freeze;
+    final reduce = MotionFlag.freeze || (MediaQuery.maybeOf(context)?.disableAnimations ?? false);
     final poster = 'assets/media/e3d_thumbs/${widget.slug}.webp';
     final play = widget.playing && !reduce && _onScreen && !_scrolling;
     return ClipRRect(
