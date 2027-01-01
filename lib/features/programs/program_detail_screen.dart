@@ -12,7 +12,7 @@ import '../common/app_background.dart';
 import '../common/motion.dart';
 import '../sessions/session_screen.dart';
 import '../exercises/exercise_detail_screen.dart';
-import '../exercises/e3d_live_thumb.dart';
+import '../exercises/demo_db.dart';
 
 /// One program: its cover, what it is for, and every day with its exercises.
 /// The list carries a search field and muscle chips, and each row slides in
@@ -251,7 +251,7 @@ class _ExerciseRow extends StatelessWidget {
               borderRadius: BorderRadius.circular(Radii.chip),
               border: Border.all(color: Colors.white.withValues(alpha: 0.10)),
             ),
-            child: LiveModelThumb(slug: exercise.exerciseId.replaceFirst('ex_', ''), size: 44, playing: playing, radius: 6),
+            child: ExerciseStill(slug: exercise.exerciseId.replaceFirst('ex_', ''), size: 44, radius: 6),
           ),
           const SizedBox(width: Insets.m),
           Expanded(

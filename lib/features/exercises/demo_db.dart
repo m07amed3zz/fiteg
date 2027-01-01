@@ -31,7 +31,7 @@ class DemoFrame extends StatelessWidget {
       // One still frame per row, never a sequence: the library holds 114 rows
       // and a list that decodes frames for each of them is what made a flick
       // through it crawl. The exercise screen keeps the animation.
-      child: _ModelStill(slug: slug, size: size - 8, radius: Radii.chip - 5),
+      child: ExerciseStill(slug: slug, size: size - 8, radius: Radii.chip - 5),
     );
   }
 }
@@ -39,8 +39,12 @@ class DemoFrame extends StatelessWidget {
 /// The row's picture: the exercise's own model, one frame, sized for a
 /// thumbnail. Falls back to the animated poster and then to the placeholder
 /// tile, so a row is never empty.
-class _ModelStill extends StatelessWidget {
-  const _ModelStill({required this.slug, required this.size, required this.radius});
+///
+/// Every list that shows an exercise row uses this one widget, so the rule is
+/// the same in the library and inside a program day: one still, nothing
+/// playing.
+class ExerciseStill extends StatelessWidget {
+  const ExerciseStill({super.key, required this.slug, required this.size, required this.radius});
 
   final String slug;
   final double size;
