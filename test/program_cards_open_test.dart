@@ -10,6 +10,7 @@ import 'package:fiteg/core/providers.dart';
 import 'package:fiteg/core/theme/app_theme.dart';
 import 'package:fiteg/features/common/app_background.dart';
 import 'package:fiteg/features/programs/program_detail_screen.dart';
+import 'package:fiteg/features/programs/program_favorites.dart';
 import 'package:fiteg/features/programs/program_photos.dart';
 import 'package:fiteg/features/programs/programs_screen.dart';
 import 'package:fiteg/l10n/app_localizations.dart';
