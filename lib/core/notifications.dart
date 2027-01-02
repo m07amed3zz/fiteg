@@ -86,7 +86,7 @@ class NotificationService {
     if (dryRun) return true;
     try {
       final androidPlugin = _plugin.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
-      return await androidPlugin?.canScheduleExactAlarms() ?? false;
+      return await androidPlugin?.canScheduleExactNotifications() ?? false;
     } catch (_) {
       return false;
     }
@@ -95,8 +95,10 @@ class NotificationService {
   /// The exact mode when the system allows it, the best-effort one when it
   /// does not: an inexact alarm that arrives is better than a refused exact one
   /// that never does.
-  Future<AndroidScheduleMode> _mode() async =>
-      await canScheduleExact() ? AndroidScheduleMode.exactAllowWhileIdle : AndroidScheduleMode.inexactAllowWhileIdle;
+  Future<AndroidScheduleMode> _mode() async {
+    final bool exact = await canScheduleExact();
+    return exact ? AndroidScheduleMode.exactAllowWhileIdle : AndroidScheduleMode.inexactAllowWhileIdle;
+  }
 
   /// Schedules the rest-over alert. [quietFrom] and [quietTo] are minutes
   /// since midnight; when the alert would land inside the sleep window it is
@@ -208,7 +210,7 @@ class NotificationService {
     try {
       final androidPlugin = _plugin.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
       allowed = await androidPlugin?.areNotificationsEnabled() ?? false;
-      exact = await androidPlugin?.canScheduleExactAlarms() ?? false;
+      exact = await androidPlugin?.canScheduleExactNotifications() ?? false;
       final channels = await androidPlugin?.getNotificationChannels() ?? const <AndroidNotificationChannel>[];
       for (final channel in channels) {
         if (channel.id == _waterChannelId) importance = channel.importance.name;

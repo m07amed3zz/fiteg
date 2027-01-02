@@ -90,7 +90,7 @@ void main() {
   });
 
   ProviderContainer makeContainer() => ProviderContainer(
-        overrides: <Override>[appDatabaseProvider.overrideWithValue(db)],
+        overrides: [appDatabaseProvider.overrideWithValue(db)],
       );
 
   SyncDoc accountProfile({
