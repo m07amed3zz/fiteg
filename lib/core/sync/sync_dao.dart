@@ -341,6 +341,71 @@ class SyncDao {
     await _db.db.delete('sync_state', where: 'key = ?', whereArgs: [_pendingKey]);
   }
 
+  // ---- his settings: the switches, the reminder times, the sleep window
+
+  /// Keys that belong to this phone only: the session tokens and whether it
+  /// has signed in. Everything else he set is his, and travels with him.
+  static const Set<String> _deviceOnly = <String>{
+    'sync_access_token',
+    'sync_refresh_token',
+    'sync_expires_at',
+    'sync_user_id',
+    'sync_email',
+    'signed_in',
+  };
+
+  /// Every setting he changed, as one document. A phone that signs in on a new
+  /// device gets its switches and reminder times back instead of the defaults.
+  Future<SyncDoc?> settingsDoc() async {
+    final List<Map<String, Object?>> rows = await _db.db.query('app_settings');
+    final Map<String, dynamic> data = <String, dynamic>{};
+    int stamp = 0;
+    for (final Map<String, Object?> r in rows) {
+      final String? key = r['key'] as String?;
+      if (key == null || _deviceOnly.contains(key)) continue;
+      final String? value = r['value'] as String?;
+      if (value == null || value.isEmpty) continue;
+      data[key] = value;
+      final int at = (r['updated_at'] as num?)?.toInt() ?? 0;
+      if (at > stamp) stamp = at;
+    }
+    if (data.isEmpty) return null;
+    return SyncDoc(
+      entity: 'settings',
+      id: 'me',
+      data: data,
+      updatedAt: DateTime.fromMillisecondsSinceEpoch(stamp == 0 ? DateTime.now().millisecondsSinceEpoch : stamp),
+    );
+  }
+
+  /// Writes the account's settings onto this phone. [cloudWins] is the first
+  /// sign-in rule again: the account's switches are the ones that count, so a
+  /// fresh install comes back exactly as he left it.
+  Future<int> applySettingsDocs(List<SyncDoc> docs, {bool cloudWins = false}) async {
+    int kept = 0;
+    for (final SyncDoc doc in docs) {
+      if (doc.entity != 'settings') continue;
+      for (final MapEntry<String, dynamic> entry in doc.data.entries) {
+        if (_deviceOnly.contains(entry.key)) continue;
+        final List<Map<String, Object?>> existing =
+            await _db.db.query('app_settings', where: 'key = ?', whereArgs: <Object?>[entry.key], limit: 1);
+        final int? localAt = existing.isEmpty ? null : (existing.first['updated_at'] as num?)?.toInt();
+        if (!cloudWins && localAt != null && localAt > doc.updatedAt.millisecondsSinceEpoch) continue;
+        await _db.db.insert(
+          'app_settings',
+          <String, Object?>{
+            'key': entry.key,
+            'value': entry.value?.toString(),
+            'updated_at': doc.updatedAt.millisecondsSinceEpoch,
+          },
+          conflictAlgorithm: ConflictAlgorithm.replace,
+        );
+        kept++;
+      }
+    }
+    return kept;
+  }
+
   // ---- the fixed facts: the account's copy, and his choice when they differ
 
   /// The fixed facts as they travel in the profile document.

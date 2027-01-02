@@ -238,6 +238,13 @@ class SyncController extends Notifier<SyncStatus> {
   /// A restored profile changes what the shell shows and what it asks: the
   /// questionnaire answers decide whether the questions appear at all, and the
   /// profile card reads the body facts.
+  /// Settings that came from the account change what the app shows and when
+  /// the reminders fire, so both are re-read.
+  void _refreshSettings() {
+    ref.invalidate(settingsProvider);
+    ref.invalidate(notifPrefsProvider);
+  }
+
   void _refreshProfile() {
     ref.invalidate(onboardingProvider);
     ref.invalidate(profileProvider);
@@ -312,11 +319,18 @@ class SyncController extends Notifier<SyncStatus> {
         }
       }
 
+      // His switches and reminder times travel the same way: the account's
+      // copy is what a new phone comes back to, so the water times, the sleep
+      // window and the rest alert are there without setting them again.
+      final int settingsKept = await dao.applySettingsDocs(pulled, cloudWins: firstRun);
+      if (settingsKept > 0) _refreshSettings();
+
       // 2. This phone's own work, now that it agrees with the account.
       final List<SyncDoc> docs = await dao.dayDocs();
       final SyncDoc? profile = await dao.profileDoc();
+      final SyncDoc? settings = await dao.settingsDoc();
       final bool hasProfile = profile != null && profileWasSet(await profiles.load());
-      await service.push(<SyncDoc>[...docs, if (hasProfile) profile]);
+      await service.push(<SyncDoc>[...docs, if (hasProfile) profile, if (settings != null) settings]);
 
       final DateTime now = DateTime.now();
       await dao.setLastSync(now);
