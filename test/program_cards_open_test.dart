@@ -77,7 +77,7 @@ void main() {
 
     final pageView = tester.widget<PageView>(find.byType(PageView));
     final controller = pageView.controller!;
-    expect(kLibraryProgramIds.length, 12);
+    expect(kLibraryProgramIds.length, 15);
 
     for (var i = 0; i < kLibraryProgramIds.length; i++) {
       controller.jumpToPage(i);

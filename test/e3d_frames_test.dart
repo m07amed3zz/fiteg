@@ -99,5 +99,8 @@ void main() {
       print('FAIL $f');
     }
     expect(written + skipped, greaterThan(0));
+    // A clip that cannot be loaded or rendered is a missing model on a real
+    // row: the run goes red instead of carrying the count.
+    expect(failures, isEmpty, reason: failures.take(10).join('; '));
   }, timeout: const Timeout(Duration(minutes: 45)));
 }

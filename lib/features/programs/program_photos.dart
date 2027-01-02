@@ -35,6 +35,18 @@ String? programCardPhoto(String programId, bool arabic) {
 }
 
 const Map<String, ProgramPhotos> kProgramPhotos = <String, ProgramPhotos>{
+  'prog_home_fb': ProgramPhotos(
+    ar: ['assets/covers/photos/homefb_ar.jpg'],
+    en: ['assets/covers/photos/homefb_en.jpg'],
+  ),
+  'prog_home_ul': ProgramPhotos(
+    ar: ['assets/covers/photos/homeul_ar.jpg'],
+    en: ['assets/covers/photos/homeul_en.jpg'],
+  ),
+  'prog_band': ProgramPhotos(
+    ar: ['assets/covers/photos/band_ar.jpg'],
+    en: ['assets/covers/photos/band_en.jpg'],
+  ),
   'prog_ppl': ProgramPhotos(
     ar: ['assets/covers/photos/ppl_ar.jpg'],
     en: ['assets/covers/photos/ppl_en.jpg'],
@@ -103,4 +115,7 @@ const List<String> kLibraryProgramIds = <String>[
   'prog_ss',
   'prog_gvt',
   'prog_texas',
+  'prog_home_fb',
+  'prog_home_ul',
+  'prog_band',
 ];

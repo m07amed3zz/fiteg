@@ -48,6 +48,8 @@ jobs:
             --exercises "$(cat data/e3d_ids.txt)" \
             --sex male \
             --out assets/e3d
+      - name: Check every home program row has its clip in the bundle
+        run: FITEG_REQUIRE_CLIPS=1 flutter test test/home_program_clips_test.dart
       - name: Render the pictures from the 3D clips
         timeout-minutes: 45
         run: |
