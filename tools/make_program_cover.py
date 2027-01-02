@@ -76,7 +76,9 @@ def render(bg_path, out, lang, title, muscles, days, art_only=False, focus='auto
         # centred crop would cut the head off and keep the floor; 'auto' leans
         # towards the top on a landscape source and centres everything else.
         if focus == 'top':
-            bias = 0.16
+            # Aligned to the top edge: nothing is taken off the head. What the
+            # crop drops comes off the bottom, which the panel covers anyway.
+            bias = 0.0
         elif focus == 'bottom':
             bias = 0.84
         elif focus == 'center':

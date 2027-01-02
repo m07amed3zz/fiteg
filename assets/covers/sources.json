@@ -1,0 +1,20 @@
+{
+  "_comment": "Where each program card's picture comes from. Render a card with tools/make_program_covers.py <program_id> --bg assets/covers/sources/<slug>.jpg --bg-en <same>. A wide (4:3) picture goes in whole above the panel; a tall (3:4) one is cropped from the bottom with --focus top, because the panel covers the bottom third and his pictures put the floor there.",
+  "programs": {
+    "prog_ppl":      {"source": "ppl.jpg",      "focus": "top", "movement": "dumbbell bench press"},
+    "prog_ul":       {"source": "ul.jpg",       "focus": "auto", "movement": "barbell row"},
+    "prog_arnold":   {"source": "arnold.jpg",   "focus": "auto", "movement": "incline dumbbell press"},
+    "prog_fullbody": {"source": "fullbody.jpg", "focus": "auto", "movement": "back squat"},
+    "prog_bro":      {"source": "bro.jpg",      "focus": "auto", "movement": "dumbbell curl"},
+    "prog_phul":     {"source": "phul.jpg",     "focus": "auto", "movement": "overhead press"},
+    "prog_phat":     {"source": "phat.jpg",     "focus": "auto", "movement": "wide-grip pull-up"},
+    "prog_wendler":  {"source": "wendler.jpg",  "focus": "top", "movement": "flat barbell bench press"},
+    "prog_sl5x5":    {"source": "sl5x5.jpg",    "focus": "top", "movement": "leg press machine"},
+    "prog_ss":       {"source": "ss.jpg",       "focus": "auto", "movement": "deadlift"},
+    "prog_gvt":      {"source": "gvt.jpg",      "focus": "top", "movement": "seated cable row"},
+    "prog_texas":    {"source": "texas.jpg",    "focus": "top", "movement": "barbell front squat"},
+    "prog_home_fb":  {"source": "homefb.jpg",   "focus": "top", "movement": "push-up at home"},
+    "prog_home_ul":  {"source": "homeul.jpg",   "focus": "top", "movement": "inverted row under a table"},
+    "prog_band":     {"source": "band.jpg",     "focus": "top", "movement": "resistance band pull-apart"}
+  }
+}
