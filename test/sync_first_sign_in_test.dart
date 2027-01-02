@@ -16,6 +16,7 @@ import 'package:fiteg/core/db/app_database.dart';
 import 'package:fiteg/core/db/dao/profile_dao.dart';
 import 'package:fiteg/core/db/dao/settings_dao.dart';
 import 'package:fiteg/core/models/models.dart';
+import 'package:fiteg/core/profile/avatar.dart';
 import 'package:fiteg/core/providers.dart';
 import 'package:fiteg/core/sync/sync_controller.dart';
 import 'package:fiteg/core/sync/sync_dao.dart';
@@ -185,6 +186,22 @@ void main() {
     expect(await settings.get('notif_quiet'), '1');
     expect(await settings.get('notif_quiet_from'), '1380');
     expect(await settings.get('water_reminder'), '1');
+  }, timeout: const Timeout(Duration(minutes: 2)));
+
+  test('a picture he removed stays removed on the next phone', () async {
+    // He took his picture off: the account holds an empty photo, not the old
+    // one, so signing in on a new phone does not bring it back.
+    cloud.put(SyncDoc(
+      entity: 'photo',
+      id: 'me',
+      data: <String, dynamic>{'b64': ''},
+      updatedAt: DateTime.now().subtract(const Duration(minutes: 5)),
+      deleted: true,
+    ));
+    await SettingsDao(db).save(kProfilePhotoB64, 'AAAA');
+    final ProviderContainer container = makeContainer();
+    await container.read(syncControllerProvider.notifier).startWithToken('id-token');
+    expect(await SettingsDao(db).get(kProfilePhotoB64), '', reason: 'the removal travelled with the account');
   }, timeout: const Timeout(Duration(minutes: 2)));
 
   test('a day that exists on both sides merges without doubling or deleting', () async {

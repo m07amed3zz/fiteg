@@ -410,19 +410,21 @@ class SyncDao {
     return kept;
   }
 
-  /// His profile picture, as its own document.
+  /// His profile picture, as its own document. Removing it travels too: an
+  /// empty value is a tombstone, so the picture he took off does not come back
+  /// from the account on the next phone.
   Future<SyncDoc?> photoDoc() async {
     final List<Map<String, Object?>> rows =
         await _db.db.query('app_settings', where: 'key = ?', whereArgs: <Object?>[_photoKey], limit: 1);
     if (rows.isEmpty) return null;
-    final String? value = rows.first['value'] as String?;
-    if (value == null || value.isEmpty) return null;
+    final String value = (rows.first['value'] as String?) ?? '';
     final int at = (rows.first['updated_at'] as num?)?.toInt() ?? DateTime.now().millisecondsSinceEpoch;
     return SyncDoc(
       entity: 'photo',
       id: 'me',
       data: <String, dynamic>{'b64': value},
       updatedAt: DateTime.fromMillisecondsSinceEpoch(at),
+      deleted: value.isEmpty,
     );
   }
 
@@ -431,8 +433,7 @@ class SyncDao {
     int kept = 0;
     for (final SyncDoc doc in docs) {
       if (doc.entity != 'photo') continue;
-      final String? b64 = doc.data['b64'] as String?;
-      if (b64 == null || b64.isEmpty) continue;
+      final String b64 = (doc.data['b64'] as String?) ?? '';
       final List<Map<String, Object?>> existing =
           await _db.db.query('app_settings', where: 'key = ?', whereArgs: <Object?>[_photoKey], limit: 1);
       final int? localAt = existing.isEmpty ? null : (existing.first['updated_at'] as num?)?.toInt();
