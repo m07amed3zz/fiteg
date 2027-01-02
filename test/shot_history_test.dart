@@ -10,6 +10,7 @@ import 'package:fiteg/core/models/models.dart';
 import 'package:fiteg/core/motion_flag.dart';
 import 'package:fiteg/core/providers.dart';
 import 'package:fiteg/core/theme/app_theme.dart';
+import 'package:fiteg/features/exercises/exercise_detail_screen.dart';
 import 'package:fiteg/features/progress/history_screen.dart';
 import 'package:fiteg/l10n/app_localizations.dart';
 import 'package:flutter/services.dart' show FontLoader, rootBundle;
@@ -123,4 +124,94 @@ void main() {
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('shots/history.png'));
     await tester.runAsync(db.close);
   }, timeout: const Timeout(Duration(minutes: 3)));
+
+  testWidgets('an exercise page with the weights he lifted before', (WidgetTester tester) async {
+    late AppDatabase db;
+    late AppSettings settings;
+    late String exerciseId;
+    tester.view.physicalSize = const Size(780, 2000);
+    tester.view.devicePixelRatio = 2.0;
+    addTearDown(tester.view.reset);
+
+    await tester.runAsync(() async {
+      db = await AppDatabase.openWith(databaseFactoryFfi);
+      settings = await SettingsDao(db).load();
+      final List<Map<String, Object?>> rows = await db.db.rawQuery(
+        "SELECT id FROM exercises WHERE slug LIKE '%bench%' OR name_en LIKE '%Bench%' LIMIT 1",
+      );
+      exerciseId = (rows.isEmpty ? (await db.db.rawQuery('SELECT id FROM exercises LIMIT 1')).first : rows.first)['id']! as String;
+      for (final (int days, List<(double, int)> sets) in <(int, List<(double, int)>)>[
+        (12, <(double, int)>[(50, 10), (50, 9), (50, 8)]),
+        (6, <(double, int)>[(57.5, 9), (57.5, 8)]),
+        (2, <(double, int)>[(60, 8), (60, 8), (60, 7)]),
+      ]) {
+        final DateTime at = DateTime.now().subtract(Duration(days: days));
+        final String sid = 's$days';
+        await db.db.insert('sessions', <String, Object?>{
+          'id': sid,
+          'started_at': at.millisecondsSinceEpoch,
+          'status': 'done',
+          'total_sets': sets.length,
+          'total_volume_kg': sets.fold<double>(0, (double a, (double, int) s) => a + s.$1 * s.$2),
+          'total_reps': sets.fold<int>(0, (int a, (double, int) s) => a + s.$2),
+          'updated_at': at.millisecondsSinceEpoch,
+        }, conflictAlgorithm: ConflictAlgorithm.replace);
+        await db.db.insert('session_exercises', <String, Object?>{
+          'id': '$sid-ex',
+          'session_id': sid,
+          'exercise_id': exerciseId,
+          'order_index': 0,
+        }, conflictAlgorithm: ConflictAlgorithm.replace);
+        for (int i = 0; i < sets.length; i++) {
+          await db.db.insert('sets', <String, Object?>{
+            'id': '$sid-set$i',
+            'session_exercise_id': '$sid-ex',
+            'set_index': i,
+            'weight_kg': sets[i].$1,
+            'reps': sets[i].$2,
+            'completed_at': at.millisecondsSinceEpoch,
+          }, conflictAlgorithm: ConflictAlgorithm.replace);
+        }
+      }
+    });
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          appDatabaseProvider.overrideWithValue(db),
+          initialSettingsProvider.overrideWithValue(settings),
+        ],
+        child: MaterialApp(
+          debugShowCheckedModeBanner: false,
+          locale: const Locale('ar'),
+          supportedLocales: L.supportedLocales,
+          localizationsDelegates: L.localizationsDelegates,
+          theme: AppTheme.dark(),
+          home: ExerciseDetailScreen(exerciseId: exerciseId),
+        ),
+      ),
+    );
+    await tester.runAsync(() async {
+      await precacheImage(
+        const AssetImage('assets/bg/hero.jpg'),
+        tester.element(find.byType(MaterialApp)),
+      );
+    });
+    await tester.pump();
+    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 800)));
+    for (int i = 0; i < 14; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 10)));
+    }
+    await tester.pump(const Duration(milliseconds: 300));
+
+    // The weights sit under the title; scroll them into view for the capture.
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, -320));
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 200)));
+    await tester.pump(const Duration(milliseconds: 200));
+
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile('shots/exercise_history.png'));
+    await tester.runAsync(db.close);
+  }, timeout: const Timeout(Duration(minutes: 4)));
 }
