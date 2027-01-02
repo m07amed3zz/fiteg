@@ -329,7 +329,11 @@ class _PickChip extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(label, style: text.labelLarge?.copyWith(color: selected ? scheme.primary : scheme.onSurface)),
+            // Flexible, so a long label (an injury name) wraps inside the chip
+            // instead of pushing it past the sheet's edge.
+            Flexible(
+              child: Text(label, style: text.labelLarge?.copyWith(color: selected ? scheme.primary : scheme.onSurface)),
+            ),
             if (selected) ...[
               const SizedBox(width: 5),
               Icon(LucideIcons.check, size: 14, color: scheme.primary),
