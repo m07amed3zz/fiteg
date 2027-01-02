@@ -212,98 +212,103 @@ class _CoverCarouselState extends State<_CoverCarousel> {
         final free = (constraints.maxHeight - metaHeight - dotsHeight - Insets.s).clamp(60.0, 2000.0);
         final cardWidth = (free * aspect) < constraints.maxWidth ? (free * aspect) : constraints.maxWidth;
         final cardHeight = cardWidth / aspect;
-        // The card, the dots and the day names move as one block and sit
-        // centred in the height the page leaves, so the leftover space reads as
-        // margin instead of an empty half-screen under the slider.
+        // The card and its dots ride as one block, and the strip under them
+        // (count + day names) anchors the foot of the page: the height the page
+        // leaves is shared out evenly, so no single band sits empty.
         return Column(
-          mainAxisAlignment: MainAxisAlignment.center,
+          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
           children: [
-            Center(
-              child: SizedBox(
-                  width: cardWidth,
-                  height: cardHeight,
-                  child: Stack(
-                    children: [
-                      PageView.builder(
-                        controller: _controller,
-                        padEnds: false,
-                        onPageChanged: (i) => setState(() => _index = i),
-                        itemCount: widget.programs.length,
-                        itemBuilder: (context, i) {
-                          final p = widget.programs[i];
-                          return AnimatedBuilder(
-                            animation: _controller,
-                            builder: (context, child) {
-                              double delta;
-                              if (_controller.position.hasContentDimensions) {
-                                delta = (_controller.page ?? _index.toDouble()) - i;
-                              } else {
-                                delta = _index - i.toDouble();
-                              }
-                              final d = delta.abs().clamp(0.0, 1.0);
-                              return Transform.scale(
-                                scale: 1 - 0.06 * d,
-                                child: Opacity(opacity: 1 - 0.3 * d, child: child),
-                              );
-                            },
-                            child: _CoverCard(
-                              program: p,
-                              arabic: widget.arabic,
-                              favorite: widget.favorites.contains(p.id),
-                              onToggleFavorite: () => widget.onToggleFavorite(p),
-                              onOpen: () => widget.onOpen(p),
+            Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Center(
+                  child: SizedBox(
+                    width: cardWidth,
+                    height: cardHeight,
+                    child: Stack(
+                      children: [
+                        PageView.builder(
+                          controller: _controller,
+                          padEnds: false,
+                          onPageChanged: (i) => setState(() => _index = i),
+                          itemCount: widget.programs.length,
+                          itemBuilder: (context, i) {
+                            final p = widget.programs[i];
+                            return AnimatedBuilder(
+                              animation: _controller,
+                              builder: (context, child) {
+                                double delta;
+                                if (_controller.position.hasContentDimensions) {
+                                  delta = (_controller.page ?? _index.toDouble()) - i;
+                                } else {
+                                  delta = _index - i.toDouble();
+                                }
+                                final d = delta.abs().clamp(0.0, 1.0);
+                                return Transform.scale(
+                                  scale: 1 - 0.06 * d,
+                                  child: Opacity(opacity: 1 - 0.3 * d, child: child),
+                                );
+                              },
+                              child: _CoverCard(
+                                program: p,
+                                arabic: widget.arabic,
+                                favorite: widget.favorites.contains(p.id),
+                                onToggleFavorite: () => widget.onToggleFavorite(p),
+                                onOpen: () => widget.onOpen(p),
+                              ),
+                            );
+                          },
+                        ),
+                        // The arrows sit on the card's edges, so the card itself
+                        // can be as wide as the screen allows.
+                        PositionedDirectional(
+                          start: 8,
+                          top: 0,
+                          bottom: 0,
+                          child: Center(
+                            child: _Arrow(
+                              icon: rtl ? LucideIcons.chevronRight : LucideIcons.chevronLeft,
+                              enabled: _index > 0,
+                              onTap: () => _go(-1),
                             ),
-                          );
-                        },
-                      ),
-                      // The arrows sit on the card's edges, so the card itself
-                      // can be as wide as the screen allows.
-                      PositionedDirectional(
-                        start: 8,
-                        top: 0,
-                        bottom: 0,
-                        child: Center(
-                          child: _Arrow(
-                            icon: rtl ? LucideIcons.chevronRight : LucideIcons.chevronLeft,
-                            enabled: _index > 0,
-                            onTap: () => _go(-1),
                           ),
                         ),
-                      ),
-                      PositionedDirectional(
-                        end: 8,
-                        top: 0,
-                        bottom: 0,
-                        child: Center(
-                          child: _Arrow(
-                            icon: rtl ? LucideIcons.chevronLeft : LucideIcons.chevronRight,
-                            enabled: _index < widget.programs.length - 1,
-                            onTap: () => _go(1),
+                        PositionedDirectional(
+                          end: 8,
+                          top: 0,
+                          bottom: 0,
+                          child: Center(
+                            child: _Arrow(
+                              icon: rtl ? LucideIcons.chevronLeft : LucideIcons.chevronRight,
+                              enabled: _index < widget.programs.length - 1,
+                              onTap: () => _go(1),
+                            ),
                           ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
-              ),
-            SizedBox(
-              height: dotsHeight,
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  for (var i = 0; i < widget.programs.length; i++)
-                    AnimatedContainer(
-                      duration: Motion.fast,
-                      margin: const EdgeInsets.symmetric(horizontal: 2.5),
-                      width: i == _index ? 16 : 6,
-                      height: 6,
-                      decoration: BoxDecoration(
-                        color: i == _index ? scheme.primary : scheme.outlineVariant,
-                        borderRadius: BorderRadius.circular(Radii.pill),
+              SizedBox(
+                height: dotsHeight,
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    for (var i = 0; i < widget.programs.length; i++)
+                      AnimatedContainer(
+                        duration: Motion.fast,
+                        margin: const EdgeInsets.symmetric(horizontal: 2.5),
+                        width: i == _index ? 16 : 6,
+                        height: 6,
+                        decoration: BoxDecoration(
+                          color: i == _index ? scheme.primary : scheme.outlineVariant,
+                          borderRadius: BorderRadius.circular(Radii.pill),
+                        ),
                       ),
-                    ),
-                ],
+                  ],
+                ),
               ),
+              ],
             ),
             SizedBox(
               height: metaHeight,
