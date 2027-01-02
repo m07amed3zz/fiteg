@@ -146,6 +146,9 @@ class _BootAppState extends State<BootApp> {
       theme: AppTheme.dark(),
       home: SplashScreen(
         error: _error,
+        // The bar follows the real work: it fills to the end the moment the
+        // database and the settings are in hand, and the screen hands over.
+        ready: db != null && settings != null,
         onRetry: _boot,
         onDone: () {
           if (mounted && !_splashDone) setState(() => _splashDone = true);
