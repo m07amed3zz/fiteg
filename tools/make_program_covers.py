@@ -116,21 +116,20 @@ def check():
     return 1 if problems else 0
 
 
-def draw(program_id, bg=None):
+def draw(program_id, bg=None, bg_en=None):
     program = next((p for p in programs() if p['id'] == program_id), None)
     if program is None:
         print(f'no program {program_id} in {SEED}')
         return 1
     slug = slug_of(program_id)
     ar_out, en_out = card_paths(slug)
-    art_only = bg is None
-    if art_only and not os.path.exists(ar_out):
-        print(f'{program_id} is new: pass --bg with its background photo')
-        return 1
-    source = bg or ar_out
-    for lang, out in (('ar', ar_out), ('en', en_out)):
+    for lang, out, given in (('ar', ar_out, bg), ('en', en_out, bg_en or bg)):
+        art_only = given is None
+        if art_only and not os.path.exists(out):
+            print(f'{program_id} is new: pass --bg with its background photo')
+            return 1
         render(
-            source,
+            given or out,
             out,
             lang,
             program['name_ar'] if lang == 'ar' else program['name_en'],
@@ -148,11 +147,12 @@ def main():
     args = sys.argv[1:]
     if '--check' in args or not args:
         return check()
-    bg = None
-    if '--bg' in args:
-        bg = args[args.index('--bg') + 1]
-    program_id = next(a for a in args if not a.startswith('--') and a != bg)
-    return draw(program_id, bg)
+    def value(flag):
+        return args[args.index(flag) + 1] if flag in args else None
+
+    bg, bg_en = value('--bg'), value('--bg-en')
+    program_id = next(a for a in args if not a.startswith('--') and a not in (bg, bg_en))
+    return draw(program_id, bg, bg_en)
 
 
 if __name__ == '__main__':
