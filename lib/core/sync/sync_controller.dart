@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../auth/google_auth.dart';
+import '../profile/avatar.dart';
 import '../db/dao/profile_dao.dart';
 import '../providers.dart';
 import 'sync_dao.dart';
@@ -324,13 +325,22 @@ class SyncController extends Notifier<SyncStatus> {
       // window and the rest alert are there without setting them again.
       final int settingsKept = await dao.applySettingsDocs(pulled, cloudWins: firstRun);
       if (settingsKept > 0) _refreshSettings();
+      // His picture, if the account has one he has not got here.
+      final int photoKept = await dao.applyPhotoDocs(pulled, cloudWins: firstRun);
+      if (photoKept > 0) ref.invalidate(avatarProvider);
 
       // 2. This phone's own work, now that it agrees with the account.
       final List<SyncDoc> docs = await dao.dayDocs();
       final SyncDoc? profile = await dao.profileDoc();
       final SyncDoc? settings = await dao.settingsDoc();
+      final SyncDoc? photo = await dao.photoDoc();
       final bool hasProfile = profile != null && profileWasSet(await profiles.load());
-      await service.push(<SyncDoc>[...docs, if (hasProfile) profile, if (settings != null) settings]);
+      await service.push(<SyncDoc>[
+        ...docs,
+        if (hasProfile) profile,
+        if (settings != null) settings,
+        if (photo != null) photo,
+      ]);
 
       final DateTime now = DateTime.now();
       await dao.setLastSync(now);

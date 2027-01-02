@@ -6,6 +6,7 @@ import '../../core/auth/google_auth.dart';
 import '../../core/sync/sync_controller.dart';
 import '../../core/db/dao/profile_dao.dart';
 import '../../core/format/ar_num.dart';
+import '../../core/profile/avatar.dart';
 import '../../core/providers.dart';
 import '../../core/theme/tokens.dart';
 import '../../l10n/app_localizations.dart';
@@ -13,6 +14,7 @@ import '../common/ui.dart';
 import '../settings/settings_screen.dart';
 import 'credits_screen.dart';
 import 'profile_sheet.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../common/motion.dart';
@@ -49,11 +51,25 @@ class AccountScreen extends ConsumerWidget {
                 gradient: Brand.amberGradient,
                 child: Row(
                   children: [
-                    Container(
-                      width: 56,
-                      height: 56,
-                      decoration: BoxDecoration(color: Brand.ink.withValues(alpha: 0.10), shape: BoxShape.circle),
-                      child: const Icon(Icons.person_rounded, color: Brand.ink, size: 28),
+                    // His picture: the one he chose, else the one on his Google
+                    // account, else the mark. Tapping it changes or removes it.
+                    GestureDetector(
+                      onTap: () => showAvatarSheet(context, ref),
+                      child: Stack(
+                        clipBehavior: Clip.none,
+                        children: <Widget>[
+                          const ProfileAvatar(size: 56),
+                          PositionedDirectional(
+                            end: -2,
+                            bottom: -2,
+                            child: Container(
+                              padding: const EdgeInsets.all(3),
+                              decoration: const BoxDecoration(color: Brand.ink, shape: BoxShape.circle),
+                              child: const Icon(Icons.photo_camera_rounded, size: 11, color: Brand.cream),
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                     const SizedBox(width: Insets.m),
                     Expanded(
@@ -184,6 +200,9 @@ class _GoogleAccountCardState extends ConsumerState<_GoogleAccountCard> {
       final ok = await ref.read(syncControllerProvider.notifier).startWithToken(account.idToken);
       if (!mounted) return;
       final sync = ref.read(syncControllerProvider);
+      // The picture on the Google account, remembered here so the profile is
+      // not an empty mark for a man who has a face on his account.
+      await ref.read(avatarServiceProvider).rememberGoogle(account.photoUrl);
       // The account and this phone disagree about the fixed facts: ask now,
       // while he is looking, instead of leaving it buried on this screen.
       if (ok && sync.choice != null && mounted) {
@@ -493,5 +512,64 @@ class _SideLine extends StatelessWidget {
         ],
       ),
     );
+  }
+}
+
+
+/// The picture's own sheet: change it from the camera or the gallery, or take
+/// it off. What he picks is stored with his settings and travels to his
+/// account, so a new phone shows the same face.
+Future<void> showAvatarSheet(BuildContext context, WidgetRef ref) async {
+  final AvatarInfo? info = ref.read(avatarProvider).asData?.value;
+  final String? action = await showModalBottomSheet<String>(
+    context: context,
+    showDragHandle: true,
+    builder: (BuildContext context) => SafeArea(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          const SizedBox(height: 4),
+          ListTile(
+            leading: const Icon(Icons.photo_camera_rounded),
+            title: const Text('تغيير الصورة بالكاميرا'),
+            onTap: () => Navigator.of(context).pop('camera'),
+          ),
+          ListTile(
+            leading: const Icon(Icons.photo_library_rounded),
+            title: const Text('تغيير الصورة من الاستوديو'),
+            onTap: () => Navigator.of(context).pop('gallery'),
+          ),
+          if (info?.hasCustom ?? false)
+            ListTile(
+              leading: const Icon(Icons.delete_outline_rounded, color: Color(0xFFE05B4A)),
+              title: const Text('إزالة الصورة', style: TextStyle(color: Color(0xFFE05B4A))),
+              onTap: () => Navigator.of(context).pop('remove'),
+            ),
+          const SizedBox(height: 8),
+        ],
+      ),
+    ),
+  );
+  if (action == null) return;
+  final AvatarService service = ref.read(avatarServiceProvider);
+  if (action == 'remove') {
+    await service.remove();
+    return;
+  }
+  try {
+    final XFile? picked = await ImagePicker().pickImage(
+      source: action == 'camera' ? ImageSource.camera : ImageSource.gallery,
+      maxWidth: 1024,
+      maxHeight: 1024,
+      imageQuality: 90,
+    );
+    if (picked == null) return;
+    await service.savePicked(await picked.readAsBytes());
+    // The picture belongs to the account, not to this phone: send it up now.
+    await ref.read(syncControllerProvider.notifier).syncNow();
+  } catch (_) {
+    if (context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('تعذّر فتح الصور على الموبايل.')));
+    }
   }
 }

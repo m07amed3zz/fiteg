@@ -10,6 +10,7 @@ import 'package:fiteg/core/providers.dart';
 import 'package:fiteg/core/theme/app_theme.dart';
 import 'package:fiteg/features/auth/sign_in_screen.dart';
 import 'package:fiteg/features/common/app_background.dart';
+import 'package:fiteg/features/account/account_screen.dart';
 import 'package:fiteg/features/exercises/exercise_list_screen.dart';
 import 'package:fiteg/features/home/home_screen.dart';
 import 'package:fiteg/features/onboarding/onboarding_screen.dart';
@@ -68,6 +69,7 @@ void main() {
     'notifications': () => const NotificationsScreen(),
     'splash': () => SplashScreen(onDone: () {}),
     'settings': () => const SettingsScreen(),
+    'account': () => const AccountScreen(),
   };
 
   for (final MapEntry<String, Widget Function()> entry in screens.entries) {

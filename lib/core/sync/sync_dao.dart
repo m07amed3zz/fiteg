@@ -345,6 +345,10 @@ class SyncDao {
 
   /// Keys that belong to this phone only: the session tokens and whether it
   /// has signed in. Everything else he set is his, and travels with him.
+  /// The picture travels as its own row, not inside the settings document:
+  /// it is tens of kilobytes, and pushing it on every sync would be waste.
+  static const String _photoKey = 'profile_photo_b64';
+
   static const Set<String> _deviceOnly = <String>{
     'sync_access_token',
     'sync_refresh_token',
@@ -362,7 +366,7 @@ class SyncDao {
     int stamp = 0;
     for (final Map<String, Object?> r in rows) {
       final String? key = r['key'] as String?;
-      if (key == null || _deviceOnly.contains(key)) continue;
+      if (key == null || _deviceOnly.contains(key) || key == _photoKey) continue;
       final String? value = r['value'] as String?;
       if (value == null || value.isEmpty) continue;
       data[key] = value;
@@ -386,7 +390,7 @@ class SyncDao {
     for (final SyncDoc doc in docs) {
       if (doc.entity != 'settings') continue;
       for (final MapEntry<String, dynamic> entry in doc.data.entries) {
-        if (_deviceOnly.contains(entry.key)) continue;
+        if (_deviceOnly.contains(entry.key) || entry.key == _photoKey) continue;
         final List<Map<String, Object?>> existing =
             await _db.db.query('app_settings', where: 'key = ?', whereArgs: <Object?>[entry.key], limit: 1);
         final int? localAt = existing.isEmpty ? null : (existing.first['updated_at'] as num?)?.toInt();
@@ -402,6 +406,43 @@ class SyncDao {
         );
         kept++;
       }
+    }
+    return kept;
+  }
+
+  /// His profile picture, as its own document.
+  Future<SyncDoc?> photoDoc() async {
+    final List<Map<String, Object?>> rows =
+        await _db.db.query('app_settings', where: 'key = ?', whereArgs: <Object?>[_photoKey], limit: 1);
+    if (rows.isEmpty) return null;
+    final String? value = rows.first['value'] as String?;
+    if (value == null || value.isEmpty) return null;
+    final int at = (rows.first['updated_at'] as num?)?.toInt() ?? DateTime.now().millisecondsSinceEpoch;
+    return SyncDoc(
+      entity: 'photo',
+      id: 'me',
+      data: <String, dynamic>{'b64': value},
+      updatedAt: DateTime.fromMillisecondsSinceEpoch(at),
+    );
+  }
+
+  /// Writes the account's picture onto this phone.
+  Future<int> applyPhotoDocs(List<SyncDoc> docs, {bool cloudWins = false}) async {
+    int kept = 0;
+    for (final SyncDoc doc in docs) {
+      if (doc.entity != 'photo') continue;
+      final String? b64 = doc.data['b64'] as String?;
+      if (b64 == null || b64.isEmpty) continue;
+      final List<Map<String, Object?>> existing =
+          await _db.db.query('app_settings', where: 'key = ?', whereArgs: <Object?>[_photoKey], limit: 1);
+      final int? localAt = existing.isEmpty ? null : (existing.first['updated_at'] as num?)?.toInt();
+      if (!cloudWins && localAt != null && localAt > doc.updatedAt.millisecondsSinceEpoch) continue;
+      await _db.db.insert(
+        'app_settings',
+        <String, Object?>{'key': _photoKey, 'value': b64, 'updated_at': doc.updatedAt.millisecondsSinceEpoch},
+        conflictAlgorithm: ConflictAlgorithm.replace,
+      );
+      kept++;
     }
     return kept;
   }
