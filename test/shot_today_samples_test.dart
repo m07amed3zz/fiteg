@@ -7,6 +7,7 @@ import 'package:fiteg/core/db/app_database.dart';
 import 'package:fiteg/core/db/dao/nutrition_dao.dart';
 import 'package:fiteg/core/db/dao/profile_dao.dart';
 import 'package:fiteg/core/db/dao/settings_dao.dart';
+import 'package:fiteg/core/db/dao/water_dao.dart';
 import 'package:fiteg/core/models/models.dart';
 import 'package:fiteg/core/motion_flag.dart';
 import 'package:fiteg/core/providers.dart';
@@ -81,6 +82,11 @@ void main() {
         final foods = await dao.searchFoods('', limit: 3);
         for (int i = 0; i < foods.length; i++) {
           await dao.logFood(foodId: foods[i].id, grams: 150 + i * 50, mealSlot: i == 0 ? 'breakfast' : 'lunch');
+        }
+        // A half-full day of water, so the level and the moving surface are
+        // visible in the capture instead of an empty card.
+        for (int i = 0; i < 5; i++) {
+          await WaterDao(db).add(250);
         }
       });
 

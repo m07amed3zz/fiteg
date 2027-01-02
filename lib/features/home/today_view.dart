@@ -467,11 +467,19 @@ class _WaterBlockState extends ConsumerState<_WaterBlock> with SingleTickerProvi
     const water = Color(0xFF4FA8DC);
     final glasses = widget.water;
     final goal = widget.goal;
-    final litres = (glasses * 250) / 1000;
     final goalLitres = (goal * 250) / 1000;
-    final ratio = goal <= 0 ? 0.0 : (glasses / goal).clamp(0.0, 1.0);
+    final isArabic = widget.isArabic;
 
-    return ClipRRect(
+    // The level travels to the new count instead of jumping: the same liquid
+    // move the v46 card had, for a glass added and for a glass taken back.
+    return TweenAnimationBuilder<double>(
+      tween: Tween<double>(begin: 0, end: glasses.toDouble()),
+      duration: const Duration(milliseconds: 650),
+      curve: Curves.easeOutCubic,
+      builder: (context, animated, _) {
+        final ratio = goal <= 0 ? 0.0 : (animated / goal).clamp(0.0, 1.0);
+        final litres = (animated * 250) / 1000;
+        return ClipRRect(
       borderRadius: BorderRadius.circular(Radii.card),
       child: DecoratedBox(
         decoration: BoxDecoration(
@@ -576,6 +584,8 @@ class _WaterBlockState extends ConsumerState<_WaterBlock> with SingleTickerProvi
           ],
         ),
       ),
+        );
+      },
     );
   }
 }
@@ -592,26 +602,32 @@ class _WavePainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     if (level <= 0) return;
     final top = size.height * (1 - level);
-    final path = Path()..moveTo(0, top);
-    for (double x = 0; x <= size.width; x += 4) {
-      final y = top + math.sin((x / size.width * 2 * math.pi) + phase * 2 * math.pi) * 4;
-      path.lineTo(x, y);
+    // Two offset sine waves: the surface reads as water rather than a straight
+    // line, and the second one moves against the first.
+    for (int i = 0; i < 2; i++) {
+      final shift = i == 0 ? 0.0 : 0.55;
+      final amplitude = i == 0 ? 4.0 : 3.0;
+      final path = Path()..moveTo(0, top);
+      for (double x = 0; x <= size.width; x += 4) {
+        final y = top + math.sin((x / size.width * 2 * math.pi) + (phase + shift) * 2 * math.pi) * amplitude;
+        path.lineTo(x, y);
+      }
+      path
+        ..lineTo(size.width, size.height)
+        ..lineTo(0, size.height)
+        ..close();
+      canvas.drawPath(
+        path,
+        Paint()..shader = LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            color.withValues(alpha: (dark ? 0.30 : 0.26) * (i == 0 ? 1.0 : 0.6)),
+            color.withValues(alpha: (dark ? 0.14 : 0.10) * (i == 0 ? 1.0 : 0.6)),
+          ],
+        ).createShader(Rect.fromLTWH(0, top, size.width, size.height - top)),
+      );
     }
-    path
-      ..lineTo(size.width, size.height)
-      ..lineTo(0, size.height)
-      ..close();
-    canvas.drawPath(
-      path,
-      Paint()..shader = LinearGradient(
-        begin: Alignment.topCenter,
-        end: Alignment.bottomCenter,
-        colors: [
-          color.withValues(alpha: dark ? 0.30 : 0.26),
-          color.withValues(alpha: dark ? 0.14 : 0.10),
-        ],
-      ).createShader(Rect.fromLTWH(0, top, size.width, size.height - top)),
-    );
   }
 
   @override
