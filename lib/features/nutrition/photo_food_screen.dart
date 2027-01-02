@@ -201,7 +201,7 @@ class _PhotoFoodScreenState extends ConsumerState<PhotoFoodScreen> {
                 Padding(
                   padding: const EdgeInsets.only(bottom: Insets.s),
                   child: AppCard(
-                    onTap: () => Navigator.of(context).pop((c.food, c.portion)),
+                    onTap: () => Navigator.of(context).pop((c.food.id, c.portion)),
                     padding: const EdgeInsets.all(Insets.m),
                     child: Row(children: [
                       Container(

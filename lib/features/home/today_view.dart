@@ -14,6 +14,8 @@ import '../../l10n/app_localizations.dart';
 import '../common/motion.dart';
 import '../common/ui.dart';
 import '../exercises/exercise_list_screen.dart';
+import '../nutrition/add_food_flow.dart';
+import '../nutrition/food_sheet.dart';
 import '../exercises/muscle_groups_screen.dart';
 import '../programs/programs_screen.dart';
 import '../sessions/session_screen.dart';
@@ -148,6 +150,57 @@ class TodayView extends ConsumerWidget {
         ),
         const SizedBox(height: Insets.l),
 
+        // Logging a meal, one tap from the counters it feeds. Both buttons run
+        // the same flow the nutrition screen runs: the camera proposes dishes
+        // from the app's own food table, the manual sheet searches it, and both
+        // land in the meal this hour belongs to.
+        Reveal(
+          delay: 70,
+          child: AppCard(
+            padding: const EdgeInsets.all(Insets.l),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  isArabic ? 'يمكنك إضافة الوجبات لاحتساب القيمة الغذائية' : 'Add your meals to count the nutrition',
+                  style: text.titleSmall,
+                ),
+                const SizedBox(height: Insets.m),
+                Row(
+                  children: [
+                    Expanded(
+                      child: SizedBox(
+                        height: 52,
+                        child: FilledButton.icon(
+                          onPressed: () async {
+                            await addFoodToSlot(context, ref, slot: mealSlotNow(), camera: true);
+                          },
+                          icon: const Icon(LucideIcons.camera, size: 20),
+                          label: Text(isArabic ? 'إضافة بالكاميرا' : 'Camera', maxLines: 1, overflow: TextOverflow.ellipsis),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: Insets.m),
+                    Expanded(
+                      child: SizedBox(
+                        height: 52,
+                        child: OutlinedButton.icon(
+                          onPressed: () async {
+                            await addFoodToSlot(context, ref, slot: mealSlotNow(), camera: false);
+                          },
+                          icon: Icon(LucideIcons.hand, size: 20, color: scheme.primary),
+                          label: Text(isArabic ? 'إضافة يدوية' : 'Manual', maxLines: 1, overflow: TextOverflow.ellipsis),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: Insets.l),
+
         // The biggest block on the page: the water counter.
         Reveal(
           delay: 90,
@@ -193,10 +246,14 @@ class TodayView extends ConsumerWidget {
                     ),
                     const SizedBox(width: Insets.s),
                     Expanded(
-                      child: OutlinedButton.icon(
-                        onPressed: () => Navigator.of(context).push(sharedAxisRoute(const MuscleGroupsScreen())),
-                        icon: Icon(LucideIcons.accessibility, size: 18, color: scheme.primary),
-                        label: Text(l.muscleMapCard),
+                      child: SizedBox(
+                        height: 44,
+                        child: OutlinedButton(
+                          // No icon: with one, the label wrapped onto two lines
+                          // in a half-width button.
+                          onPressed: () => Navigator.of(context).push(sharedAxisRoute(const MuscleGroupsScreen())),
+                          child: Text(l.muscleMapCard, maxLines: 1, overflow: TextOverflow.ellipsis),
+                        ),
                       ),
                     ),
                   ],

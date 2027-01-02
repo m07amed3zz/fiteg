@@ -4,7 +4,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'add_food_flow.dart';
 import 'food_emoji.dart';
+import 'food_sheet.dart';
 import 'photo_food_screen.dart';
 
 import '../../core/db/dao/nutrition_dao.dart';
@@ -16,13 +18,6 @@ import '../common/motion.dart';
 import '../common/ui.dart';
 import '../common/number_stepper.dart';
 import '../../core/format/ar_num.dart';
-
-const Map<String, (String, String)> _slots = {
-  'breakfast': ('الفطور', 'Breakfast'),
-  'lunch': ('الغداء', 'Lunch'),
-  'dinner': ('العشاء', 'Dinner'),
-  'snack': ('وجبات خفيفة', 'Snacks'),
-};
 
 /// Daily nutrition: what was eaten, what it adds up to, and adding food.
 class NutritionScreen extends ConsumerStatefulWidget {
@@ -77,7 +72,8 @@ class _NutritionScreenState extends ConsumerState<NutritionScreen> {
   Future<void> _addFood(BuildContext context, WidgetRef ref, String slot) async {
     final arabic = ref.read(settingsProvider).locale == 'ar';
     // Two ways in, one way out: both paths end at the same confirm sheet and
-    // the same logged row.
+    // the same logged row. The adding itself lives in add_food_flow so the home
+    // screen's two buttons run exactly the same code.
     final viaCamera = await showModalBottomSheet<bool>(
       context: context,
       backgroundColor: Theme.of(context).colorScheme.surface,
@@ -102,39 +98,7 @@ class _NutritionScreenState extends ConsumerState<NutritionScreen> {
     );
     if (viaCamera == null) return;
     if (!context.mounted) return;
-    final sheetTheme = Theme.of(context);
-    (String, double)? picked;
-    if (viaCamera) {
-      final navigator = Navigator.of(context);
-      picked = await navigator.push<(String, double)>(
-        MaterialPageRoute(builder: (routeContext) => PhotoFoodScreen(
-          onPickManually: () => Navigator.of(routeContext).pop(null),
-          mealSlot: slot,
-          mealLabel: _slots[slot]?.$1 ?? slot,
-        )),
-      );
-      if (picked == null) {
-        // The camera path failed or the user backed out: land on manual search
-        // rather than leaving them with nothing.
-        if (!context.mounted) return;
-        picked = await showModalBottomSheet<(String, double)>(
-          context: context,
-          isScrollControlled: true,
-          backgroundColor: sheetTheme.colorScheme.surface,
-          builder: (_) => _FoodSheet(slot: slot),
-        );
-      }
-    } else {
-      picked = await showModalBottomSheet<(String, double)>(
-        context: context,
-        isScrollControlled: true,
-        backgroundColor: sheetTheme.colorScheme.surface,
-        builder: (_) => _FoodSheet(slot: slot),
-      );
-    }
-    if (picked == null) return;
-    await ref.read(nutritionDaoProvider).logFood(foodId: picked.$1, grams: picked.$2, mealSlot: slot);
-    ref.invalidate(todayNutritionProvider);
+    await addFoodToSlot(context, ref, slot: slot, camera: viaCamera);
   }
 
   @override
@@ -238,10 +202,10 @@ child: Scaffold(
                 ),
               ),
               const SizedBox(height: Insets.xl),
-              for (final slot in _slots.keys) ...[
+              for (final slot in kMealSlots.keys) ...[
                 Row(
                   children: [
-                    Expanded(child: SectionHeader(title: _slots[slot]!.$1)),
+                    Expanded(child: SectionHeader(title: kMealSlots[slot]!.$1)),
                     if (_isToday)
                     TextButton.icon(
                       onPressed: () => _addFood(context, ref, slot),
@@ -312,7 +276,7 @@ child: Scaffold(
                     child: Align(
                       alignment: AlignmentDirectional.centerEnd,
                       child: Text(
-                        'إجمالي ${_slots[slot]!.$1}: ${numText(totals.entries.where((e) => e.mealSlot == slot).fold<double>(0, (a, e) => a + e.kcal))} سعرة',
+                        'إجمالي ${kMealSlots[slot]!.$1}: ${numText(totals.entries.where((e) => e.mealSlot == slot).fold<double>(0, (a, e) => a + e.kcal))} سعرة',
                         style: text.labelSmall?.copyWith(color: scheme.onSurfaceVariant, letterSpacing: 0),
                       ),
                     ),
@@ -336,191 +300,6 @@ child: Scaffold(
         const Spacer(),
         Text('${numText(value)} جم', style: text.labelMedium?.copyWith(color: Brand.cream.withValues(alpha: 0.75))),
       ],
-    );
-  }
-}
-
-class _FoodSheet extends ConsumerStatefulWidget {
-  const _FoodSheet({required this.slot});
-  final String slot;
-
-  @override
-  ConsumerState<_FoodSheet> createState() => _FoodSheetState();
-}
-
-class _FoodSheetState extends ConsumerState<_FoodSheet> {
-  String _query = '';
-  Food? _selected;
-  double _gramsValue = 100;
-
-
-  @override
-  void dispose() {
-    super.dispose();
-  }
-
-  /// The food's own emoji in a soft tile tinted by its category, so a list of
-  /// different foods reads as one set and each row still says what it is.
-  Widget _thumb(Food f, ColorScheme scheme) {
-    final tint = categoryTint(f.category ?? '');
-    return Container(
-      width: 44,
-      height: 44,
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        color: tint.withValues(alpha: scheme.brightness == Brightness.dark ? 0.22 : 0.14),
-        borderRadius: BorderRadius.circular(Radii.chip),
-        border: Border.all(color: tint.withValues(alpha: 0.30)),
-      ),
-      child: Text(
-        foodEmoji(nameAr: f.nameAr, nameEn: f.nameEn, category: f.category ?? ''),
-        style: const TextStyle(fontSize: 22, height: 1, fontFamily: 'FitEGEmoji'),
-      ),
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
-    final scheme = Theme.of(context).colorScheme;
-    final isArabic = ref.watch(settingsProvider).locale == 'ar';
-    final results = ref.watch(foodSearchProvider(_query));
-
-    return Padding(
-      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
-      child: SizedBox(
-        height: MediaQuery.sizeOf(context).height * 0.78,
-        child: Column(
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(Insets.page, Insets.l, Insets.page, 8),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text('أضف لـ${_slots[widget.slot]!.$1}', style: text.titleLarge),
-                  const SizedBox(height: Insets.s),
-                  TextField(
-                    onChanged: (v) => setState(() => _query = v),
-                    decoration: const InputDecoration(hintText: 'ابحث عن أكل…', prefixIcon: Icon(LucideIcons.search, size: 18)),
-                  ),
-                ],
-              ),
-            ),
-            if (_selected != null)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(Insets.page, 0, Insets.page, 0),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Expanded(child: Text(_selected!.name(isArabic), style: text.titleSmall)),
-                        SizedBox(
-                          width: 150,
-                          child: NumberStepper(
-                            label: 'الكمية',
-                            unit: 'جم',
-                            value: _gramsValue,
-                            step: 10,
-                            min: 10,
-                            max: 2000,
-                            onChanged: (v) => setState(() => _gramsValue = v),
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        GlowButton(
-                          label: 'سجّل',
-                          expand: false,
-                          onPressed: () {
-                            Navigator.of(context).pop((_selected!.id, _gramsValue));
-                          },
-                        ),
-                      ],
-                    ),
-                    FutureBuilder<List<FoodServing>>(
-                      future: ref.read(nutritionDaoProvider).servings(_selected!.id),
-                      builder: (context, snap) {
-                        final servings = snap.data ?? const <FoodServing>[];
-                        if (servings.isEmpty) return const SizedBox.shrink();
-                        return Padding(
-                          padding: const EdgeInsets.only(top: 6),
-                          child: SingleChildScrollView(
-                            scrollDirection: Axis.horizontal,
-                            child: Row(
-                              children: [
-                                for (final s in servings)
-                                  Padding(
-                                    padding: const EdgeInsets.only(left: 6),
-                                    child: GestureDetector(
-                                      onTap: () => setState(() => _gramsValue = s.grams.toDouble()),
-                                      child: Container(
-                                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                                        decoration: BoxDecoration(
-                                          color: scheme.surfaceContainerHigh,
-                                          borderRadius: BorderRadius.circular(Radii.pill),
-                                          border: Border.all(color: scheme.outline),
-                                        ),
-                                        child: Text('${s.label} · ${s.grams.toStringAsFixed(0)} جم',
-                                            style: text.labelSmall?.copyWith(letterSpacing: 0, color: scheme.onSurfaceVariant)),
-                                      ),
-                                    ),
-                                  ),
-                              ],
-                            ),
-                          ),
-                        );
-                      },
-                    ),
-                  ],
-                ),
-              ),
-            const SizedBox(height: 8),
-            Expanded(
-              child: results.when(
-                data: (foods) => ListView.builder(
-                  itemCount: foods.length,
-                  itemBuilder: (context, i) {
-                    final f = foods[i];
-                    return ListTile(
-                      dense: true,
-                      leading: _thumb(f, scheme),
-                      title: Row(
-                        children: [
-                          Flexible(child: Text(f.name(isArabic), style: text.titleSmall, overflow: TextOverflow.ellipsis)),
-                          if (f.isEstimated) ...[
-                            const SizedBox(width: 6),
-                            Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
-                              decoration: BoxDecoration(
-                                color: Brand.sage.withValues(alpha: 0.16),
-                                borderRadius: BorderRadius.circular(Radii.pill),
-                              ),
-                              child: Text(isArabic ? 'تقديري' : 'estimated',
-                                  style: text.labelSmall?.copyWith(letterSpacing: 0, fontSize: 10, color: Brand.sage)),
-                            ),
-                          ],
-                        ],
-                      ),
-                      subtitle: Text(
-                        isArabic
-                            ? '${numText(f.kcal)} سعرة · ${numText(f.protein)} بروتين / ${numText(100)} جم'
-                            : '${f.kcal.toStringAsFixed(0)} kcal · ${f.protein.toStringAsFixed(0)} protein / 100 g',
-                        style: text.labelSmall?.copyWith(color: scheme.onSurfaceVariant),
-                      ),
-                      onTap: () => setState(() {
-                        _selected = f;
-                        _gramsValue = (f.servingGrams ?? 100).toDouble();
-                      }),
-                    );
-                  },
-                ),
-                loading: () => const Center(child: CircularProgressIndicator()),
-                error: (e, _) => const Center(child: Text('—')),
-              ),
-            ),
-          ],
-        ),
-      ),
     );
   }
 }
