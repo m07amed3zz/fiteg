@@ -93,6 +93,7 @@ jobs:
           shots shot_home_phone_test.dart
           shots shot_today_samples_test.dart
           shots today_buttons_test.dart
+          shots today_film_test.dart
           shots program_cards_preview_test.dart
           shots shot_systems_chip_test.dart
           shots profile_sync_test.dart
@@ -127,11 +128,26 @@ jobs:
             echo "::error::$red test file(s) failed"
             exit 1
           fi
+      - name: Stitch the day-screen film
+        # The frames are already written; one short mp4 is easier to watch than
+        # ninety stills.
+        if: always()
+        continue-on-error: true
+        run: |
+          (command -v ffmpeg >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)) || true
+          ls test/shots/frames_today 2>/dev/null | wc -l || true
+          ffmpeg -y -framerate 12 -i test/shots/frames_today/f_%03d.png \
+            -vf "scale=trunc(iw/2)*2:trunc(ih/2)*2,format=yuv420p" \
+            -c:v libx264 -crf 22 -movflags +faststart test/shots/today_film.mp4
+          ls -l test/shots/today_film.mp4
+
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: fiteg-shots
-          path: test/shots/*.png
+          path: |
+            test/shots/*.png
+            test/shots/*.mp4
 
   # One loop of every exercise in the dataset catalog, for the picking page.
   # Not part of the app and not part of a build.
