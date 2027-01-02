@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:math' as math;
 
 import 'package:http/http.dart' as http;
 
@@ -219,17 +220,23 @@ class SyncService {
 
     final rest = docs.where((d) => d.entity != 'session').toList();
     if (rest.isEmpty) return;
-    final res = await _client.post(
-      Uri.parse('$kSupabaseUrl/rest/v1/docs?on_conflict=user_id,entity,id'),
-      headers: {..._headers, 'Prefer': 'resolution=merge-duplicates,return=minimal'},
-      // user_id goes on the row itself: RLS matches it against auth.uid(), and
-      // the column may have no default on the server.
-      body: jsonEncode(rest
-          .map((d) => <String, dynamic>{...d.toRow(), if (_userId != null) 'user_id': _userId})
-          .toList()),
-    );
-    if (res.statusCode >= 300) {
-      throw SyncException(res.body, status: res.statusCode);
+    // A day of rows is a lot of documents: they go up in batches, so one huge
+    // request cannot time out and lose the lot.
+    const int batch = 150;
+    for (int i = 0; i < rest.length; i += batch) {
+      final List<SyncDoc> slice = rest.sublist(i, math.min(i + batch, rest.length));
+      final res = await _client.post(
+        Uri.parse('$kSupabaseUrl/rest/v1/docs?on_conflict=user_id,entity,id'),
+        headers: {..._headers, 'Prefer': 'resolution=merge-duplicates,return=minimal'},
+        // user_id goes on the row itself: RLS matches it against auth.uid(), and
+        // the column may have no default on the server.
+        body: jsonEncode(slice
+            .map((d) => <String, dynamic>{...d.toRow(), if (_userId != null) 'user_id': _userId})
+            .toList()),
+      );
+      if (res.statusCode >= 300) {
+        throw SyncException(res.body, status: res.statusCode);
+      }
     }
   }
 

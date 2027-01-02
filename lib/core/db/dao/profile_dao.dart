@@ -126,6 +126,34 @@ class ProfileDao {
     );
   }
 
+  /// The fixed facts do not reset with the day and are not counters: every
+  /// change is kept with its date, so the history can say "weight 84 → 82 on
+  /// the 12th" instead of only showing today's number.
+  static const Map<String, String> _tracked = <String, String>{
+    'height_cm': 'الطول',
+    'weight_kg': 'الوزن',
+    'birth_date': 'تاريخ الميلاد',
+    'target_weight_kg': 'الوزن المستهدف',
+    'activity_level': 'مستوى النشاط',
+    'goal': 'الهدف',
+  };
+
+  Future<void> _logChanges(Map<String, Object?> before, Map<String, Object?> after, int at) async {
+    for (final MapEntry<String, String> entry in _tracked.entries) {
+      final String field = entry.key;
+      final String oldValue = before[field]?.toString() ?? '';
+      final String newValue = after[field]?.toString() ?? '';
+      if (oldValue == newValue || (oldValue.isEmpty && newValue.isEmpty)) continue;
+      await _db.db.insert('profile_changes', {
+        'id': 'pc-$at-$field',
+        'field': field,
+        'old_value': oldValue.isEmpty ? null : oldValue,
+        'new_value': newValue.isEmpty ? null : newValue,
+        'changed_at': at,
+      });
+    }
+  }
+
   Future<void> save(Profile p) async {
     final now = DateTime.now().millisecondsSinceEpoch;
     final values = {
@@ -146,6 +174,7 @@ class ProfileDao {
       await _db.db.insert('profiles', {...values, 'created_at': now});
     } else {
       await _db.db.update('profiles', values, where: 'id = ?', whereArgs: [_id]);
+      await _logChanges(existing.first, values, now);
     }
 
     // Keep a dated row in nutrition_targets so history survives a profile edit.

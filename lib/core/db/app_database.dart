@@ -9,7 +9,7 @@ class AppDatabase {
   AppDatabase._(this.db);
   final Database db;
 
-  static const int schemaVersion = 7;
+  static const int schemaVersion = 8;
   static const String _seedAsset = 'assets/seed/exercises.json';
   static const String _foodsAsset = 'assets/seed/foods.json';
   static const String _programsAsset = 'assets/seed/programs.json';
@@ -81,6 +81,13 @@ class AppDatabase {
       await step('CREATE TABLE IF NOT EXISTS food_servings ('
           'id TEXT PRIMARY KEY, food_id TEXT NOT NULL REFERENCES foods(id) ON DELETE CASCADE, '
           'label TEXT NOT NULL, grams REAL NOT NULL, sort INTEGER NOT NULL DEFAULT 0)');
+    }
+    if (from < 8) {
+      // What he changed and when: the fixed facts are not counters, so their
+      // story is kept as dated rows instead of a single current value.
+      await step('CREATE TABLE IF NOT EXISTS profile_changes ('
+          'id TEXT PRIMARY KEY, field TEXT NOT NULL, old_value TEXT, new_value TEXT, '
+          'changed_at INTEGER NOT NULL)');
     }
     if (from < 7) {
       // Walking and running: one row per day, plus the sessions started here.
@@ -777,6 +784,13 @@ class AppDatabase {
       soreness INTEGER,
       stress INTEGER,
       pain_note TEXT
+    )''',
+    '''CREATE TABLE profile_changes (
+      id TEXT PRIMARY KEY,
+      field TEXT NOT NULL,
+      old_value TEXT,
+      new_value TEXT,
+      changed_at INTEGER NOT NULL
     )''',
     '''CREATE TABLE outbox (
       id TEXT PRIMARY KEY,

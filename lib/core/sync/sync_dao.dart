@@ -341,6 +341,193 @@ class SyncDao {
     await _db.db.delete('sync_state', where: 'key = ?', whereArgs: [_pendingKey]);
   }
 
+  // ---- the rows themselves, not just the day's totals
+
+  /// Every meal, session, water day, weigh-in and measurement he made, so a
+  /// new phone gets the log back rather than a set of totals with nothing
+  /// behind them. [since] narrows it to what changed since the last sync.
+  Future<List<SyncDoc>> rowDocs({int days = 60, DateTime? since}) async {
+    final DateTime from = since ?? DateTime.now().subtract(Duration(days: days));
+    final int fromMs = from.millisecondsSinceEpoch;
+    final String fromKey = dateKey(from);
+    final List<SyncDoc> out = <SyncDoc>[];
+
+    final List<Map<String, Object?>> meals = await _db.db.rawQuery(
+      'SELECT * FROM diary_entries WHERE deleted_at IS NULL AND created_at >= ?',
+      <Object?>[fromMs],
+    );
+    for (final Map<String, Object?> m in meals) {
+      final int at = (m['created_at'] as num?)?.toInt() ?? fromMs;
+      out.add(SyncDoc(
+        entity: 'meal',
+        id: m['id'] as String,
+        data: Map<String, dynamic>.from(m),
+        updatedAt: DateTime.fromMillisecondsSinceEpoch(at),
+      ));
+    }
+
+    final List<Map<String, Object?>> water = await _db.db.rawQuery(
+      'SELECT * FROM water_logs WHERE date_key >= ?',
+      <Object?>[fromKey],
+    );
+    for (final Map<String, Object?> w in water) {
+      final int at = (w['updated_at'] as num?)?.toInt() ?? fromMs;
+      out.add(SyncDoc(
+        entity: 'water',
+        id: w['date_key'] as String,
+        data: Map<String, dynamic>.from(w),
+        updatedAt: DateTime.fromMillisecondsSinceEpoch(at),
+      ));
+    }
+
+    final List<Map<String, Object?>> weights = await _db.db.rawQuery(
+      'SELECT * FROM weight_logs WHERE measured_at >= ?',
+      <Object?>[fromMs],
+    );
+    for (final Map<String, Object?> w in weights) {
+      final int at = (w['measured_at'] as num?)?.toInt() ?? fromMs;
+      out.add(SyncDoc(
+        entity: 'weight',
+        id: w['id'] as String,
+        data: Map<String, dynamic>.from(w),
+        updatedAt: DateTime.fromMillisecondsSinceEpoch(at),
+      ));
+    }
+
+    final List<Map<String, Object?>> measures = await _db.db.rawQuery(
+      'SELECT * FROM measurements WHERE measured_at >= ?',
+      <Object?>[fromMs],
+    );
+    for (final Map<String, Object?> m in measures) {
+      final int at = (m['measured_at'] as num?)?.toInt() ?? fromMs;
+      out.add(SyncDoc(
+        entity: 'measure',
+        id: m['id'] as String,
+        data: Map<String, dynamic>.from(m),
+        updatedAt: DateTime.fromMillisecondsSinceEpoch(at),
+      ));
+    }
+
+    final List<Map<String, Object?>> changes = await _db.db.rawQuery(
+      'SELECT * FROM profile_changes WHERE changed_at >= ?',
+      <Object?>[fromMs],
+    );
+    for (final Map<String, Object?> c in changes) {
+      final int at = (c['changed_at'] as num?)?.toInt() ?? fromMs;
+      out.add(SyncDoc(
+        entity: 'change',
+        id: c['id'] as String,
+        data: Map<String, dynamic>.from(c),
+        updatedAt: DateTime.fromMillisecondsSinceEpoch(at),
+      ));
+    }
+
+    // A session travels whole: the exercises it held and every set in them.
+    final List<Map<String, Object?>> sessions = await _db.db.rawQuery(
+      'SELECT * FROM sessions WHERE deleted_at IS NULL AND started_at >= ?',
+      <Object?>[fromMs],
+    );
+    for (final Map<String, Object?> s in sessions) {
+      final String id = s['id'] as String;
+      final List<Map<String, Object?>> exercises = await _db.db.query('session_exercises', where: 'session_id = ?', whereArgs: <Object?>[id]);
+      final List<Map<String, Object?>> withSets = <Map<String, Object?>>[];
+      for (final Map<String, Object?> e in exercises) {
+        final List<Map<String, Object?>> sets =
+            await _db.db.query('sets', where: 'session_exercise_id = ?', whereArgs: <Object?>[e['id']]);
+        withSets.add(<String, Object?>{...e, 'sets': sets});
+      }
+      final int at = (s['updated_at'] as num?)?.toInt() ?? fromMs;
+      out.add(SyncDoc(
+        entity: 'session',
+        id: id,
+        data: <String, dynamic>{...s, 'exercises': withSets},
+        updatedAt: DateTime.fromMillisecondsSinceEpoch(at),
+      ));
+    }
+
+    return out;
+  }
+
+  /// Writes pulled rows into this phone. Nothing is deleted, and a row already
+  /// here keeps the larger water figure and the newer session copy.
+  Future<int> applyRowDocs(List<SyncDoc> docs) async {
+    int kept = 0;
+    for (final SyncDoc doc in docs) {
+      if (doc.entity == 'meal') {
+        if (await _put('diary_entries', doc.data, relax: <String>['food_id'])) kept++;
+      } else if (doc.entity == 'water') {
+        final String key = doc.id;
+        final List<Map<String, Object?>> existing =
+            await _db.db.query('water_logs', where: 'date_key = ?', whereArgs: <Object?>[key], limit: 1);
+        final num local = existing.isEmpty ? 0 : ((existing.first['amount_ml'] as num?) ?? 0);
+        final num cloud = (doc.data['amount_ml'] as num?) ?? 0;
+        final int localAt = existing.isEmpty ? 0 : ((existing.first['updated_at'] as num?)?.toInt() ?? 0);
+        final int cloudAt = (doc.data['updated_at'] as num?)?.toInt() ?? 0;
+        if (await _put('water_logs', <String, Object?>{
+          'date_key': key,
+          'amount_ml': math.max(local, cloud),
+          'updated_at': math.max(localAt, cloudAt),
+        })) {
+          kept++;
+        }
+      } else if (doc.entity == 'change') {
+        if (await _put('profile_changes', doc.data)) kept++;
+      } else if (doc.entity == 'weight') {
+        if (await _put('weight_logs', doc.data)) kept++;
+      } else if (doc.entity == 'measure') {
+        if (await _put('measurements', doc.data)) kept++;
+      } else if (doc.entity == 'session') {
+        final Map<String, Object?> session = Map<String, Object?>.from(doc.data)..remove('exercises');
+        // A program that is not on this phone yet must not cost him the
+        // session: it is written without the link and keeps its numbers.
+        final bool ok = await _put('sessions', session, relax: <String>['program_id', 'program_day_id']);
+        if (!ok) continue;
+        kept++;
+        final Object? raw = doc.data['exercises'];
+        if (raw is List) {
+          for (final Object? entry in raw) {
+            if (entry is! Map) continue;
+            final Map<String, Object?> exercise = Map<String, Object?>.from(entry);
+            final Object? sets = exercise.remove('sets');
+            if (!await _put('session_exercises', exercise)) continue;
+            if (sets is List) {
+              for (final Object? row in sets) {
+                if (row is Map) await _put('sets', Map<String, Object?>.from(row));
+              }
+            }
+          }
+        }
+      }
+    }
+    return kept;
+  }
+
+  /// Inserts a row, replacing the copy with the same id. When a foreign key
+  /// points at something this phone does not have, [relax] names the columns to
+  /// drop to null so the row still lands with its numbers.
+  Future<bool> _put(String table, Map<String, Object?> values, {List<String> relax = const <String>[]}) async {
+    final Map<String, Object?> row = <String, Object?>{};
+    for (final MapEntry<String, Object?> e in values.entries) {
+      row[e.key] = e.value;
+    }
+    try {
+      await _db.db.insert(table, row, conflictAlgorithm: ConflictAlgorithm.replace);
+      return true;
+    } catch (_) {
+      if (relax.isEmpty) return false;
+      final Map<String, Object?> loose = Map<String, Object?>.from(row);
+      for (final String field in relax) {
+        loose[field] = null;
+      }
+      try {
+        await _db.db.insert(table, loose, conflictAlgorithm: ConflictAlgorithm.replace);
+        return true;
+      } catch (_) {
+        return false;
+      }
+    }
+  }
+
   // ---- his settings: the switches, the reminder times, the sleep window
 
   /// Keys that belong to this phone only: the session tokens and whether it

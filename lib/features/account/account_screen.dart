@@ -11,6 +11,7 @@ import '../../core/providers.dart';
 import '../../core/theme/tokens.dart';
 import '../../l10n/app_localizations.dart';
 import '../common/ui.dart';
+import '../progress/history_screen.dart';
 import '../settings/settings_screen.dart';
 import 'credits_screen.dart';
 import 'profile_sheet.dart';
@@ -119,6 +120,20 @@ class AccountScreen extends ConsumerWidget {
                     ),
                   ],
                 ),
+              ),
+            ),
+            const SizedBox(height: Insets.m),
+            // The log: every day behind the counters, and every change to the
+            // facts that do not reset.
+            AppCard(
+              padding: const EdgeInsets.symmetric(vertical: Insets.s),
+              child: _row(
+                context,
+                icon: Icons.history_rounded,
+                title: 'السجل',
+                subtitle: 'كل يوم: ميه، وجبات، سعرات، تمرين، وتغييرات بياناتك',
+                trailing: const Icon(Icons.chevron_left_rounded, size: 20),
+                onTap: () => Navigator.of(context).push(sharedAxisRoute(const HistoryScreen())),
               ),
             ),
             const SizedBox(height: Insets.m),

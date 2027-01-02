@@ -112,6 +112,7 @@ jobs:
           shots shot_home_phone_test.dart
           shots shot_home_cards_test.dart
           shots shot_permissions_test.dart
+          shots shot_history_test.dart
           shots shot_splash_film_test.dart
           shots shot_today_samples_test.dart
           shots today_buttons_test.dart

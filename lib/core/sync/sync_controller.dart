@@ -329,14 +329,20 @@ class SyncController extends Notifier<SyncStatus> {
       final int photoKept = await dao.applyPhotoDocs(pulled, cloudWins: firstRun);
       if (photoKept > 0) ref.invalidate(avatarProvider);
 
+      // The rows behind the totals: meals, sessions with their sets, water,
+      // weigh-ins, measurements.
+      final int rowsKept = await dao.applyRowDocs(pulled);
+
       // 2. This phone's own work, now that it agrees with the account.
       final List<SyncDoc> docs = await dao.dayDocs();
+      final List<SyncDoc> rows = await dao.rowDocs(since: firstRun ? null : since);
       final SyncDoc? profile = await dao.profileDoc();
       final SyncDoc? settings = await dao.settingsDoc();
       final SyncDoc? photo = await dao.photoDoc();
       final bool hasProfile = profile != null && profileWasSet(await profiles.load());
       await service.push(<SyncDoc>[
         ...docs,
+        ...rows,
         if (hasProfile) profile,
         if (settings != null) settings,
         if (photo != null) photo,
@@ -354,7 +360,7 @@ class SyncController extends Notifier<SyncStatus> {
         clearChoice: choice == null,
         message: choice != null
             ? 'حمّلنا بيانات حسابك. فيه فرق في بياناتك الثابتة — اختار من كارت الحساب.'
-            : 'تم النسخ: ${docs.length} يوم، واستقبلنا $kept.',
+            : 'تم النسخ: ${docs.length} يوم و${rows.length} صف، واستقبلنا $kept و$rowsKept.',
       );
     } on SyncException catch (e) {
       state = state.copyWith(busy: false, message: 'تعذّرت المزامنة (${e.status ?? e.message}).');
