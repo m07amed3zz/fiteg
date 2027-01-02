@@ -184,6 +184,12 @@ class _GoogleAccountCardState extends ConsumerState<_GoogleAccountCard> {
       final ok = await ref.read(syncControllerProvider.notifier).startWithToken(account.idToken);
       if (!mounted) return;
       final sync = ref.read(syncControllerProvider);
+      // The account and this phone disagree about the fixed facts: ask now,
+      // while he is looking, instead of leaving it buried on this screen.
+      if (ok && sync.choice != null && mounted) {
+        await _askWhichProfile(sync.choice!);
+        if (!mounted) return;
+      }
       messenger.showSnackBar(SnackBar(
         content: Text(ok
             ? (sync.message ?? 'تم تسجيل الدخول: ${account.email}')
@@ -203,6 +209,38 @@ class _GoogleAccountCardState extends ConsumerState<_GoogleAccountCard> {
     } finally {
       if (mounted) setState(() => _busy = false);
     }
+  }
+
+  Future<void> _askWhichProfile(Map<String, Object?> choice) async {
+    final bool? useCloud = await showDialog<bool>(
+      context: context,
+      builder: (BuildContext context) => AlertDialog(
+        title: const Text('بياناتك مختلفة بين حسابك والجهاز'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            const Text('حسابك عليه بيانات، والجهاز عليه بيانات تانية. اختار اللي نكمّل بيه:'),
+            const SizedBox(height: 12),
+            _SideLine(label: 'من حسابك', text: _ProfileChoiceCard.facts(choice['cloud'])),
+            const SizedBox(height: 6),
+            _SideLine(label: 'على الجهاز', text: _ProfileChoiceCard.facts(choice['local'])),
+          ],
+        ),
+        actions: <Widget>[
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: const Text('بيانات الجهاز'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            child: const Text('بيانات حسابي'),
+          ),
+        ],
+      ),
+    );
+    if (useCloud == null) return;
+    await ref.read(syncControllerProvider.notifier).resolveProfileChoice(useCloud: useCloud);
   }
 
   Future<void> _signOut() async {
@@ -276,6 +314,10 @@ class _GoogleAccountCardState extends ConsumerState<_GoogleAccountCard> {
                     style: text.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
                   ),
                 ],
+                if (signed && sync.choice != null) ...<Widget>[
+                  const SizedBox(height: Insets.m),
+                  _ProfileChoiceCard(choice: sync.choice!, busy: sync.busy),
+                ],
               ],
             ),
           ),
@@ -348,4 +390,108 @@ class _GoogleAccountCardState extends ConsumerState<_GoogleAccountCard> {
 
 extension _IfEmpty on String {
   String ifEmpty(String fallback) => isEmpty ? fallback : this;
+}
+
+
+/// The account's fixed facts beside this phone's, with the two ways out.
+class _ProfileChoiceCard extends ConsumerWidget {
+  const _ProfileChoiceCard({required this.choice, required this.busy});
+
+  final Map<String, Object?> choice;
+  final bool busy;
+
+  static String facts(Object? side) {
+    if (side is! Map) return 'مفيش بيانات';
+    final List<String> parts = <String>[];
+    final num? height = side['height_cm'] as num?;
+    final num? weight = side['weight_kg'] as num?;
+    final num? target = side['target_weight_kg'] as num?;
+    final String? birth = side['birth_date'] as String?;
+    if (height != null) parts.add('الطول ${numText(height.toDouble())} سم');
+    if (weight != null) parts.add('الوزن ${numText(weight.toDouble(), decimals: 1)} كجم');
+    final int? age = _ageFrom(birth);
+    if (age != null) parts.add('العمر $age سنة');
+    if (target != null) parts.add('الهدف ${numText(target.toDouble(), decimals: 1)} كجم');
+    switch (side['goal'] as String?) {
+      case 'bulk':
+        parts.add('تضخيم');
+      case 'cut':
+        parts.add('تنشيف');
+      case 'maintain':
+        parts.add('ثبات');
+    }
+    return parts.isEmpty ? 'مفيش بيانات' : parts.join('، ');
+  }
+
+  static int? _ageFrom(String? birth) {
+    if (birth == null) return null;
+    final DateTime? date = DateTime.tryParse(birth);
+    if (date == null) return null;
+    final DateTime now = DateTime.now();
+    int years = now.year - date.year;
+    if (now.month < date.month || (now.month == date.month && now.day < date.day)) years--;
+    return years;
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final text = Theme.of(context).textTheme;
+    final scheme = Theme.of(context).colorScheme;
+    return Container(
+      padding: const EdgeInsets.all(Insets.m),
+      decoration: BoxDecoration(
+        color: scheme.primary.withValues(alpha: 0.10),
+        borderRadius: BorderRadius.circular(Radii.field),
+        border: Border.all(color: scheme.primary.withValues(alpha: 0.45)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Text('بياناتك مختلفة بين حسابك والجهاز', style: text.titleSmall),
+          const SizedBox(height: 6),
+          _SideLine(label: 'من حسابك', text: facts(choice['cloud'])),
+          const SizedBox(height: 4),
+          _SideLine(label: 'على الجهاز', text: facts(choice['local'])),
+          const SizedBox(height: Insets.s),
+          Row(
+            children: <Widget>[
+              Expanded(
+                child: FilledButton(
+                  onPressed: busy ? null : () => ref.read(syncControllerProvider.notifier).resolveProfileChoice(useCloud: true),
+                  child: const Text('بيانات حسابي'),
+                ),
+              ),
+              const SizedBox(width: Insets.s),
+              Expanded(
+                child: OutlinedButton(
+                  onPressed: busy ? null : () => ref.read(syncControllerProvider.notifier).resolveProfileChoice(useCloud: false),
+                  child: const Text('بيانات الجهاز'),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _SideLine extends StatelessWidget {
+  const _SideLine({required this.label, required this.text});
+  final String label;
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final TextStyle? style = Theme.of(context).textTheme.bodySmall;
+    final Color color = Theme.of(context).colorScheme.onSurfaceVariant;
+    return Text.rich(
+      TextSpan(
+        children: <InlineSpan>[
+          TextSpan(text: '$label: ', style: style?.copyWith(color: color, fontWeight: FontWeight.w700)),
+          TextSpan(text: text, style: style?.copyWith(color: color)),
+        ],
+      ),
+    );
+  }
 }

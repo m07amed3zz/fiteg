@@ -1,9 +1,11 @@
 import 'dart:convert';
+import 'dart:math' as math;
 
 import 'package:sqflite/sqflite.dart' show ConflictAlgorithm;
 
 import '../db/app_database.dart';
 import '../db/dao/nutrition_dao.dart';
+import '../db/dao/profile_dao.dart';
 import 'sync_service.dart';
 
 /// Reads and writes the one thing cloud sync moves: a per-day snapshot.
@@ -77,41 +79,143 @@ class SyncDao {
           data['workouts'] == 0 &&
           data['weight_kg'] == null;
       if (empty && back > 0) continue;
-      await _set('day:$key', jsonEncode(data));
+      // The day is stamped with its own last write, not with "now": a day he
+      // has not touched for a week must not look newer than the account's copy
+      // just because the app was opened today.
+      final DateTime stamp = await _lastWrite(day, key);
+      // The copy already on this phone may hold more than the live tables do -
+      // a day pulled back from the account, or one restored on a new phone -
+      // and that copy must not be overwritten by today's smaller numbers.
+      final Map<String, Object?>? stored = await _storedDay(key);
+      final DateTime? storedStamp = stored == null ? null : DateTime.tryParse((stored['synced_at'] as String?) ?? '');
+      final Map<String, Object?> merged = _mergeDay(local: data, localStamp: stamp, other: stored, otherStamp: storedStamp);
+      final DateTime finalStamp = storedStamp != null && storedStamp.isAfter(stamp) ? storedStamp : stamp;
+      await _set('day:$key', jsonEncode(<String, Object?>{...merged, 'synced_at': finalStamp.toUtc().toIso8601String()}));
       out.add(SyncDoc(
         entity: 'day',
         id: key,
-        data: data,
-        updatedAt: DateTime.now(),
+        data: merged,
+        updatedAt: finalStamp,
       ));
     }
     return out;
   }
 
+  /// When this day was last written on this phone: water, a meal, a finished
+  /// session or a weigh-in, whichever came last.
+  Future<DateTime> _lastWrite(DateTime day, String key) async {
+    final int start = _startOf(day);
+    final int end = _startOf(day.add(const Duration(days: 1)));
+    int last = start;
+    void take(Object? value) {
+      final int? ms = (value as num?)?.toInt();
+      if (ms != null && ms > last) last = ms;
+    }
+
+    final water = await _db.db.rawQuery('SELECT updated_at FROM water_logs WHERE date_key = ? LIMIT 1', [key]);
+    if (water.isNotEmpty) take(water.first['updated_at']);
+    final meals = await _db.db.rawQuery(
+      'SELECT MAX(created_at) AS at FROM diary_entries WHERE date_key = ? AND deleted_at IS NULL',
+      [key],
+    );
+    if (meals.isNotEmpty) take(meals.first['at']);
+    final sessions = await _db.db.rawQuery(
+      'SELECT MAX(COALESCE(ended_at, updated_at)) AS at FROM sessions WHERE deleted_at IS NULL AND started_at >= ? AND started_at < ?',
+      [start, end],
+    );
+    if (sessions.isNotEmpty) take(sessions.first['at']);
+    final weight = await _db.db.rawQuery(
+      'SELECT MAX(measured_at) AS at FROM weight_logs WHERE measured_at >= ? AND measured_at < ?',
+      [start, end],
+    );
+    if (weight.isNotEmpty) take(weight.first['at']);
+    return DateTime.fromMillisecondsSinceEpoch(last);
+  }
+
   static int _startOf(DateTime day) =>
       DateTime(day.year, day.month, day.day).millisecondsSinceEpoch;
 
-  /// Keeps a pulled day only when it is newer than the local copy, so a device
-  /// that has been offline longer never overwrites fresher numbers.
-  Future<int> applyDayDocs(List<SyncDoc> docs) async {
+  /// The numbers a day is counted by. Two copies of the same day never add up
+  /// to double and never delete each other: the larger value wins, so a phone
+  /// that spent the day offline and the account's copy end up as one day with
+  /// everything on it.
+  static const List<String> _counted = <String>[
+    'kcal',
+    'protein',
+    'carbs',
+    'fat',
+    'meals',
+    'water_ml',
+    'workouts',
+    'sets',
+    'reps',
+    'volume_kg',
+  ];
+
+  /// Merges pulled days into this phone, by date.
+  ///
+  /// [merge] off is the old "newest wins" behaviour, kept for the one case it
+  /// is right: a straight restore that must not invent numbers.
+  Future<int> applyDayDocs(List<SyncDoc> docs, {bool merge = true}) async {
     int kept = 0;
     for (final doc in docs) {
       if (doc.entity != 'day') continue;
       final key = 'day:${doc.id}';
-      final existing = await _db.db.query('sync_state', where: 'key = ?', whereArgs: [key], limit: 1);
-      if (existing.isNotEmpty) {
-        final local = jsonDecode(existing.first['value'] as String) as Map<String, Object?>;
-        final localStamp = local['synced_at'] as String?;
-        if (localStamp != null && DateTime.parse(localStamp).isAfter(doc.updatedAt)) continue;
+      final Map<String, Object?>? local = await _storedDay(key);
+      final DateTime? localStamp = local == null ? null : DateTime.tryParse((local['synced_at'] as String?) ?? '');
+      if (local != null && !merge) {
+        if (localStamp != null && localStamp.isAfter(doc.updatedAt)) continue;
       }
-      final merged = <String, Object?>{
-        ...doc.data,
-        'synced_at': doc.updatedAt.toUtc().toIso8601String(),
-      };
-      await _set(key, jsonEncode(merged));
+      final Map<String, Object?> out;
+      DateTime stamp;
+      if (local == null) {
+        out = <String, Object?>{...doc.data};
+        stamp = doc.updatedAt;
+      } else {
+        out = _mergeDay(local: local, localStamp: localStamp ?? doc.updatedAt, other: doc.data, otherStamp: doc.updatedAt);
+        stamp = localStamp != null && localStamp.isAfter(doc.updatedAt) ? localStamp : doc.updatedAt;
+      }
+      out['synced_at'] = stamp.toUtc().toIso8601String();
+      await _set(key, jsonEncode(out));
       kept++;
     }
     return kept;
+  }
+
+  /// The day document already on this phone, or null.
+  Future<Map<String, Object?>?> _storedDay(String key) async {
+    final rows = await _db.db.query('sync_state', where: 'key = ?', whereArgs: [key], limit: 1);
+    if (rows.isEmpty) return null;
+    try {
+      final String? raw = rows.first['value'] as String?;
+      if (raw == null || raw.isEmpty) return null;
+      return Map<String, Object?>.from(jsonDecode(raw) as Map);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// One day from two copies: every count takes the larger of the two, the
+  /// weight takes the newer one, and nothing is ever removed.
+  Map<String, Object?> _mergeDay({
+    required Map<String, Object?> local,
+    required DateTime localStamp,
+    Map<String, Object?>? other,
+    DateTime? otherStamp,
+  }) {
+    if (other == null) return <String, Object?>{...local};
+    final Map<String, Object?> out = <String, Object?>{...local};
+    for (final String field in _counted) {
+      final num a = (local[field] as num?) ?? 0;
+      final num b = (other[field] as num?) ?? 0;
+      out[field] = math.max(a, b);
+    }
+    final num? localWeight = local['weight_kg'] as num?;
+    final num? otherWeight = other['weight_kg'] as num?;
+    final bool otherNewer = otherStamp != null && otherStamp.isAfter(localStamp);
+    out['weight_kg'] = otherNewer ? (otherWeight ?? localWeight) : (localWeight ?? otherWeight);
+    out['date'] = local['date'] ?? other['date'];
+    return out;
   }
 
   /// The profile document: the questionnaire's answers together with the body
@@ -157,13 +261,17 @@ class SyncDao {
   /// Writes a pulled profile document into this device. The questionnaire
   /// answers go in first: the shell reads them to decide whether to ask the
   /// questions at all, so a restored account never sees them again.
-  Future<int> applyProfileDocs(List<SyncDoc> docs) async {
+  ///
+  /// [cloudWins] is the first sign-in rule: what the account holds is the truth
+  /// for the fixed facts, so a phone that typed something into the questions
+  /// before signing in does not push its own guess over it.
+  Future<int> applyProfileDocs(List<SyncDoc> docs, {bool cloudWins = false}) async {
     int kept = 0;
     for (final doc in docs) {
       if (doc.entity != 'profile') continue;
       final rows = await _db.db.query('profiles', where: 'id = ?', whereArgs: ['me'], limit: 1);
       final local = rows.isEmpty ? null : (rows.first['updated_at'] as int?);
-      if (local != null && DateTime.fromMillisecondsSinceEpoch(local).isAfter(doc.updatedAt)) continue;
+      if (!cloudWins && local != null && DateTime.fromMillisecondsSinceEpoch(local).isAfter(doc.updatedAt)) continue;
       final d = doc.data;
       final answers = d['onboarding'];
       if (answers is Map && answers.isNotEmpty) {
@@ -231,6 +339,95 @@ class SyncDao {
 
   Future<void> clearPendingProfile() async {
     await _db.db.delete('sync_state', where: 'key = ?', whereArgs: [_pendingKey]);
+  }
+
+  // ---- the fixed facts: the account's copy, and his choice when they differ
+
+  /// The fixed facts as they travel in the profile document.
+  static Map<String, Object?> fixedFromDoc(SyncDoc doc) => <String, Object?>{
+        'display_name': doc.data['display_name'],
+        'birth_date': doc.data['birth_date'],
+        'gender': doc.data['gender'],
+        'height_cm': doc.data['height_cm'],
+        'weight_kg': doc.data['weight_kg'],
+        'target_weight_kg': doc.data['target_weight_kg'],
+        'activity_level': doc.data['activity_level'],
+        'goal': doc.data['goal'],
+      };
+
+  /// The same shape, read off this phone.
+  static Map<String, Object?> fixedFromProfile(Profile p) => <String, Object?>{
+        'display_name': p.displayName.isEmpty ? null : p.displayName,
+        'birth_date': p.birthDate?.toIso8601String().split('T').first,
+        'gender': p.gender,
+        'height_cm': p.heightCm,
+        'weight_kg': p.weightKg,
+        'target_weight_kg': p.targetWeightKg,
+        'activity_level': p.activityLevel,
+        'goal': p.goal,
+      };
+
+  /// True when the account and this phone both hold a value and the values
+  /// disagree. A field only one side has is not a disagreement: there is
+  /// nothing to choose between.
+  static bool profileDiffers(SyncDoc doc, Profile p) {
+    final Map<String, Object?> cloud = fixedFromDoc(doc);
+    final Map<String, Object?> local = fixedFromProfile(p);
+    bool numDiffers(String key, double tolerance) {
+      final num? a = cloud[key] as num?;
+      final num? b = local[key] as num?;
+      if (a == null || b == null) return false;
+      return (a.toDouble() - b.toDouble()).abs() > tolerance;
+    }
+
+    if (numDiffers('height_cm', 0.05)) return true;
+    if (numDiffers('weight_kg', 0.05)) return true;
+    if (numDiffers('target_weight_kg', 0.05)) return true;
+    final String? cloudBirth = (cloud['birth_date'] as String?)?.trim();
+    final String? localBirth = (local['birth_date'] as String?)?.trim();
+    if (cloudBirth != null && cloudBirth.isNotEmpty && localBirth != null && localBirth.isNotEmpty && cloudBirth != localBirth) {
+      return true;
+    }
+    final num? cloudActivity = cloud['activity_level'] as num?;
+    final num? localActivity = local['activity_level'] as num?;
+    if (cloudActivity != null && localActivity != null && cloudActivity.toInt() != localActivity.toInt()) return true;
+    final String? cloudGoal = cloud['goal'] as String?;
+    final String? localGoal = local['goal'] as String?;
+    if (cloudGoal != null && cloudGoal.isNotEmpty && localGoal != null && localGoal.isNotEmpty && cloudGoal != localGoal) {
+      return true;
+    }
+    return false;
+  }
+
+  static const String _choiceKey = 'profile_choice';
+
+  /// Both sides, kept on disk until he answers, so a restart does not decide
+  /// for him and the card is still there with the same numbers.
+  Future<void> saveProfileChoice({required Map<String, Object?> cloud, required Map<String, Object?> local}) => _set(
+        _choiceKey,
+        jsonEncode(<String, Object?>{
+          'cloud': cloud,
+          'local': local,
+          'at': DateTime.now().toUtc().toIso8601String(),
+        }),
+      );
+
+  Future<Map<String, Object?>?> loadProfileChoice() async {
+    final rows = await _db.db.query('sync_state', where: 'key = ?', whereArgs: [_choiceKey], limit: 1);
+    if (rows.isEmpty) return null;
+    try {
+      final String? raw = rows.first['value'] as String?;
+      if (raw == null || raw.isEmpty) return null;
+      final Map<String, Object?> map = Map<String, Object?>.from(jsonDecode(raw) as Map);
+      if (map['cloud'] is! Map || map['local'] is! Map) return null;
+      return map;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<void> clearProfileChoice() async {
+    await _db.db.delete('sync_state', where: 'key = ?', whereArgs: [_choiceKey]);
   }
 
   /// The days already stored, newest first — what the day switcher lists.

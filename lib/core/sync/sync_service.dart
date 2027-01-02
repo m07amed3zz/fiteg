@@ -90,10 +90,14 @@ class SyncException implements Exception {
   String toString() => 'SyncException($status): $message';
 }
 
+/// Where the app's HTTP client comes from. Tests point this at a fake so a
+/// whole sign-in and sync can run without a network.
+http.Client Function() syncClientFactory = http.Client.new;
+
 /// Talks to Supabase over its REST API with the public anon key plus the user's
 /// own access token, so the app ships no secret and RLS does the scoping.
 class SyncService {
-  SyncService({http.Client? client}) : _client = client ?? http.Client();
+  SyncService({http.Client? client}) : _client = client ?? syncClientFactory();
   final http.Client _client;
 
   String? _accessToken;

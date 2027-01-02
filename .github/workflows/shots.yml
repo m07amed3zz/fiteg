@@ -31,6 +31,25 @@ jobs:
         # an hour in. Analysing right after pub get makes a broken change fail
         # in minutes.
         run: flutter analyze --no-fatal-infos --no-fatal-warnings
+      - name: The fast tests, before the hour of rendering
+        # The sync rules, the launch bar and the day screen's buttons answer in
+        # minutes; a red one here must not sit behind an hour of 3D frames.
+        shell: bash {0}
+        run: |
+          red=0
+          run() {
+            if ! flutter test "test/$1"; then
+              echo "::error::test/$1 failed"
+              red=$((red + 1))
+            fi
+          }
+          run sync_first_sign_in_test.dart
+          run splash_bar_test.dart
+          run today_buttons_test.dart
+          if [ "$red" -ne 0 ]; then
+            echo "::error::$red fast test file(s) failed"
+            exit 1
+          fi
       - name: Fetch the exercise media the archive does not ship
         timeout-minutes: 8
         run: |

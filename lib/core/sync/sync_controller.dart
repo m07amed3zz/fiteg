@@ -16,6 +16,7 @@ class SyncStatus {
     this.days = 0,
     this.message,
     this.email,
+    this.choice,
   });
 
   final bool signedIn;
@@ -26,6 +27,11 @@ class SyncStatus {
   /// The account this phone is linked to, restored from storage on start.
   final String? email;
 
+  /// Set when the account and this phone hold different fixed facts: both
+  /// sides, so the account screen can show the account's numbers beside the
+  /// phone's and let him pick instead of deciding for him.
+  final Map<String, Object?>? choice;
+
   SyncStatus copyWith({
     bool? signedIn,
     bool? busy,
@@ -33,7 +39,9 @@ class SyncStatus {
     int? days,
     String? message,
     String? email,
+    Map<String, Object?>? choice,
     bool clearMessage = false,
+    bool clearChoice = false,
   }) =>
       SyncStatus(
         signedIn: signedIn ?? this.signedIn,
@@ -42,6 +50,7 @@ class SyncStatus {
         days: days ?? this.days,
         message: clearMessage ? null : (message ?? this.message),
         email: email ?? this.email,
+        choice: clearChoice ? null : (choice ?? this.choice),
       );
 }
 
@@ -71,8 +80,9 @@ class SyncController extends Notifier<SyncStatus> {
       final dao = SyncDao(ref.read(appDatabaseProvider));
       final last = await dao.lastSync();
       final days = await dao.storedDays();
-      if (last != null || days.isNotEmpty) {
-        state = state.copyWith(lastSync: last, days: days.length);
+      final choice = await dao.loadProfileChoice();
+      if (last != null || days.isNotEmpty || choice != null) {
+        state = state.copyWith(lastSync: last, days: days.length, choice: choice);
       }
     } catch (_) {
       // A cold database is not an error worth showing.
@@ -241,9 +251,16 @@ class SyncController extends Notifier<SyncStatus> {
     state = const SyncStatus();
   }
 
-  /// Pushes a snapshot of the recent days, then pulls anything newer from the
-  /// other device. Safe to call repeatedly.
-  Future<void> syncNow({bool firstRun = false}) async {
+  /// Pulls the account first, merges it into this phone, then sends what this
+  /// phone has.
+  ///
+  /// The order is the whole point. Pushing first is what let a phone that typed
+  /// its height and weight into the questions before signing in overwrite the
+  /// account with them: the local row was stamped "now", so it beat the
+  /// account's copy and the pull that followed had nothing left to apply. Now
+  /// the account is read first, its fixed facts are what this phone shows, and
+  /// only then does anything go up.
+  Future<void> syncNow({bool firstRun = false, bool keepLocalProfile = false}) async {
     final SyncService? service = _service;
     if (service == null) {
       state = state.copyWith(message: 'سجّل الدخول الأول.');
@@ -252,52 +269,107 @@ class SyncController extends Notifier<SyncStatus> {
     state = state.copyWith(busy: true, clearMessage: true);
     try {
       final SyncDao dao = SyncDao(ref.read(appDatabaseProvider));
-      final List<SyncDoc> docs = await dao.dayDocs();
-      // The questionnaire answers and the body facts travel with the days, so
-      // a new phone gets the profile back from the account, not from a form.
-      // A profile that was never filled in is not his data, so it stays off
-      // the account: the row on the account screen says it is unset instead.
-      final SyncDoc? profile = await dao.profileDoc();
-      final bool hasProfile = profile != null && profileWasSet(await ref.read(profileDaoProvider).load());
-      await service.push([...docs, if (hasProfile) profile]);
-      final DateTime? since = await dao.lastSync();
+      final ProfileDao profiles = ref.read(profileDaoProvider);
+
+      // 1. The account.
+      final DateTime? since = firstRun ? null : await dao.lastSync();
       final List<SyncDoc> pulled = await service.pull(since: since);
+      // Days merge by date: the larger count on either side wins, nothing is
+      // deleted, and a day that exists on both does not double.
       final int kept = await dao.applyDayDocs(pulled);
-      // A first sign-in on a phone that has nothing of its own does not swallow
-      // the account's answers silently: they wait for his choice on the
-      // first-run screen, so restoring, editing or skipping is his call.
-      SyncDoc? fromAccount;
-      for (final d in pulled) {
+
+      SyncDoc? cloudProfile;
+      for (final SyncDoc d in pulled) {
         if (d.entity == 'profile') {
-          fromAccount = d;
+          cloudProfile = d;
           break;
         }
       }
-      final bool thisPhoneIsEmpty = (await dao.profileDoc()) == null;
-      if (firstRun && fromAccount != null && thisPhoneIsEmpty) {
-        await dao.savePendingProfile(fromAccount);
-        // The shell is watching for this: it is what puts the restore choice
-        // in front of him instead of the questions.
-        ref.invalidate(pendingProfileProvider);
-      } else {
-        final int profiles = await dao.applyProfileDocs(pulled);
-        if (profiles > 0) _refreshProfile();
+
+      final Profile before = await profiles.load();
+      final bool phoneHasProfile = profileWasSet(before);
+      Map<String, Object?>? choice;
+
+      if (cloudProfile != null && !keepLocalProfile) {
+        final bool differs = phoneHasProfile && SyncDao.profileDiffers(cloudProfile, before);
+        // The account's fixed facts win, always, and they land on the phone
+        // before anything of this phone's goes up: a value he typed into the
+        // questions before signing in never replaces a value the account
+        // already holds, and a new phone gets his real numbers back instead of
+        // asking for them again.
+        await dao.applyProfileDocs(<SyncDoc>[cloudProfile], cloudWins: true);
+        // The account's answers are on the phone now, so the first-run
+        // "restore or ask?" step has nothing left to ask.
+        await dao.clearPendingProfile();
+        _refreshProfile();
+        if (differs) {
+          final Map<String, Object?> cloud = SyncDao.fixedFromDoc(cloudProfile);
+          final Map<String, Object?> local = SyncDao.fixedFromProfile(before);
+          await dao.saveProfileChoice(cloud: cloud, local: local);
+          choice = <String, Object?>{'cloud': cloud, 'local': local};
+        } else {
+          await dao.clearProfileChoice();
+        }
       }
+
+      // 2. This phone's own work, now that it agrees with the account.
+      final List<SyncDoc> docs = await dao.dayDocs();
+      final SyncDoc? profile = await dao.profileDoc();
+      final bool hasProfile = profile != null && profileWasSet(await profiles.load());
+      await service.push(<SyncDoc>[...docs, if (hasProfile) profile]);
+
       final DateTime now = DateTime.now();
       await dao.setLastSync(now);
-      final days = await dao.storedDays();
+      final List<Map<String, Object?>> days = await dao.storedDays();
       state = state.copyWith(
         busy: false,
         signedIn: true,
         lastSync: now,
         days: days.length,
-        message: 'تم النسخ: ${docs.length} يوم، واستقبلنا $kept.',
+        choice: choice,
+        clearChoice: choice == null,
+        message: choice != null
+            ? 'حمّلنا بيانات حسابك. فيه فرق في بياناتك الثابتة — اختار من كارت الحساب.'
+            : 'تم النسخ: ${docs.length} يوم، واستقبلنا $kept.',
       );
     } on SyncException catch (e) {
       state = state.copyWith(busy: false, message: 'تعذّرت المزامنة (${e.status ?? e.message}).');
     } catch (_) {
       state = state.copyWith(busy: false, message: 'تعذّرت المزامنة.');
     }
+  }
+
+  /// His answer to the card: the account's numbers, or the phone's. Choosing
+  /// the phone sends them up, so the two sides agree from then on.
+  Future<void> resolveProfileChoice({required bool useCloud}) async {
+    final SyncDao dao = SyncDao(ref.read(appDatabaseProvider));
+    final Map<String, Object?>? saved = await dao.loadProfileChoice();
+    if (saved == null) {
+      state = state.copyWith(clearChoice: true);
+      return;
+    }
+    if (useCloud) {
+      await dao.clearProfileChoice();
+      state = state.copyWith(clearChoice: true, message: 'بنستخدم بيانات حسابك.');
+      return;
+    }
+    final Map<String, Object?> local = Map<String, Object?>.from(saved['local'] as Map);
+    final String? birth = local['birth_date'] as String?;
+    final Profile profile = Profile(
+      displayName: (local['display_name'] as String?) ?? '',
+      birthDate: birth == null ? null : DateTime.tryParse(birth),
+      gender: (local['gender'] as String?) ?? 'male',
+      heightCm: (local['height_cm'] as num?)?.toDouble(),
+      weightKg: (local['weight_kg'] as num?)?.toDouble(),
+      targetWeightKg: (local['target_weight_kg'] as num?)?.toDouble(),
+      activityLevel: (local['activity_level'] as num?)?.toInt() ?? 2,
+      goal: (local['goal'] as String?) ?? 'bulk',
+    );
+    await ref.read(profileDaoProvider).save(profile);
+    await dao.clearProfileChoice();
+    _refreshProfile();
+    state = state.copyWith(clearChoice: true, message: 'بنستخدم بيانات الجهاز، وبنرفعها لحسابك.');
+    await syncNow(keepLocalProfile: true);
   }
 }
 
