@@ -46,8 +46,8 @@ def render(bg_path, out, lang, title, muscles, days, art_only=False):
     if art_only:
         # The input is the artwork above an older card's panel: it takes the top
         # of the card, and the panel below is painted fresh.
-        inset_x = int(img.width * 0.028)
-        inset_y = int(img.height * 0.028)
+        inset_x = int(img.width * 0.015)
+        inset_y = int(img.height * 0.015)
         art = img.crop((inset_x, inset_y, img.width - inset_x, img.height))
         scale = W / art.width
         art = art.resize((W, max(1, round(art.height * scale))), Image.LANCZOS)
