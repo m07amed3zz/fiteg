@@ -81,6 +81,19 @@ def muscles_of(program, lang):
     return [MUSCLE_NAMES[k][at] for k in best[:3]]
 
 
+# The Arabic face carries no dash, dot or slash glyph: a character it does not
+# have prints as an empty box on the card. The seed writes titles with "/" and
+# "—", so every one of them becomes the Arabic comma before it is drawn.
+AR_PUNCTUATION = {'/': '،', '—': '،', '–': '،', '·': '،', '•': '،', '|': '،'}
+
+
+def ar_title(program):
+    title = program['name_ar']
+    for bad, good in AR_PUNCTUATION.items():
+        title = title.replace(bad, good)
+    return ' '.join(title.split())
+
+
 def day_line(program, lang):
     n = program.get('days_count') or len(program.get('days', []))
     if lang == 'ar':
@@ -141,7 +154,7 @@ def draw(program_id, bg=None, bg_en=None, art_only=False):
             given or out,
             out,
             lang,
-            program['name_ar'] if lang == 'ar' else program['name_en'],
+            ar_title(program) if lang == 'ar' else program['name_en'],
             ' - '.join(muscles_of(program, lang)),
             day_line(program, lang),
             art_only=art_only,
