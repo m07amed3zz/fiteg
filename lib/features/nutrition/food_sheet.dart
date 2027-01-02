@@ -3,7 +3,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/format/ar_num.dart';
-import '../../core/models/models.dart';
+import '../../core/db/dao/nutrition_dao.dart';
 import '../../core/providers.dart';
 import '../../core/theme/tokens.dart';
 import '../common/motion.dart';
