@@ -207,7 +207,9 @@ class _CoverCarouselState extends State<_CoverCarousel> {
         // strip under it fills the rest instead of leaving the page empty.
         const double metaHeight = 92;
         const double dotsHeight = 24;
-        final free = (constraints.maxHeight - metaHeight - dotsHeight).clamp(120.0, 2000.0);
+        // The trailing gap is part of the budget: a card that ignored it pushed
+        // the block 8px past the bottom of a 360x760 phone.
+        final free = (constraints.maxHeight - metaHeight - dotsHeight - Insets.s).clamp(60.0, 2000.0);
         final cardWidth = (free * aspect) < constraints.maxWidth ? (free * aspect) : constraints.maxWidth;
         final cardHeight = cardWidth / aspect;
         // The card, the dots and the day names move as one block and sit
