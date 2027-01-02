@@ -138,7 +138,7 @@ def check():
     return 1 if problems else 0
 
 
-def draw(program_id, bg=None, bg_en=None, art_only=False, focus='auto'):
+def draw(program_id, bg=None, bg_en=None, art_only=False, focus='auto', fit='auto'):
     program = next((p for p in programs() if p['id'] == program_id), None)
     if program is None:
         print(f'no program {program_id} in {SEED}')
@@ -159,6 +159,7 @@ def draw(program_id, bg=None, bg_en=None, art_only=False, focus='auto'):
             day_line(program, lang),
             art_only=art_only,
             focus=focus,
+            fitmode=fit,
         )
     problems = [p for p in (check_card(ar_out), check_card(en_out)) if p]
     for problem in problems:
@@ -175,8 +176,9 @@ def main():
 
     bg, bg_en = value('--bg'), value('--bg-en')
     focus = value('--focus') or 'auto'
+    fit = value('--fit') or 'auto'
     program_id = next(a for a in args if not a.startswith('--') and a not in (bg, bg_en))
-    return draw(program_id, bg, bg_en, art_only='--art-only' in args, focus=focus)
+    return draw(program_id, bg, bg_en, art_only='--art-only' in args, focus=focus, fit=fit)
 
 
 if __name__ == '__main__':

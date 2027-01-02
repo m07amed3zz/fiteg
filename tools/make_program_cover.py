@@ -38,7 +38,7 @@ def fit(draw, text, path, size, max_w, weight=None):
     return font
 
 
-def render(bg_path, out, lang, title, muscles, days, art_only=False, focus='auto'):
+def render(bg_path, out, lang, title, muscles, days, art_only=False, focus='auto', fitmode='auto'):
     """Draw one card. Every card is drawn here, so every card looks the same."""
     rtl = lang == 'ar'
     img = Image.open(bg_path).convert('RGB')
@@ -54,6 +54,18 @@ def render(bg_path, out, lang, title, muscles, days, art_only=False, focus='auto
         art = art.crop((0, 0, W, min(art.height, panel_top)))
         img = Image.new('RGB', (W, H), PANEL)
         img.paste(art, (0, 0))
+    elif (fitmode == 'panel' or (fitmode == 'auto' and img.width / img.height > W / H)):
+        # A wide picture goes in whole, above the panel, instead of being
+        # cropped to the card's tall shape: the panel would otherwise eat the
+        # bottom third, which is exactly where a bar or a weight sits. Nothing
+        # of the picture is lost, only the sides are trimmed to fit the width.
+        scale = max(W / img.width, panel_top / img.height)
+        img = img.resize((round(img.width * scale), round(img.height * scale)), Image.LANCZOS)
+        left = (img.width - W) // 2
+        img = img.crop((left, 0, left + W, min(img.height, panel_top)))
+        canvas = Image.new('RGB', (W, H), PANEL)
+        canvas.paste(img, (0, 0))
+        img = canvas
     else:
         # Cover-crop to the card's shape, keeping the subject centred.
         scale = max(W / img.width, H / img.height)
