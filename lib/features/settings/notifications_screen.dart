@@ -6,6 +6,7 @@ import '../../core/providers.dart';
 import '../../core/theme/tokens.dart';
 import '../common/app_background.dart';
 import '../common/ui.dart';
+import 'permissions_screen.dart';
 
 /// Notification settings: which reminders the app is allowed to send, when the
 /// water nudge goes out, and the sleep window in which it must stay quiet.
@@ -443,6 +444,14 @@ class _HealthCard extends ConsumerWidget {
             line('تذكيرات مسجلة عند النظام', '${h.scheduled}', good: h.scheduled > 0),
             line('المنطقة الزمنية', h.timezone, good: h.timezone.contains('/')),
             const SizedBox(height: Insets.s),
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: TextButton.icon(
+                onPressed: () => Navigator.of(context).push(sharedAxisRoute(const PermissionsScreen())),
+                icon: const Icon(Icons.verified_user_outlined, size: 18),
+                label: const Text('أذونات التطبيق'),
+              ),
+            ),
             if (!h.exactAllowed)
               Padding(
                 padding: const EdgeInsets.only(bottom: 8),

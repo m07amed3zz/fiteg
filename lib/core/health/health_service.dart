@@ -34,6 +34,53 @@ class HealthService {
     HealthDataType.SLEEP_AWAKE,
   ];
 
+  bool _configured = false;
+
+  /// The plugin wants to be configured once before anything else. It is done
+  /// lazily and quietly: a phone without Health Connect answers "no" instead of
+  /// throwing.
+  Future<Health> _ready() async {
+    final Health api = _api;
+    if (!_configured) {
+      try {
+        await api.configure();
+      } catch (_) {
+        // Older builds of the plugin do not need it.
+      }
+      _configured = true;
+    }
+    return api;
+  }
+
+  /// Whether Google Health Connect is on this phone at all.
+  Future<bool> healthConnectAvailable() async {
+    try {
+      return await (await _ready()).isHealthConnectAvailable();
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /// Whether the steps and sleep reads are granted. Null means "cannot tell":
+  /// no Health Connect, or a phone that will not answer.
+  Future<bool?> hasAccess() async {
+    try {
+      final Health api = await _ready();
+      if (!await api.isHealthConnectAvailable()) return null;
+      return await api.hasPermissions(_types);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// Sends him to the store when Health Connect is missing on Android 13 and
+  /// below.
+  Future<void> installHealthConnect() async {
+    try {
+      await (await _ready()).installHealthConnect();
+    } catch (_) {}
+  }
+
   /// Asks for permission. False means Health Connect is missing or the user
   /// said no, which is a normal state, not an error.
   Future<bool> connect() async {

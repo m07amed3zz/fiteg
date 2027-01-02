@@ -12,6 +12,8 @@
     <!-- A reboot empties the alarm book. Without this the scheduled reminders
          are gone until the app is opened again. -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
+    <!-- Lets the app offer the one-tap "no restrictions" battery dialog. -->
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS"/>
     <!-- Step counting. Optional: the app runs without them and asks when the
          user turns the reading on. -->
     <uses-permission android:name="android.permission.ACTIVITY_RECOGNITION"/>

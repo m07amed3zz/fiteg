@@ -1,5 +1,16 @@
 package com.fiteg.fiteg
 
+import android.Manifest
+import android.app.AlarmManager
+import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.net.Uri
+import android.os.Build
+import android.os.PowerManager
+import android.provider.Settings
+import androidx.core.app.NotificationManagerCompat
+import androidx.core.content.ContextCompat
 import androidx.credentials.ClearCredentialStateRequest
 import androidx.credentials.CredentialManager
 import androidx.credentials.CustomCredential
@@ -50,6 +61,77 @@ class MainActivity : FlutterActivity() {
                     else -> result.notImplemented()
                 }
             }
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "fiteg/permissions")
+            .setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "status" -> result.success(permissionStatus())
+                    "open" -> result.success(openSetting(call.argument<String>("what") ?: ""))
+                    else -> result.notImplemented()
+                }
+            }
+    }
+
+    /// Which of the app's permissions the system currently grants, and a way
+    /// to open the exact system page that grants each one. HyperOS hides some
+    /// of these several levels down, so the app takes him straight there.
+    private fun permissionStatus(): Map<String, Any> {
+        val notifications = NotificationManagerCompat.from(this).areNotificationsEnabled()
+        val alarmManager = getSystemService(Context.ALARM_SERVICE) as AlarmManager
+        val exact = Build.VERSION.SDK_INT < Build.VERSION_CODES.S || alarmManager.canScheduleExactAlarms()
+        val power = getSystemService(Context.POWER_SERVICE) as PowerManager
+        val battery = power.isIgnoringBatteryOptimizations(packageName)
+        val camera = ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED
+        val activity =
+            Build.VERSION.SDK_INT < Build.VERSION_CODES.Q ||
+                ContextCompat.checkSelfPermission(this, Manifest.permission.ACTIVITY_RECOGNITION) == PackageManager.PERMISSION_GRANTED
+        return mapOf(
+            "notifications" to notifications,
+            "exactAlarm" to exact,
+            "battery" to battery,
+            "camera" to camera,
+            "activity" to activity
+        )
+    }
+
+    /// Opens the system page for one permission. Returns false when this phone
+    /// has no such page, so the screen can say so instead of doing nothing.
+    private fun openSetting(what: String): Boolean {
+        val intent = when (what) {
+            "notifications" -> Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                .putExtra(Settings.EXTRA_APP_PACKAGE, packageName)
+            "exact" -> if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse("package:$packageName"))
+            } else {
+                Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName"))
+            }
+            "battery" -> Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:$packageName"))
+            "batteryList" -> Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)
+            "health" -> Intent("androidx.health.ACTION_HEALTH_CONNECT_SETTINGS")
+                .putExtra("androidx.health.extra.provider_package_name", packageName)
+            "camera" -> {
+                requestPermissions(arrayOf(Manifest.permission.CAMERA), 44)
+                return true
+            }
+            "activity" -> {
+                requestPermissions(arrayOf(Manifest.permission.ACTIVITY_RECOGNITION), 45)
+                return true
+            }
+            else -> Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName"))
+        }
+        return try {
+            startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            true
+        } catch (e: Exception) {
+            // The direct battery dialog is not on every build: the list is.
+            if (what == "battery") {
+                try {
+                    startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
+                    return true
+                } catch (_: Exception) {
+                }
+            }
+            false
+        }
     }
 
     private fun signIn(serverClientId: String, result: MethodChannel.Result) {

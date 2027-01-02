@@ -10,6 +10,7 @@ import '../common/app_background.dart';
 import '../common/motion.dart';
 import '../common/ui.dart';
 import 'notifications_screen.dart';
+import 'permissions_screen.dart';
 
 /// Everything that is a preference rather than an account: language, theme,
 /// units, alerts, and the version and credits. The account screen keeps the
@@ -79,6 +80,18 @@ class SettingsScreen extends ConsumerWidget {
                   : 'Alerts and the sleep window',
               trailing: const Icon(Icons.chevron_left, size: 20),
               onTap: () => Navigator.of(context).push(sharedAxisRoute(const NotificationsScreen())),
+            ),
+            Divider(height: 1, indent: 64, color: scheme.outlineVariant),
+            // Every permission the app needs, with the system page for each.
+            _row(
+              context,
+              icon: Icons.verified_user_outlined,
+              title: settings.locale == 'ar' ? 'أذونات التطبيق' : 'App permissions',
+              subtitle: settings.locale == 'ar'
+                  ? 'الإشعارات، المنبهات، البطارية، البدء التلقائي'
+                  : 'Notifications, alarms, battery, autostart',
+              trailing: const Icon(Icons.chevron_left, size: 20),
+              onTap: () => Navigator.of(context).push(sharedAxisRoute(const PermissionsScreen())),
             ),
             Divider(height: 1, indent: 64, color: scheme.outlineVariant),
             _row(
