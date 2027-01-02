@@ -109,6 +109,14 @@ void main() {
 
       await expectLater(find.byType(MaterialApp), matchesGoldenFile('shots/today_$name.png'));
 
+      // The page scrolls: the second capture is the part below the fold, where
+      // today's workout and the provisional note sit, so the proportions can be
+      // judged against the water block above them.
+      await tester.drag(find.byType(ListView), const Offset(0, -430));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+      await expectLater(find.byType(MaterialApp), matchesGoldenFile('shots/today_${name}_2.png'));
+
       await tester.runAsync(db.close);
     });
   }
