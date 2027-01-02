@@ -48,6 +48,10 @@ jobs:
             --exercises "$(cat data/e3d_ids.txt)" \
             --sex male \
             --out assets/e3d
+      - name: Every program has an Arabic card and an English one
+        run: |
+          python3 tools/make_program_covers.py --check
+          flutter test test/program_covers_test.dart
       - name: Check every home program row has its clip in the bundle
         run: FITEG_REQUIRE_CLIPS=1 flutter test test/home_program_clips_test.dart
       - name: Render the pictures from the 3D clips

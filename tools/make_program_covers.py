@@ -1,0 +1,159 @@
+#!/usr/bin/env python3
+"""Draw a program's two cards together: the Arabic one and the English one.
+
+A program is never shipped with one card. Every program in
+`assets/seed/programs.json` gets a pair, drawn from the program's own data: its
+name, the muscles it trains and its day count. There is no single-language mode
+here on purpose, so a card cannot be made for one language and forgotten for
+the other.
+
+    python3 tools/make_program_covers.py prog_ppl            # both cards
+    python3 tools/make_program_covers.py prog_ppl --bg photo.png
+    python3 tools/make_program_covers.py --check             # every program
+
+`--check` is what CI runs before a program ships: it fails when a program has
+no card, when a card is missing in either language, or when a card is not the
+card's shape. A new program needs a background photo (`--bg`); a program whose
+card already exists is redrawn from its own artwork.
+"""
+import json
+import os
+import sys
+
+from PIL import Image
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from make_program_cover import W, H, render  # noqa: E402
+
+SEED = 'assets/seed/programs.json'
+OUT_DIR = 'assets/covers/photos'
+MIN_BYTES = 40000
+
+# The muscle a row trains, grouped the way a card says it: a card names the big
+# areas, not every head of every muscle.
+GROUPS = {
+    'chest': ('صدر', 'Chest'),
+    'lats': ('ظهر', 'Back'),
+    'upper_back': ('ظهر', 'Back'),
+    'traps': ('ظهر', 'Back'),
+    'lower_back': ('ظهر', 'Back'),
+    'shoulders_front': ('كتف', 'Shoulders'),
+    'shoulders_side': ('كتف', 'Shoulders'),
+    'shoulders_rear': ('كتف', 'Shoulders'),
+    'biceps': ('بايسبس', 'Biceps'),
+    'triceps': ('ترايسبس', 'Triceps'),
+    'quads': ('أرجل', 'Legs'),
+    'hamstrings': ('أرجل', 'Legs'),
+    'glutes': ('أرجل', 'Legs'),
+    'adductors': ('أرجل', 'Legs'),
+    'abductors': ('أرجل', 'Legs'),
+    'calves': ('سمانة', 'Calves'),
+    'abs': ('كور', 'Core'),
+    'obliques': ('كور', 'Core'),
+}
+
+AR_DIGITS = str.maketrans('0123456789', '٠١٢٣٤٥٦٧٨٩')
+
+
+def slug_of(program_id):
+    """`prog_home_fb` is the card `homefb`: the file names the library already has."""
+    return program_id.replace('prog_', '').replace('_', '')
+
+
+def muscles_of(program, lang):
+    """The card's muscle line: up to three areas, in the order the program trains them."""
+    at = 0 if lang == 'ar' else 1
+    seen = []
+    for day in program.get('days', []):
+        for row in day.get('exercises', []):
+            names = GROUPS.get(row.get('muscle'))
+            if names and names[at] not in seen:
+                seen.append(names[at])
+    return seen[:3]
+
+
+def day_line(program, lang):
+    n = program.get('days_count') or len(program.get('days', []))
+    if lang == 'ar':
+        return f'{str(n).translate(AR_DIGITS)} أيام'
+    return f'{n} days'
+
+
+def card_paths(slug):
+    return (os.path.join(OUT_DIR, f'{slug}_ar.jpg'), os.path.join(OUT_DIR, f'{slug}_en.jpg'))
+
+
+def check_card(path):
+    """What a shipped card must be: there, the card's shape, and not a stub."""
+    if not os.path.exists(path):
+        return f'{path}: missing'
+    if os.path.getsize(path) < MIN_BYTES:
+        return f'{path}: only {os.path.getsize(path)} bytes'
+    with Image.open(path) as img:
+        if img.size != (W, H):
+            return f'{path}: {img.size[0]}x{img.size[1]}, expected {W}x{H}'
+    return None
+
+
+def programs():
+    with open(SEED, encoding='utf-8') as f:
+        data = json.load(f)
+    # The user's own program is not a library card: it has no cover.
+    return [p for p in data['programs'] if not p['id'].startswith('prog_mohamed')]
+
+
+def check():
+    problems = []
+    for program in programs():
+        slug = slug_of(program['id'])
+        for path in card_paths(slug):
+            problem = check_card(path)
+            if problem:
+                problems.append(f"{program['id']}: {problem}")
+    for problem in problems:
+        print('FAIL', problem)
+    print(f'{len(programs())} programs, {len(problems)} problems')
+    return 1 if problems else 0
+
+
+def draw(program_id, bg=None):
+    program = next((p for p in programs() if p['id'] == program_id), None)
+    if program is None:
+        print(f'no program {program_id} in {SEED}')
+        return 1
+    slug = slug_of(program_id)
+    ar_out, en_out = card_paths(slug)
+    art_only = bg is None
+    if art_only and not os.path.exists(ar_out):
+        print(f'{program_id} is new: pass --bg with its background photo')
+        return 1
+    source = bg or ar_out
+    for lang, out in (('ar', ar_out), ('en', en_out)):
+        render(
+            source,
+            out,
+            lang,
+            program['name_ar'] if lang == 'ar' else program['name_en'],
+            ' - '.join(muscles_of(program, lang)),
+            day_line(program, lang),
+            art_only=art_only,
+        )
+    problems = [p for p in (check_card(ar_out), check_card(en_out)) if p]
+    for problem in problems:
+        print('FAIL', problem)
+    return 1 if problems else 0
+
+
+def main():
+    args = sys.argv[1:]
+    if '--check' in args or not args:
+        return check()
+    bg = None
+    if '--bg' in args:
+        bg = args[args.index('--bg') + 1]
+    program_id = next(a for a in args if not a.startswith('--') and a != bg)
+    return draw(program_id, bg)
+
+
+if __name__ == '__main__':
+    sys.exit(main())

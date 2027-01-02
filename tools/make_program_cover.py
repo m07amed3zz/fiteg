@@ -38,10 +38,8 @@ def fit(draw, text, path, size, max_w, weight=None):
     return font
 
 
-def main():
-    args = [a for a in sys.argv[1:] if a != '--art-only']
-    art_only = '--art-only' in sys.argv
-    bg_path, out, lang, title, muscles, days = args[:6]
+def render(bg_path, out, lang, title, muscles, days, art_only=False):
+    """Draw one card. Every card is drawn here, so every card looks the same."""
     rtl = lang == 'ar'
     img = Image.open(bg_path).convert('RGB')
     panel_top = int(H * 0.636)
@@ -109,6 +107,14 @@ def main():
 
     img.save(out, 'JPEG', quality=92, optimize=True)
     print(out, img.size)
+    return out
+
+
+def main():
+    args = [a for a in sys.argv[1:] if a != '--art-only']
+    art_only = '--art-only' in sys.argv
+    bg_path, out, lang, title, muscles, days = args[:6]
+    render(bg_path, out, lang, title, muscles, days, art_only=art_only)
 
 
 if __name__ == '__main__':
