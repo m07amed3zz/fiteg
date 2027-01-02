@@ -102,7 +102,19 @@ void main() {
     }
   }
 
+  /// Lets a screen that just opened finish its first database read. Without
+  /// this the query is still in flight when the test ends, and sqflite's
+  /// ten-second guard timer fails the test on a pending timer even though the
+  /// screen opened correctly.
+  Future<void> settle(WidgetTester tester) async {
+    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 400)));
+    await tester.pump(const Duration(milliseconds: 200));
+    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 200)));
+    await tester.pump(const Duration(milliseconds: 200));
+  }
+
   Future<void> goBack(WidgetTester tester) async {
+    await settle(tester);
     // The day screen is off-stage while another route is on top, so it cannot
     // be found by type: keep the navigator instead.
     tester.state<NavigatorState>(find.byType(Navigator).first).pop();
@@ -152,6 +164,7 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 600));
     expect(find.byType(ProgramsScreen), findsOneWidget, reason: 'no active session: the start button goes to the programs');
+    await settle(tester);
   }, timeout: const Timeout(Duration(minutes: 3)));
 
   testWidgets('the two meal buttons reach the camera flow and the manual sheet', (tester) async {
