@@ -94,25 +94,20 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   setUpAll(_fonts);
 
-  testWidgets('the twelve cards, first half', (tester) async {
-    tester.view.physicalSize = const Size(1080, 960);
-    tester.view.devicePixelRatio = 2.0;
-    addTearDown(tester.view.reset);
-    final ids = kLibraryProgramIds.take(6).toList();
-    await tester.pumpWidget(_grid(ids));
-    await _precache(tester, ids);
-    await expectLater(find.byType(MaterialApp), matchesGoldenFile('shots/program_cards_1.png'));
-  });
-
-  testWidgets('the twelve cards, second half', (tester) async {
-    tester.view.physicalSize = const Size(1080, 960);
-    tester.view.devicePixelRatio = 2.0;
-    addTearDown(tester.view.reset);
-    final ids = kLibraryProgramIds.skip(6).toList();
-    await tester.pumpWidget(_grid(ids));
-    await _precache(tester, ids);
-    await expectLater(find.byType(MaterialApp), matchesGoldenFile('shots/program_cards_2.png'));
-  });
+  // Every card in the library, six to a picture. The three home programs sit
+  // past the twelfth, so a fixed take/skip would never show them.
+  for (var page = 0; page * 6 < kLibraryProgramIds.length; page++) {
+    final first = page * 6;
+    final ids = kLibraryProgramIds.skip(first).take(6).toList();
+    testWidgets('the library cards, page ${page + 1}', (tester) async {
+      tester.view.physicalSize = const Size(1080, 960);
+      tester.view.devicePixelRatio = 2.0;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(_grid(ids));
+      await _precache(tester, ids);
+      await expectLater(find.byType(MaterialApp), matchesGoldenFile('shots/program_cards_${page + 1}.png'));
+    });
+  }
 
   testWidgets('one card flips to its English artwork', (tester) async {
     tester.view.physicalSize = const Size(1080, 960);
