@@ -14,8 +14,11 @@ class NotificationService {
   bool _ready = false;
   static const int _restId = 1001;
   static const int _waterId = 1002;
-  static const String _channelId = 'fiteg_rest';
-  static const String _waterChannelId = 'fiteg_water';
+  // A channel's importance is fixed when it is created and cannot be raised
+  // afterwards, so a phone that already has the old quiet channels gets new
+  // ids: these two are made at max importance the first time they are used.
+  static const String _channelId = 'fiteg_rest_v2';
+  static const String _waterChannelId = 'fiteg_water_v2';
 
   /// What the service asked the system to schedule, newest last. Tests read it
   /// to prove the decision (time, skipped-window) without a real phone.
@@ -37,6 +40,16 @@ class NotificationService {
       _ready = true;
       return;
     }
+    try {
+      await _bootstrap();
+    } catch (_) {
+      // A phone (or a test harness) without the plugin still gets a working
+      // app: the reminders are the only thing lost.
+    }
+    _ready = true;
+  }
+
+  Future<void> _bootstrap() async {
     const android = AndroidInitializationSettings('@mipmap/ic_launcher');
     const ios = DarwinInitializationSettings();
     await _plugin.initialize(const InitializationSettings(android: android, iOS: ios));
@@ -46,17 +59,44 @@ class NotificationService {
       _channelId,
       'Rest timer',
       description: 'Tells you when your rest is over',
-      importance: Importance.high,
+      importance: Importance.max,
     ));
     await androidPlugin?.createNotificationChannel(const AndroidNotificationChannel(
       _waterChannelId,
       'Water reminder',
       description: 'The end-of-day nudge about water',
-      importance: Importance.defaultImportance,
+      importance: Importance.max,
     ));
     await androidPlugin?.requestNotificationsPermission();
-    _ready = true;
+    // Exact alarms are what make a 9 PM nudge arrive at 9 PM on a phone that
+    // sleeps its apps; without the grant Android defers it into a batch. The
+    // request opens the system switch for him.
+    try {
+      await androidPlugin?.requestExactAlarmsPermission();
+    } catch (_) {
+      // Older Android has no such switch and needs no grant.
+    }
   }
+
+  /// Whether the system will let this app fire at an exact minute. On Android
+  /// 13+ this is a switch the user grants ("Alarms & reminders"); before that
+  /// it is always true.
+  Future<bool> canScheduleExact() async {
+    await init();
+    if (dryRun) return true;
+    try {
+      final androidPlugin = _plugin.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
+      return await androidPlugin?.canScheduleExactAlarms() ?? false;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /// The exact mode when the system allows it, the best-effort one when it
+  /// does not: an inexact alarm that arrives is better than a refused exact one
+  /// that never does.
+  Future<AndroidScheduleMode> _mode() async =>
+      await canScheduleExact() ? AndroidScheduleMode.exactAllowWhileIdle : AndroidScheduleMode.inexactAllowWhileIdle;
 
   /// Schedules the rest-over alert. [quietFrom] and [quietTo] are minutes
   /// since midnight; when the alert would land inside the sleep window it is
@@ -95,7 +135,7 @@ class NotificationService {
         ),
         iOS: DarwinNotificationDetails(presentSound: true),
       ),
-      androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+      androidScheduleMode: await _mode(),
     );
   }
 
@@ -136,16 +176,78 @@ class NotificationService {
           _waterChannelId,
           'Water reminder',
           channelDescription: 'The end-of-day nudge about water',
-          importance: Importance.defaultImportance,
-          priority: Priority.defaultPriority,
+          importance: Importance.max,
+          priority: Priority.max,
         ),
         iOS: DarwinNotificationDetails(),
       ),
-      androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+      androidScheduleMode: await _mode(),
       // Every day at the same time, until he turns it off.
       matchDateTimeComponents: DateTimeComponents.time,
     );
     return when;
+  }
+
+  /// Everything a person needs to know about whether a reminder can actually
+  /// reach this phone, read from the system instead of guessed.
+  Future<NotificationHealth> health() async {
+    await init();
+    if (dryRun) {
+      return const NotificationHealth(
+        notificationsAllowed: true,
+        exactAllowed: true,
+        scheduled: 0,
+        timezone: 'dry-run',
+        channelImportance: 'max',
+      );
+    }
+    bool allowed = false;
+    bool exact = false;
+    String importance = 'unknown';
+    int scheduledCount = 0;
+    try {
+      final androidPlugin = _plugin.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
+      allowed = await androidPlugin?.areNotificationsEnabled() ?? false;
+      exact = await androidPlugin?.canScheduleExactAlarms() ?? false;
+      final channels = await androidPlugin?.getNotificationChannels() ?? const <AndroidNotificationChannel>[];
+      for (final channel in channels) {
+        if (channel.id == _waterChannelId) importance = channel.importance.name;
+      }
+      scheduledCount = (await _plugin.pendingNotificationRequests()).length;
+    } catch (_) {
+      // A phone that answers none of this is reported as it is.
+    }
+    return NotificationHealth(
+      notificationsAllowed: allowed,
+      exactAllowed: exact,
+      scheduled: scheduledCount,
+      timezone: tz.local.name,
+      channelImportance: importance,
+    );
+  }
+
+  /// Puts the day's water nudges back on the system's books. Called on every
+  /// launch: a reboot, a system cleanup or an update can empty the schedule
+  /// while the settings still read "on", and that is how a phone ends up with
+  /// nine times ticked and no notification at all.
+  Future<void> rescheduleWater(
+    Iterable<int> minutes, {
+    required String title,
+    required String body,
+    int? quietFrom,
+    int? quietTo,
+  }) async {
+    await cancelWater();
+    for (final int at in minutes) {
+      await scheduleWaterDaily(
+        at,
+        id: _waterId + ((at ~/ 60) % 24),
+        title: title,
+        body: body,
+        quietFrom: quietFrom,
+        quietTo: quietTo,
+      );
+    }
   }
 
   /// Cancels the water nudges. Every hour he picked has its own id, so this
@@ -168,4 +270,35 @@ class NotificationService {
       await _plugin.cancel(_restId);
     } catch (_) {}
   }
+}
+
+
+/// What the system says about this app's reminders.
+class NotificationHealth {
+  const NotificationHealth({
+    required this.notificationsAllowed,
+    required this.exactAllowed,
+    required this.scheduled,
+    required this.timezone,
+    required this.channelImportance,
+  });
+
+  /// The app may post notifications at all (POST_NOTIFICATIONS granted).
+  final bool notificationsAllowed;
+
+  /// Alarms & reminders granted: without it every schedule is inexact and can
+  /// be deferred for hours.
+  final bool exactAllowed;
+
+  /// How many reminders the system currently holds for this app.
+  final int scheduled;
+
+  /// The zone the times are worked out in. A wrong zone moves every reminder.
+  final String timezone;
+
+  /// The water channel's importance: max, high, default, low or none.
+  final String channelImportance;
+
+  bool get healthy =>
+      notificationsAllowed && exactAllowed && scheduled > 0 && (channelImportance == 'max' || channelImportance == 'high');
 }

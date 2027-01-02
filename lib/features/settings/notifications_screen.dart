@@ -97,6 +97,9 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
         body: ListView(
           padding: const EdgeInsets.fromLTRB(Insets.page, Insets.s, Insets.page, 32),
           children: [
+            SectionHeader(title: arabic ? 'حالة الإشعارات على الموبايل' : 'Notification status'),
+            const _HealthCard(),
+            const SizedBox(height: Insets.l),
             SectionHeader(title: arabic ? 'التنبيهات' : 'Alerts'),
             AppCard(
               padding: const EdgeInsets.symmetric(vertical: Insets.s),
@@ -114,8 +117,8 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                     icon: Icons.water_drop_outlined,
                     title: arabic ? 'تذكير المية آخر اليوم' : 'End-of-day water nudge',
                     subtitle: arabic
-                        ? 'إشعارات الساعة ${value.waterTimes.map(clock).join(' · ')}${value.waterTimes.any(value.quietAt) ? ' · فيهم وقت جوّه نافذة النوم' : ''}'
-                        : 'Notifications at ${value.waterTimes.map(clock).join(' · ')}${value.waterTimes.any(value.quietAt) ? ' · one lands inside the sleep window' : ''}',
+                        ? 'إشعارات الساعة ${value.waterTimes.map(clock).join('، ')}${value.waterTimes.any(value.quietAt) ? '، فيهم وقت جوّه نافذة النوم' : ''}'
+                        : 'Notifications at ${value.waterTimes.map(clock).join('، ')}${value.waterTimes.any(value.quietAt) ? ', one lands inside the sleep window' : ''}',
                     value: value.water,
                     onChanged: (on) {
                       setState(() => _waterOpen = on);
@@ -370,6 +373,142 @@ class _SwitchRow extends StatelessWidget {
             Switch(value: value, onChanged: onChanged),
           ],
         ),
+      ),
+    );
+  }
+}
+
+
+/// What the system says, in his words, with the steps only he can do.
+class _HealthCard extends ConsumerWidget {
+  const _HealthCard();
+
+  static String _yes(bool value, String arabic) => value ? arabic : 'مقفول';
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final bool arabic = ref.watch(settingsProvider).locale == 'ar';
+    final ThemeData theme = Theme.of(context);
+    final ColorScheme scheme = theme.colorScheme;
+    final AsyncValue<NotificationHealth> health = ref.watch(notificationHealthProvider);
+    final NotificationHealth? h = health.asData?.value;
+    final bool ok = h?.healthy ?? false;
+    final Color tone = ok ? const Color(0xFF39B26B) : const Color(0xFFFFB020);
+
+    Widget line(String label, String value, {bool good = true}) => Padding(
+          padding: const EdgeInsets.symmetric(vertical: 3),
+          child: Row(
+            children: <Widget>[
+              Expanded(child: Text(label, style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant))),
+              Text(
+                value,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: good ? scheme.onSurface : const Color(0xFFFFB020),
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ],
+          ),
+        );
+
+    return AppCard(
+      padding: const EdgeInsets.all(Insets.l),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Row(
+            children: <Widget>[
+              Icon(ok ? Icons.check_circle_rounded : Icons.error_outline_rounded, color: tone, size: 20),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  ok
+                      ? 'الإشعارات شغالة على الموبايل ده'
+                      : (h == null ? 'بنتأكد من إعدادات الإشعارات…' : 'الإشعارات مش هتوصل كده'),
+                  style: theme.textTheme.titleSmall,
+                ),
+              ),
+              IconButton(
+                onPressed: () => ref.invalidate(notificationHealthProvider),
+                icon: const Icon(Icons.refresh_rounded, size: 20),
+                tooltip: 'تحديث',
+              ),
+            ],
+          ),
+          if (h != null) ...<Widget>[
+            const SizedBox(height: 6),
+            line('صلاحية الإشعارات', _yes(h.notificationsAllowed, 'مسموحة'), good: h.notificationsAllowed),
+            line('المنبهات الدقيقة', _yes(h.exactAllowed, 'مسموحة'), good: h.exactAllowed),
+            line('أهمية قناة المية', h.channelImportance, good: h.channelImportance == 'max' || h.channelImportance == 'high'),
+            line('تذكيرات مسجلة عند النظام', '${h.scheduled}', good: h.scheduled > 0),
+            line('المنطقة الزمنية', h.timezone, good: h.timezone.contains('/')),
+            const SizedBox(height: Insets.s),
+            if (!h.exactAllowed)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: Text(
+                  'ناقص «المنبهات والتذكيرات». من إعدادات الموبايل: التطبيقات > إدارة التطبيقات > FitEG > أذونات أخرى > المنبهات والتذكيرات، وفعّلها.',
+                  style: theme.textTheme.bodySmall?.copyWith(color: const Color(0xFFFFB020)),
+                ),
+              ),
+            if (!h.notificationsAllowed)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: Text(
+                  'ناقص إذن الإشعارات. من إعدادات الموبايل: التطبيقات > إدارة التطبيقات > FitEG > الإشعارات، وفعّل «الإشعارات» و«إشعارات عائمة» و«إظهار على شاشة القفل».',
+                  style: theme.textTheme.bodySmall?.copyWith(color: const Color(0xFFFFB020)),
+                ),
+              ),
+            if (h.scheduled == 0)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: Text(
+                  'مفيش تذكيرات مسجلة عند النظام دلوقتي. دوس «إعادة الجدولة» تحت، ولو فضلت صفر يبقى الموبايل بيمنع التطبيق من الجدولة.',
+                  style: theme.textTheme.bodySmall?.copyWith(color: const Color(0xFFFFB020)),
+                ),
+              ),
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: FilledButton.tonal(
+                onPressed: () async {
+                  final NotifPrefs prefs = ref.read(notifPrefsProvider).asData?.value ?? const NotifPrefs();
+                  await ref.read(notifPrefsProvider.notifier).reschedule();
+                  ref.invalidate(notificationHealthProvider);
+                  if (!context.mounted) return;
+                  ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                    content: Text(prefs.water
+                        ? 'أعدنا جدولة ${prefs.waterTimes.length} تذكير مية.'
+                        : 'تذكير المية مقفول، فعّله الأول.'),
+                  ));
+                },
+                child: const Text('إعادة الجدولة الآن'),
+              ),
+            ),
+          ],
+          const SizedBox(height: Insets.s),
+          ExpansionTile(
+            tilePadding: EdgeInsets.zero,
+            childrenPadding: const EdgeInsets.only(bottom: 6),
+            title: Text('خطوات لازم تعملها بنفسك على HyperOS', style: theme.textTheme.titleSmall),
+            children: <Widget>[
+              for (final String step in <String>[
+                '١. الإعدادات > التطبيقات > إدارة التطبيقات > FitEG > الإشعارات: فعّل الإشعارات، وإشعارات عائمة، وإظهار على شاشة القفل.',
+                '٢. نفس المسار > FitEG > «بدء تلقائي»: فعّله.',
+                '٣. نفس المسار > FitEG > «توفير البطارية»: اختار «بدون قيود».',
+                '٤. الإعدادات > البطارية > توفير طاقة التطبيقات > FitEG > «بدون قيود».',
+                '٥. الإعدادات > التطبيقات > إدارة التطبيقات > FitEG > أذونات أخرى > «المنبهات والتذكيرات»: فعّلها.',
+                '٦. اقفل التطبيق من قائمة التطبيقات المفتوحة وافتحه تاني، وبعدين دوس «إعادة الجدولة الآن».',
+              ])
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: Text(step, style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant, height: 1.5)),
+                  ),
+                ),
+            ],
+          ),
+        ],
       ),
     );
   }

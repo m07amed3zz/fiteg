@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sqflite/sqflite.dart';
@@ -263,6 +264,11 @@ class NotifPrefs {
 
 final notifPrefsProvider = AsyncNotifierProvider<NotifPrefsNotifier, NotifPrefs>(NotifPrefsNotifier.new);
 
+/// What the phone itself says about this app's reminders: the permission, the
+/// exact-alarm grant, the channel and how many reminders the system is really
+/// holding. Read from the system, not inferred from the switches.
+final notificationHealthProvider = FutureProvider<NotificationHealth>((ref) => NotificationService.instance.health());
+
 class NotifPrefsNotifier extends AsyncNotifier<NotifPrefs> {
   static const String kRest = 'notif_rest';
   static const String kWater = 'water_reminder';
@@ -295,7 +301,7 @@ class NotifPrefsNotifier extends AsyncNotifier<NotifPrefs> {
       final single = int.tryParse(waterTime ?? '');
       if (single != null) picked.add(single);
     }
-    return NotifPrefs(
+    final prefs = NotifPrefs(
       rest: rest != '0',
       water: water == '1',
       quiet: quiet != '0',
@@ -303,6 +309,14 @@ class NotifPrefsNotifier extends AsyncNotifier<NotifPrefs> {
       quietTo: int.tryParse(to ?? '') ?? 7 * 60,
       waterTimes: picked.isEmpty ? const <int>[22 * 60] : (picked..sort()),
     );
+    // Every launch puts the reminders back on the system's books. A reboot, a
+    // system cleanup or an update can empty the schedule while these settings
+    // still read "on" - which is exactly how a phone ends up with nine times
+    // ticked and no notification at all.
+    if (prefs.water) {
+      unawaited(_applyWater(prefs));
+    }
+    return prefs;
   }
 
   Future<void> _write(NotifPrefs next) async {
@@ -340,6 +354,10 @@ class NotifPrefsNotifier extends AsyncNotifier<NotifPrefs> {
       // A phone that refuses notifications must not break the settings write.
     }
   }
+
+  /// Puts the reminders back on the system's books without changing a single
+  /// setting: what the status card's button runs.
+  Future<void> reschedule() => _applyWater(_now);
 
   NotifPrefs get _now => state.asData?.value ?? const NotifPrefs();
 
