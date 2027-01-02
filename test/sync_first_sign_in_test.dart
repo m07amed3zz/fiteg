@@ -14,6 +14,7 @@ import 'dart:convert';
 
 import 'package:fiteg/core/db/app_database.dart';
 import 'package:fiteg/core/db/dao/profile_dao.dart';
+import 'package:fiteg/core/db/dao/settings_dao.dart';
 import 'package:fiteg/core/models/models.dart';
 import 'package:fiteg/core/providers.dart';
 import 'package:fiteg/core/sync/sync_controller.dart';
@@ -159,6 +160,31 @@ void main() {
     expect(choice, isNotNull, reason: 'two different sets of numbers: he is asked, not decided for');
     expect((choice!['cloud'] as Map)['height_cm'], 178);
     expect((choice['local'] as Map)['height_cm'], 175);
+  }, timeout: const Timeout(Duration(minutes: 2)));
+
+  test('the account\'s switches and reminder times come back on a new phone', () async {
+    cloud.put(SyncDoc(
+      entity: 'settings',
+      id: 'me',
+      data: <String, dynamic>{
+        'notif_rest': '1',
+        'water_reminder': '1',
+        'notif_quiet': '1',
+        'notif_quiet_from': '1380',
+        'notif_quiet_to': '420',
+        'notif_water_times': '540,780,1320',
+        'locale': 'ar',
+      },
+      updatedAt: DateTime.now().subtract(const Duration(hours: 2)),
+    ));
+    final ProviderContainer container = makeContainer();
+    await container.read(syncControllerProvider.notifier).startWithToken('id-token');
+
+    final SettingsDao settings = SettingsDao(db);
+    expect(await settings.get('notif_water_times'), '540,780,1320', reason: 'the nine times he picked are back');
+    expect(await settings.get('notif_quiet'), '1');
+    expect(await settings.get('notif_quiet_from'), '1380');
+    expect(await settings.get('water_reminder'), '1');
   }, timeout: const Timeout(Duration(minutes: 2)));
 
   test('a day that exists on both sides merges without doubling or deleting', () async {
