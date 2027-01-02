@@ -125,7 +125,7 @@ def check():
     return 1 if problems else 0
 
 
-def draw(program_id, bg=None, bg_en=None):
+def draw(program_id, bg=None, bg_en=None, art_only=False):
     program = next((p for p in programs() if p['id'] == program_id), None)
     if program is None:
         print(f'no program {program_id} in {SEED}')
@@ -133,7 +133,7 @@ def draw(program_id, bg=None, bg_en=None):
     slug = slug_of(program_id)
     ar_out, en_out = card_paths(slug)
     for lang, out, given in (('ar', ar_out, bg), ('en', en_out, bg_en or bg)):
-        art_only = given is None
+        art_only = art_only or given is None
         if art_only and not os.path.exists(out):
             print(f'{program_id} is new: pass --bg with its background photo')
             return 1
@@ -161,7 +161,7 @@ def main():
 
     bg, bg_en = value('--bg'), value('--bg-en')
     program_id = next(a for a in args if not a.startswith('--') and a not in (bg, bg_en))
-    return draw(program_id, bg, bg_en)
+    return draw(program_id, bg, bg_en, art_only='--art-only' in args)
 
 
 if __name__ == '__main__':
