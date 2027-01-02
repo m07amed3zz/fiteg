@@ -1,0 +1,46 @@
+name: One phone shot
+
+# One screen at a phone's size, without the full screenshot run's frame
+# rendering: the home screen has no exercise row to draw, so nothing here needs
+# the 3D clips. Started by hand (workflow_dispatch).
+on:
+  workflow_dispatch:
+
+jobs:
+  shot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.4'
+          channel: stable
+      - name: Fetch the exercise media the archive does not ship
+        timeout-minutes: 8
+        run: |
+          python3 -m pip install --quiet pillow
+          python3 tools_assets.py
+      - name: Make sure every asset folder the pubspec declares exists
+        run: |
+          python3 - <<'PYEOF'
+          import os, re
+          for line in open('pubspec.yaml'):
+              m = re.match(r'\s+-\s+(assets/\S+/)\s*$', line)
+              if m:
+                  os.makedirs(m.group(1), exist_ok=True)
+          print('asset folders ready')
+          PYEOF
+      - name: Install dependencies
+        run: flutter pub get
+      - name: Capture the home screen at 390x844
+        run: flutter test test/shot_home_phone_test.dart --update-goldens
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fiteg-home-phone
+          path: test/shots/home_phone.png

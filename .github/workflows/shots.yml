@@ -85,6 +85,7 @@ jobs:
           shots shot_all_screens_test.dart
           shots program_slider_shot_test.dart
           shots shot_program_slider_test.dart
+          shots shot_home_phone_test.dart
           shots program_cards_preview_test.dart
           shots shot_systems_chip_test.dart
           shots profile_sync_test.dart
