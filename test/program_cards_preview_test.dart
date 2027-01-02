@@ -43,14 +43,18 @@ Widget _grid(List<String> ids) => MaterialApp(
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                for (var row = 0; row < 2; row++)
+                // Rows of three, as many rows as this page actually holds: the
+                // last page carries three cards, not six.
+                for (var row = 0; row * 3 < ids.length; row++)
                   Row(
                     children: [
                       for (var col = 0; col < 3; col++)
                         Expanded(
                           child: Padding(
                             padding: const EdgeInsets.all(6),
-                            child: _card(ids[row * 3 + col]),
+                            child: row * 3 + col < ids.length
+                                ? _card(ids[row * 3 + col])
+                                : const SizedBox.shrink(),
                           ),
                         ),
                     ],
