@@ -1,6 +1,13 @@
-// The exercise list holds every exercise, so its rows must stay light: each row
-// is one still frame of the model, and the list never builds a player or decodes
-// a frame sequence. The animation lives on the exercise screen.
+// Every exercise is a still outside and moves only inside the exercise screen:
+// list rows, program days, the library grid and the cards are all stills, and
+// the clip plays on the exercise screen alone. He ties that to the app's size,
+// so no list may carry a moving thumbnail or a preloaded animation.
+//
+// The library's own test pumps the list and counts players. The source check
+// below covers the lists added later: it fails the moment any screen other than
+// the exercise one builds a player.
+import 'dart:io';
+
 import 'package:exercise_player_3d/exercise_player_3d.dart' hide Exercise;
 import 'package:fiteg/core/db/app_database.dart';
 import 'package:fiteg/core/db/dao/settings_dao.dart';
@@ -72,5 +79,24 @@ void main() {
     for (var i = 0; i < 5; i++) {
       await tester.pump(const Duration(milliseconds: 100));
     }
+  });
+
+  test('only the exercise screen builds a player, so a list added later stays still',
+      timeout: const Timeout(Duration(seconds: 30)), () {
+    final builders = <String>{};
+    for (final file in Directory('lib').listSync(recursive: true)) {
+      if (file is! File || !file.path.endsWith('.dart')) continue;
+      final source = file.readAsStringSync();
+      if (source.contains('ExercisePlayer3D(')) {
+        builders.add(file.path);
+      }
+    }
+    // ignore: avoid_print
+    print('screens that build a 3D player: $builders');
+    expect(
+      builders,
+      {'lib/features/exercises/exercise_detail_screen.dart'},
+      reason: 'a player outside the exercise screen is a moving list row',
+    );
   });
 }
