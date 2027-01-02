@@ -14,7 +14,7 @@ import '../common/motion.dart';
 import '../common/ui.dart';
 import '../sessions/session_screen.dart';
 import 'e3d_map.dart';
-import 'e3d_live_thumb.dart';
+import 'e3d_source.dart';
 import 'e3d_skeleton.dart';
 import 'e3d_theme.dart';
 import 'anatomy_map.dart';
@@ -337,7 +337,7 @@ class ExerciseDetailScreen extends ConsumerWidget {
 /// 3D clip. Null when the exercise has no 3D model.
 String? _phaseArt(Exercise exercise, int index) {
   if (kE3dExerciseIds[exercise.slug] == null) return null;
-  return 'assets/media/e3d_frames/${exercise.slug}_$index.png';
+  return 'assets/media/e3d_frames/${exercise.slug}_$index.webp';
 }
 
 class _Hero extends StatelessWidget {

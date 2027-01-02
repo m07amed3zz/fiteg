@@ -7,11 +7,11 @@
 //
 //   flutter test test/e3d_frames_test.dart
 //
-// Also writes the frames of the moving library thumbnail into
-// build/thumb_frames/<slug>/; tools/make_thumbs.py joins them into
-// assets/media/e3d_thumbs/<slug>.webp.
+// Also writes the frames of the row's still into build/thumb_frames/<slug>/;
+// tools/make_thumbs.py picks one frame from each for assets/media/e3d_stills.
 //
-// Writes assets/media/e3d_frames/<slug>_1.png .. _3.png
+// Writes assets/media/e3d_frames/<slug>_1.png .. _3.png, which make_thumbs.py
+// turns into .webp: the bundle carries pictures, never a video.
 import 'dart:io';
 import 'dart:typed_data';
 import 'dart:ui' show Size;

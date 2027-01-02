@@ -150,5 +150,8 @@ const Map<String, String> kE3dExerciseIds = <String, String>{
 };
 
 /// The still of an exercise's 3D model, or null when it has no model.
+///
+/// One frame, decoded once: a list row, a program day and a card never carry a
+/// moving picture. The movement lives on the exercise screen alone.
 String? e3dThumbFor(String? slug) =>
-    kE3dExerciseIds.containsKey(slug) ? 'assets/media/e3d_thumbs/$slug.webp' : null;
+    kE3dExerciseIds.containsKey(slug) ? 'assets/media/e3d_stills/$slug.webp' : null;

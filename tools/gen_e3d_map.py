@@ -24,7 +24,7 @@ FOOT = """};
 
 /// The still of an exercise's 3D model, or null when it has no model.
 String? e3dThumbFor(String? slug) =>
-    kE3dExerciseIds.containsKey(slug) ? 'assets/media/e3d_thumbs/$slug.webp' : null;
+    kE3dExerciseIds.containsKey(slug) ? 'assets/media/e3d_stills/$slug.webp' : null;
 """
 
 

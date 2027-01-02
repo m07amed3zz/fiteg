@@ -99,4 +99,30 @@ void main() {
       reason: 'a player outside the exercise screen is a moving list row',
     );
   });
+
+  test('the bundle carries no video and no animated thumbnail',
+      timeout: const Timeout(Duration(seconds: 30)), () {
+    // He settled it: the app ships no video at all. Movement is the 3D model on
+    // the exercise screen; every list, card and cover is a still.
+    const moving = ['.mp4', '.webm', '.mov', '.gif', '.apng'];
+    final offenders = <String>[];
+    for (final file in Directory('assets').listSync(recursive: true)) {
+      if (file is! File) continue;
+      if (moving.any((ext) => file.path.toLowerCase().endsWith(ext))) offenders.add(file.path);
+    }
+    expect(offenders, isEmpty, reason: 'these files move inside the app: $offenders');
+
+    // A video player in the dependencies is the same mistake with a smaller
+    // diff: the app would keep the decoder and the permission to play.
+    final pubspec = File('pubspec.yaml').readAsStringSync();
+    expect(pubspec.contains('video_player'), isFalse, reason: 'no video player is needed to draw a still');
+
+    // The animated thumbnails are gone; nothing may point at them again.
+    final refs = <String>[];
+    for (final file in Directory('lib').listSync(recursive: true)) {
+      if (file is! File || !file.path.endsWith('.dart')) continue;
+      if (file.readAsStringSync().contains('e3d_thumbs')) refs.add(file.path);
+    }
+    expect(refs, isEmpty, reason: 'a row must show one still: $refs');
+  });
 }

@@ -48,7 +48,6 @@ dependencies:
   forui: ^0.28.1
   flutter_animate: ^4.5.2
   lucide_icons_flutter: ^4.0.5
-  video_player: ^2.10.0
   lottie: ^3.3.1
   animations: ^2.1.1
   shimmer: ^3.0.0
@@ -98,7 +97,6 @@ flutter:
     - assets/seed/injuries.json
     - assets/seed/core.json
     - assets/media/e3d_frames/
-    - assets/media/e3d_thumbs/
     - assets/media/e3d_stills/
     - assets/demo/
     - assets/food_images/

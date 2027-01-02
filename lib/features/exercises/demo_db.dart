@@ -64,12 +64,7 @@ class ExerciseStill extends StatelessWidget {
           fit: BoxFit.contain,
           gaplessPlayback: true,
           filterQuality: FilterQuality.medium,
-          errorBuilder: (_, _, _) => Image.asset(
-            'assets/media/e3d_thumbs/$slug.webp',
-            fit: BoxFit.contain,
-            gaplessPlayback: true,
-            errorBuilder: (_, _, _) => E3dPlaceholderTile(size: size, radius: radius),
-          ),
+          errorBuilder: (_, _, _) => E3dPlaceholderTile(size: size, radius: radius),
         ),
       ),
     );
