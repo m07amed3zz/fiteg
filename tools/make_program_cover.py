@@ -38,7 +38,7 @@ def fit(draw, text, path, size, max_w, weight=None):
     return font
 
 
-def render(bg_path, out, lang, title, muscles, days, art_only=False):
+def render(bg_path, out, lang, title, muscles, days, art_only=False, focus='auto'):
     """Draw one card. Every card is drawn here, so every card looks the same."""
     rtl = lang == 'ar'
     img = Image.open(bg_path).convert('RGB')
@@ -59,7 +59,20 @@ def render(bg_path, out, lang, title, muscles, days, art_only=False):
         scale = max(W / img.width, H / img.height)
         img = img.resize((round(img.width * scale), round(img.height * scale)), Image.LANCZOS)
         left = (img.width - W) // 2
-        top = (img.height - H) // 2
+        # Where the crop sits vertically. A wide picture is usually framed with
+        # the athlete's head near the top and empty floor at the bottom, so a
+        # centred crop would cut the head off and keep the floor; 'auto' leans
+        # towards the top on a landscape source and centres everything else.
+        if focus == 'top':
+            bias = 0.16
+        elif focus == 'bottom':
+            bias = 0.84
+        elif focus == 'center':
+            bias = 0.5
+        else:
+            bias = 0.16 if img.width > img.height else 0.5
+        top = int((img.height - H) * bias)
+        top = max(0, min(top, img.height - H))
         img = img.crop((left, top, left + W, top + H))
     d = ImageDraw.Draw(img, 'RGBA')
 
