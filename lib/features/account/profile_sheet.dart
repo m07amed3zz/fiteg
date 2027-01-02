@@ -174,12 +174,14 @@ class _ProfileSheetState extends ConsumerState<ProfileSheet> {
               const SizedBox(height: Insets.l),
               MicroLabel('الهدف'),
               const SizedBox(height: 6),
-              Row(
+              // A wrap, not a row: three chips on a 320pt-wide sheet overflowed
+              // the page by 13 pixels.
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
                 children: [
-                  for (final entry in const {'cut': 'تنشيف', 'maintain': 'ثبات', 'bulk': 'تضخيم'}.entries) ...[
+                  for (final entry in const {'cut': 'تنشيف', 'maintain': 'ثبات', 'bulk': 'تضخيم'}.entries)
                     _PickChip(label: entry.value, selected: _goal == entry.key, onTap: () => setState(() => _goal = entry.key)),
-                    if (entry.key != 'bulk') const SizedBox(width: 8),
-                  ],
                 ],
               ),
               const SizedBox(height: Insets.l),
