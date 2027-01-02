@@ -74,6 +74,12 @@ void main() {
   }
 
   Future<void> pumpToday(WidgetTester tester) async {
+    // A surface tall enough for the whole page to be built: a ListView only
+    // builds what fits, so on a short surface the water and library buttons are
+    // not in the tree to press at all.
+    tester.view.physicalSize = const Size(780, 3000);
+    tester.view.devicePixelRatio = 2.0;
+    addTearDown(tester.view.reset);
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
