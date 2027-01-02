@@ -47,6 +47,8 @@ dependencies:
   intl: ^0.20.3
   forui: ^0.28.1
   flutter_animate: ^4.5.2
+  # Animated radial gauges for the home counters (MIT, no other deps).
+  gauge_indicator: ^0.6.1
   lucide_icons_flutter: ^4.0.5
   lottie: ^3.3.1
   animations: ^2.1.1
