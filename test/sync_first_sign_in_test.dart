@@ -124,6 +124,8 @@ void main() {
     final ProviderContainer container = makeContainer();
     final bool ok = await container.read(syncControllerProvider.notifier).startWithToken('id-token');
     expect(ok, isTrue, reason: 'the cloud accepted the token');
+    expect(container.read(syncControllerProvider).message ?? '', startsWith('تم النسخ'),
+        reason: 'the sync must finish, not fail: ${container.read(syncControllerProvider).message}');
 
     final Profile p = await ProfileDao(db).load();
     expect(p.heightCm, 178, reason: 'height comes from the account');
@@ -147,6 +149,8 @@ void main() {
     final ProviderContainer container = makeContainer();
     final bool ok = await container.read(syncControllerProvider.notifier).startWithToken('id-token');
     expect(ok, isTrue);
+    expect(container.read(syncControllerProvider).message ?? '', startsWith('تم النسخ'),
+        reason: 'the sync must finish, not fail: ${container.read(syncControllerProvider).message}');
 
     final Profile p = await ProfileDao(db).load();
     expect(p.heightCm, 178, reason: 'the account wins over the number typed on the phone');

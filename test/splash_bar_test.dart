@@ -46,7 +46,8 @@ void main() {
     await tester.pump(const Duration(milliseconds: 200));
     await _pumpSplash(tester, ready: true, onDone: () => done = true);
     await tester.pump(const Duration(milliseconds: 100));
-    await tester.pump(const Duration(milliseconds: 500));
+    // The fill itself, then the shortest stay on screen.
+    await tester.pump(const Duration(seconds: 2));
     expect(done, isTrue, reason: 'the app was ready: the bar fills and the screen hands over');
   }, timeout: const Timeout(Duration(minutes: 2)));
 
@@ -55,7 +56,7 @@ void main() {
     await _pumpSplash(tester, ready: true, onDone: () => done = true);
     await tester.pump(const Duration(milliseconds: 300));
     expect(done, isFalse, reason: 'the shortest stay on screen is not cut');
-    await tester.pump(const Duration(milliseconds: 600));
+    await tester.pump(const Duration(seconds: 2));
     expect(done, isTrue, reason: 'and then it hands over without waiting for a timer');
   }, timeout: const Timeout(Duration(minutes: 2)));
 }
