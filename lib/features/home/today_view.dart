@@ -1,7 +1,6 @@
 import 'dart:math' as math;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:gauge_indicator/gauge_indicator.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -12,6 +11,7 @@ import '../../core/providers.dart';
 import '../../core/theme/tokens.dart';
 import '../../l10n/app_localizations.dart';
 import '../common/motion.dart';
+import 'calorie_arc.dart';
 import '../common/ui.dart';
 import '../exercises/exercise_list_screen.dart';
 import '../nutrition/add_food_flow.dart';
@@ -92,39 +92,40 @@ class TodayView extends ConsumerWidget {
                 ),
                 const SizedBox(height: Insets.s),
                 Center(
-                  child: SizedBox(
-                    width: 196,
-                    height: 168,
-                    child: AnimatedRadialGauge(
-                      duration: Motion.slow,
-                      curve: Motion.curve,
-                      value: eaten.toDouble(),
-                      axis: GaugeAxis(
-                        min: 0,
-                        max: math.max(targets.kcal, 1),
-                        sweepDegrees: 250,
-                        pointer: null,
-                        progressBar: const GaugeProgressBar.rounded(color: Brand.amber, placement: GaugeProgressPlacement.over),
-                        style: GaugeAxisStyle(
-                          thickness: 14,
-                          background: Brand.cream.withValues(alpha: 0.10),
-                          cornerRadius: const Radius.circular(8),
+                  child: CalorieArc(
+                    value: eaten,
+                    target: targets.kcal,
+                    size: 196,
+                    thickness: 14,
+                    previewBurst: true,
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        CountUp(
+                          value: eaten,
+                          style: text.displayLarge?.copyWith(fontSize: 46, color: Brand.cream, height: 1.0),
                         ),
-                      ),
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          CountUp(
-                            value: eaten,
-                            style: text.displayLarge?.copyWith(fontSize: 46, color: Brand.cream, height: 1.0),
+                        const SizedBox(height: 2),
+                        MicroLabel(
+                          isArabic ? 'من ${numText(targets.kcal.round())} سعرة' : 'of ${numText(targets.kcal.round())} kcal',
+                          color: Brand.cream.withValues(alpha: 0.7),
+                        ),
+                        const SizedBox(height: 8),
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                          decoration: BoxDecoration(
+                            color: Brand.amber.withValues(alpha: 0.14),
+                            borderRadius: BorderRadius.circular(Radii.pill),
+                            border: Border.all(color: Brand.amber.withValues(alpha: 0.42)),
                           ),
-                          const SizedBox(height: 2),
-                          MicroLabel(
-                            isArabic ? 'من ${numText(targets.kcal.round())} سعرة' : 'of ${numText(targets.kcal.round())} kcal',
-                            color: Brand.cream.withValues(alpha: 0.7),
+                          child: Text(
+                            isArabic
+                                ? 'متبقي ${numText(math.max(targets.kcal - eaten, 0).round())} سعرة'
+                                : '${numText(math.max(targets.kcal - eaten, 0).round())} kcal left',
+                            style: text.labelSmall?.copyWith(color: Brand.amber, letterSpacing: 0),
                           ),
-                        ],
-                      ),
+                        ),
+                      ],
                     ),
                   ),
                 ),
@@ -139,11 +140,35 @@ class TodayView extends ConsumerWidget {
                   ),
                 ],
                 const SizedBox(height: Insets.m),
-                _HeroMacro(label: l.protein, value: nutrition?.protein ?? 0, target: targets.proteinG, color: Brand.amber, unit: l.grams),
+                SparkBar(
+                  label: l.protein,
+                  value: nutrition?.protein ?? 0,
+                  target: targets.proteinG,
+                  color: Brand.amber,
+                  unit: l.grams,
+                  caption: '${numText(nutrition?.protein ?? 0)} ${l.ofTarget} ${numText(targets.proteinG)} ${l.grams}',
+                  previewBurst: true,
+                ),
                 const SizedBox(height: Insets.m),
-                _HeroMacro(label: l.carbs, value: nutrition?.carbs ?? 0, target: targets.carbsG, color: Brand.sage, unit: l.grams),
+                SparkBar(
+                  label: l.carbs,
+                  value: nutrition?.carbs ?? 0,
+                  target: targets.carbsG,
+                  color: Brand.sage,
+                  unit: l.grams,
+                  caption: '${numText(nutrition?.carbs ?? 0)} ${l.ofTarget} ${numText(targets.carbsG)} ${l.grams}',
+                  previewBurst: true,
+                ),
                 const SizedBox(height: Insets.m),
-                _HeroMacro(label: l.fat, value: nutrition?.fat ?? 0, target: targets.fatG, color: const Color(0xFFE9703C), unit: l.grams),
+                SparkBar(
+                  label: l.fat,
+                  value: nutrition?.fat ?? 0,
+                  target: targets.fatG,
+                  color: const Color(0xFFE9703C),
+                  unit: l.grams,
+                  caption: '${numText(nutrition?.fat ?? 0)} ${l.ofTarget} ${numText(targets.fatG)} ${l.grams}',
+                  previewBurst: true,
+                ),
               ],
             ),
           ),
@@ -342,57 +367,6 @@ class TodayView extends ConsumerWidget {
             ),
           ),
         ],
-      ],
-    );
-  }
-}
-
-/// A macro row drawn for the dark hero card, in the card's own colours: the
-/// theme's body text would be dark ink on a dark card in the light theme.
-class _HeroMacro extends StatelessWidget {
-  const _HeroMacro({required this.label, required this.value, required this.target, required this.color, required this.unit});
-  final String label;
-  final double value;
-  final double target;
-  final Color color;
-  final String unit;
-
-  @override
-  Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
-    final ratio = target <= 0 ? 0.0 : (value / target).clamp(0.0, 1.0);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          children: [
-            Container(width: 7, height: 7, decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
-            const SizedBox(width: 8),
-            Text(label, style: text.titleSmall?.copyWith(color: Brand.cream.withValues(alpha: 0.9))),
-            const Spacer(),
-            Text(
-              target <= 0
-                  ? '${numText(value)} $unit'
-                  : '${numText(value)} ${L.of(context).ofTarget} ${numText(target)} $unit',
-              style: text.labelSmall?.copyWith(color: Brand.cream.withValues(alpha: 0.62)),
-            ),
-          ],
-        ),
-        const SizedBox(height: 8),
-        ClipRRect(
-          borderRadius: BorderRadius.circular(Radii.pill),
-          child: TweenAnimationBuilder<double>(
-            tween: Tween(begin: 0, end: ratio),
-            duration: Motion.base,
-            curve: Motion.curve,
-            builder: (context, v, _) => LinearProgressIndicator(
-              value: v,
-              minHeight: 6,
-              backgroundColor: Brand.cream.withValues(alpha: 0.12),
-              valueColor: AlwaysStoppedAnimation(color),
-            ),
-          ),
-        ),
       ],
     );
   }
