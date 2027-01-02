@@ -95,6 +95,11 @@ void main() {
     'program_day_filled': (db) async => ProgramDetailScreen(
           program: (await ProgramDao(db).programs()).firstWhere((p) => p.id == 'prog_ul'),
         ),
+    // His own program, after the swap: every row of its first day carries a
+    // clip of its own, so no row falls back to a stick figure.
+    'program_mine_day': (db) async => ProgramDetailScreen(
+          program: (await ProgramDao(db).programs()).firstWhere((p) => p.id == 'prog_mohamed_hypertrophy'),
+        ),
     'program_favorites': (_) async => const ProgramsFavoritesScreen(),
     'nutrition': (_) async => const NutritionScreen(),
     'photo_food': (_) async => PhotoFoodScreen(onPickManually: () {}, mealSlot: 'lunch', mealLabel: 'الغداء'),
