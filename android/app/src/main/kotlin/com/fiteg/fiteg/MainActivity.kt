@@ -156,8 +156,7 @@ class MainActivity : FlutterActivity() {
                         mapOf(
                             "idToken" to google.idToken,
                             "email" to google.id,
-                            "displayName" to google.displayName,
-                            "photoUrl" to google.profilePictureUri?.toString()
+                            "displayName" to google.displayName
                         )
                     )
                 } else {

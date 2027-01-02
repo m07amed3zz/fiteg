@@ -7,36 +7,26 @@ import 'package:material_ui/material_ui.dart';
 
 import '../providers.dart';
 
-/// Where the picture in the profile comes from, in the order he decided:
-/// the one he chose himself, then the one on his Google account, then the
-/// default mark.
+/// The picture in the profile: the one he chose in the app, or the default
+/// mark. Nothing is read from the Google account - his Google picture is not
+/// this app's to use.
 class AvatarInfo {
-  const AvatarInfo({this.customBase64, this.googleUrl});
+  const AvatarInfo({this.customBase64});
 
   /// The picture he picked in the app. It is stored with his settings and it
   /// travels to his account, so a new phone shows the same face.
   final String? customBase64;
 
-  /// The picture on the Google account, as the ID token reported it.
-  final String? googleUrl;
-
   bool get hasCustom => customBase64 != null && customBase64!.isNotEmpty;
-
-  bool get hasGoogle => googleUrl != null && googleUrl!.isNotEmpty;
 }
 
 final avatarProvider = FutureProvider<AvatarInfo>((ref) async {
   final settings = ref.watch(settingsDaoProvider);
   final String? custom = await settings.get(kProfilePhotoB64);
-  final String? google = await settings.get(kGooglePhotoUrl);
-  return AvatarInfo(
-    customBase64: (custom == null || custom.isEmpty) ? null : custom,
-    googleUrl: (google == null || google.isEmpty) ? null : google,
-  );
+  return AvatarInfo(customBase64: (custom == null || custom.isEmpty) ? null : custom);
 });
 
 const String kProfilePhotoB64 = 'profile_photo_b64';
-const String kGooglePhotoUrl = 'google_photo_url';
 
 /// The picture handling: shrink what he picked to something that fits in a row
 /// of the account's data, store it, and forget it on request.
@@ -51,12 +41,6 @@ class AvatarService {
   Future<void> savePicked(Uint8List bytes) async {
     final Uint8List png = await _shrink(bytes);
     await _ref.read(settingsDaoProvider).save(kProfilePhotoB64, base64Encode(png));
-    _ref.invalidate(avatarProvider);
-  }
-
-  Future<void> rememberGoogle(String? url) async {
-    if (url == null || url.isEmpty) return;
-    await _ref.read(settingsDaoProvider).save(kGooglePhotoUrl, url);
     _ref.invalidate(avatarProvider);
   }
 
@@ -78,7 +62,7 @@ class AvatarService {
 
 final avatarServiceProvider = Provider<AvatarService>((ref) => AvatarService(ref));
 
-/// The picture itself: his own first, then Google's, then the mark.
+/// The picture itself: his own, or the mark.
 class ProfileAvatar extends ConsumerWidget {
   const ProfileAvatar({super.key, this.size = 56, this.background});
 
@@ -110,14 +94,6 @@ class ProfileAvatar extends ConsumerWidget {
       } catch (_) {
         // A picture that will not decode is the same as no picture.
       }
-    }
-    if (info != null && info.hasGoogle) {
-      return clip(Image.network(
-        info.googleUrl!,
-        fit: BoxFit.cover,
-        gaplessPlayback: true,
-        errorBuilder: (BuildContext context, Object error, StackTrace? stack) => fallback(),
-      ));
     }
     return fallback();
   }

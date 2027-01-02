@@ -51,8 +51,8 @@ class AccountScreen extends ConsumerWidget {
                 gradient: Brand.amberGradient,
                 child: Row(
                   children: [
-                    // His picture: the one he chose, else the one on his Google
-                    // account, else the mark. Tapping it changes or removes it.
+                    // His picture: the one he chose, else the mark. Tapping it
+                    // changes or removes it.
                     GestureDetector(
                       onTap: () => showAvatarSheet(context, ref),
                       child: Stack(
@@ -200,9 +200,6 @@ class _GoogleAccountCardState extends ConsumerState<_GoogleAccountCard> {
       final ok = await ref.read(syncControllerProvider.notifier).startWithToken(account.idToken);
       if (!mounted) return;
       final sync = ref.read(syncControllerProvider);
-      // The picture on the Google account, remembered here so the profile is
-      // not an empty mark for a man who has a face on his account.
-      await ref.read(avatarServiceProvider).rememberGoogle(account.photoUrl);
       // The account and this phone disagree about the fixed facts: ask now,
       // while he is looking, instead of leaving it buried on this screen.
       if (ok && sync.choice != null && mounted) {

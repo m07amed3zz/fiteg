@@ -1,5 +1,5 @@
-// The profile picture's order: the one he chose, then the one on his Google
-// account, then the mark.
+// The profile picture is the app's own: the mark, or the one he picked. Nothing
+// is read from his Google account.
 //
 //   flutter test test/avatar_test.dart
 import 'package:fiteg/core/db/app_database.dart';
@@ -41,34 +41,25 @@ void main() {
     await tester.pump();
   }
 
-  testWidgets('the mark when there is no picture anywhere', (tester) async {
+  testWidgets('the mark when he has not put a picture', (tester) async {
     await pumpAvatar(tester);
     expect(find.byIcon(Icons.person_rounded), findsOneWidget);
     expect(find.byType(Image), findsNothing);
   }, timeout: const Timeout(Duration(minutes: 2)));
 
-  testWidgets('the Google picture when he has not chosen one', (tester) async {
-    await settings.save(kGooglePhotoUrl, 'https://example.com/me.png');
-    await pumpAvatar(tester);
-    final Image image = tester.widget<Image>(find.byType(Image));
-    expect(image.image, isA<NetworkImage>());
-  }, timeout: const Timeout(Duration(minutes: 2)));
-
-  testWidgets('his own picture beats the Google one', (tester) async {
-    await settings.save(kGooglePhotoUrl, 'https://example.com/me.png');
+  testWidgets('his own picture is the one shown', (tester) async {
     await settings.save(kProfilePhotoB64, _pixel);
     await pumpAvatar(tester);
     final Image image = tester.widget<Image>(find.byType(Image));
-    expect(image.image, isA<MemoryImage>(), reason: 'what he picked is the one shown');
+    expect(image.image, isA<MemoryImage>());
     expect(find.byIcon(Icons.person_rounded), findsNothing);
   }, timeout: const Timeout(Duration(minutes: 2)));
 
-  testWidgets('removing it falls back to the Google picture', (tester) async {
-    await settings.save(kGooglePhotoUrl, 'https://example.com/me.png');
+  testWidgets('removing it brings the mark back', (tester) async {
     await settings.save(kProfilePhotoB64, _pixel);
     await settings.save(kProfilePhotoB64, '');
     await pumpAvatar(tester);
-    final Image image = tester.widget<Image>(find.byType(Image));
-    expect(image.image, isA<NetworkImage>());
+    expect(find.byIcon(Icons.person_rounded), findsOneWidget);
+    expect(find.byType(Image), findsNothing);
   }, timeout: const Timeout(Duration(minutes: 2)));
 }

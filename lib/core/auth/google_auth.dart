@@ -11,19 +11,16 @@ class GoogleAccount {
     required this.idToken,
     required this.email,
     this.displayName = '',
-    this.photoUrl,
   });
 
   final String idToken;
   final String email;
   final String displayName;
-  final String? photoUrl;
 
   Map<String, dynamic> toJson() => {
         'idToken': idToken,
         'email': email,
         'displayName': displayName,
-        if (photoUrl != null) 'photoUrl': photoUrl,
       };
 }
 
@@ -77,7 +74,6 @@ class GoogleAuth {
         idToken: raw['idToken'] as String,
         email: (raw['email'] as String?) ?? '',
         displayName: (raw['displayName'] as String?) ?? '',
-        photoUrl: raw['photoUrl'] as String?,
       );
     } on MissingPluginException {
       throw const GoogleAuthUnavailable('platform');
