@@ -62,7 +62,7 @@ void main() {
 
       await tester.pumpWidget(
         ProviderScope(
-          overrides: <Override>[
+          overrides: [
             appDatabaseProvider.overrideWithValue(db),
             initialSettingsProvider.overrideWithValue(settings),
             permissionsSnapshotProvider.overrideWith((Ref ref) => entry.value),

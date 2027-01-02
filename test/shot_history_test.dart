@@ -16,6 +16,7 @@ import 'package:flutter/services.dart' show FontLoader, rootBundle;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:sqflite/sqflite.dart' show ConflictAlgorithm;
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 Future<void> _loadFonts() async {
@@ -91,7 +92,7 @@ void main() {
 
     await tester.pumpWidget(
       ProviderScope(
-        overrides: <Override>[
+        overrides: [
           appDatabaseProvider.overrideWithValue(db),
           initialSettingsProvider.overrideWithValue(settings),
         ],
