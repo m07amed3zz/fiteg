@@ -75,6 +75,26 @@ void main() {
     ];
     expect(unmodelled, isEmpty, reason: 'a program row has no model: $unmodelled');
 
+    // His own program is rebuilt on the bump too, so a swapped row reaches a
+    // phone that already held the old one: same days, same row count, and no
+    // row left without a model.
+    final ownDays = await db.db.query('program_days',
+        where: 'program_id = ?', whereArgs: ['prog_mohamed_hypertrophy']);
+    expect(ownDays.length, 5, reason: 'his program lost or gained a day');
+    final ownRows = await db.db.rawQuery(
+      'SELECT e.slug AS slug FROM program_exercises pe '
+      'JOIN program_days d ON d.id = pe.program_day_id '
+      'JOIN exercises e ON e.id = pe.exercise_id '
+      "WHERE d.program_id = 'prog_mohamed_hypertrophy'",
+    );
+    expect(ownRows.length, 35, reason: 'his program lost or gained a row');
+    final ownUnmodelled = <String>[
+      for (final row in ownRows)
+        if (!kE3dExerciseIds.containsKey(row['slug'])) row['slug'] as String,
+    ];
+    expect(ownUnmodelled, isEmpty,
+        reason: 'his program still has rows without a model: $ownUnmodelled');
+
     // The bump was recorded, so the next launch does not repeat it.
     final version = await db.db.query('sync_state', where: 'key = ?', whereArgs: ['seed_version']);
     expect(int.parse(version.first['value'] as String), greaterThan(1),

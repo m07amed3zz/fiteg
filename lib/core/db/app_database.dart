@@ -295,8 +295,6 @@ class AppDatabase {
   Future<void> _seedPrograms(Transaction txn, Map<String, Object?> data) async {
     final programs = (data['programs'] as List<Object?>?)?.cast<Map<String, Object?>>() ?? const [];
     if (programs.isEmpty) return;
-    final existing = Sqflite.firstIntValue(await txn.rawQuery('SELECT COUNT(*) FROM programs')) ?? 0;
-    if (existing > 0) return;
     final now = DateTime.now().millisecondsSinceEpoch;
     for (final p in programs) {
       final programId = p['id'] as String;
@@ -311,6 +309,10 @@ class AppDatabase {
         'updated_at': now,
       }, conflictAlgorithm: ConflictAlgorithm.replace);
       final days = (p['days'] as List<Object?>).cast<Map<String, Object?>>();
+      // The days are rebuilt from the seed, so a changed row lands on a phone
+      // that already holds the program. A session that points at a day loses
+      // the link and keeps its own copy of what was trained.
+      await txn.delete('program_days', where: 'program_id = ?', whereArgs: [programId]);
       for (var d = 0; d < days.length; d++) {
         final day = days[d];
         final dayId = '${programId}_d$d';
@@ -339,7 +341,7 @@ class AppDatabase {
     }
   }
 
-  static const int _seedVersion = 34;
+  static const int _seedVersion = 35;
 
   /// The ready-made library: twelve systems, each with an Arabic and an
   /// English cover. Rows are updated in place by id so a session already
