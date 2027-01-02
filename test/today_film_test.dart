@@ -105,29 +105,36 @@ void main() {
     await tester.pump();
     await shoot(tester, 8, stepMs: 120);
 
-    // 1. Water: two glasses, each rising with the surface moving.
+    // 1. Water: scroll to the card, then two glasses, each rising with the
+    //    surface moving.
+    await tester.drag(find.byType(ListView), const Offset(0, -160));
+    await shoot(tester, 5, stepMs: 90);
     for (int glass = 0; glass < 2; glass++) {
       await tester.tap(find.byIcon(LucideIcons.plus).first);
-      await shoot(tester, 10, stepMs: 80);
+      await shoot(tester, 11, stepMs: 80);
     }
 
-    // 2. A meal lands: the counters fill and the sparks come off the tips.
+    // 2. Back to the counters: a meal lands, they fill, the sparks come off.
+    await tester.drag(find.byType(ListView), const Offset(0, 160));
+    await shoot(tester, 5, stepMs: 90);
     final container = ProviderScope.containerOf(tester.element(find.byType(TodayView)));
     await tester.runAsync(() async {
       await NutritionDao(db).logFood(foodId: foods.first.id, grams: 220, mealSlot: 'breakfast');
     });
     container.invalidate(todayNutritionProvider);
-    await shoot(tester, 16, stepMs: 70);
+    await shoot(tester, 18, stepMs: 70);
 
     // 3. The two meal buttons, pressed.
+    await tester.drag(find.byType(ListView), const Offset(0, -120));
+    await shoot(tester, 4, stepMs: 90);
     await tester.tap(find.text('إضافة بالكاميرا'));
     await shoot(tester, 8, stepMs: 90);
-    Navigator.of(tester.element(find.byType(TodayView))).pop();
+    tester.state<NavigatorState>(find.byType(Navigator).first).pop();
     await shoot(tester, 6, stepMs: 80);
 
     await tester.tap(find.text('إضافة يدوية'));
     await shoot(tester, 10, stepMs: 90);
-    Navigator.of(tester.element(find.byType(TodayView))).pop();
+    tester.state<NavigatorState>(find.byType(Navigator).first).pop();
     await shoot(tester, 6, stepMs: 80);
 
     await tester.runAsync(db.close);

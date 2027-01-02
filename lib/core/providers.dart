@@ -169,9 +169,13 @@ class WaterNotifier extends AsyncNotifier<int> {
     return (ml / 250).round();
   }
 
+  /// Adds a glass and sets the new count straight away. Reloading it from the
+  /// database instead would blank the count for a frame, and the card would
+  /// flash 0.00 L and a disabled minus between two taps.
   Future<void> addGlass() async {
+    final current = state.value ?? (await ref.read(waterDaoProvider).today() / 250).round();
     await ref.read(waterDaoProvider).add(250);
-    ref.invalidateSelf();
+    state = AsyncData(current + 1);
   }
 
   /// Takes one glass back. The log never goes below zero, so the count on the
@@ -180,7 +184,7 @@ class WaterNotifier extends AsyncNotifier<int> {
     final current = state.value ?? (await ref.read(waterDaoProvider).today() / 250).round();
     if (current <= 0) return;
     await ref.read(waterDaoProvider).add(-250);
-    ref.invalidateSelf();
+    state = AsyncData(current - 1);
   }
 }
 

@@ -103,7 +103,9 @@ void main() {
   }
 
   Future<void> goBack(WidgetTester tester) async {
-    Navigator.of(tester.element(find.byType(TodayView))).pop();
+    // The day screen is off-stage while another route is on top, so it cannot
+    // be found by type: keep the navigator instead.
+    tester.state<NavigatorState>(find.byType(Navigator).first).pop();
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 600));
   }
