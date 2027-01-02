@@ -137,11 +137,11 @@ class TodayView extends ConsumerWidget {
                   ),
                 ],
                 const SizedBox(height: Insets.m),
-                MacroBar(label: l.protein, value: nutrition?.protein ?? 0, target: targets.proteinG, color: Brand.amber, unit: l.grams),
+                _HeroMacro(label: l.protein, value: nutrition?.protein ?? 0, target: targets.proteinG, color: Brand.amber, unit: l.grams),
                 const SizedBox(height: Insets.m),
-                MacroBar(label: l.carbs, value: nutrition?.carbs ?? 0, target: targets.carbsG, color: Brand.sage, unit: l.grams),
+                _HeroMacro(label: l.carbs, value: nutrition?.carbs ?? 0, target: targets.carbsG, color: Brand.sage, unit: l.grams),
                 const SizedBox(height: Insets.m),
-                MacroBar(label: l.fat, value: nutrition?.fat ?? 0, target: targets.fatG, color: const Color(0xFFE9703C), unit: l.grams),
+                _HeroMacro(label: l.fat, value: nutrition?.fat ?? 0, target: targets.fatG, color: const Color(0xFFE9703C), unit: l.grams),
               ],
             ),
           ),
@@ -152,7 +152,7 @@ class TodayView extends ConsumerWidget {
         Reveal(
           delay: 90,
           child: SizedBox(
-            height: 212,
+            height: 196,
             child: _WaterBlock(water: water, goal: waterGoal, isArabic: isArabic),
           ),
         ),
@@ -285,6 +285,57 @@ class TodayView extends ConsumerWidget {
             ),
           ),
         ],
+      ],
+    );
+  }
+}
+
+/// A macro row drawn for the dark hero card, in the card's own colours: the
+/// theme's body text would be dark ink on a dark card in the light theme.
+class _HeroMacro extends StatelessWidget {
+  const _HeroMacro({required this.label, required this.value, required this.target, required this.color, required this.unit});
+  final String label;
+  final double value;
+  final double target;
+  final Color color;
+  final String unit;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    final ratio = target <= 0 ? 0.0 : (value / target).clamp(0.0, 1.0);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Container(width: 7, height: 7, decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
+            const SizedBox(width: 8),
+            Text(label, style: text.titleSmall?.copyWith(color: Brand.cream.withValues(alpha: 0.9))),
+            const Spacer(),
+            Text(
+              target <= 0
+                  ? '${numText(value)} $unit'
+                  : '${numText(value)} ${L.of(context).ofTarget} ${numText(target)} $unit',
+              style: text.labelSmall?.copyWith(color: Brand.cream.withValues(alpha: 0.62)),
+            ),
+          ],
+        ),
+        const SizedBox(height: 8),
+        ClipRRect(
+          borderRadius: BorderRadius.circular(Radii.pill),
+          child: TweenAnimationBuilder<double>(
+            tween: Tween(begin: 0, end: ratio),
+            duration: Motion.base,
+            curve: Motion.curve,
+            builder: (context, v, _) => LinearProgressIndicator(
+              value: v,
+              minHeight: 6,
+              backgroundColor: Brand.cream.withValues(alpha: 0.12),
+              valueColor: AlwaysStoppedAnimation(color),
+            ),
+          ),
+        ),
       ],
     );
   }
@@ -428,7 +479,7 @@ class _WaterBlockState extends ConsumerState<_WaterBlock> with SingleTickerProvi
                       ),
                     ],
                   ),
-                  const Spacer(),
+                  const SizedBox(height: Insets.m),
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.end,
                     children: [
@@ -465,7 +516,7 @@ class _WaterBlockState extends ConsumerState<_WaterBlock> with SingleTickerProvi
                       ),
                     ],
                   ),
-                  const SizedBox(height: Insets.m),
+                  const Spacer(),
                   Row(
                     children: [
                       _GlassButton(
