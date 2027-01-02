@@ -29,27 +29,27 @@ SEED = 'assets/seed/programs.json'
 OUT_DIR = 'assets/covers/photos'
 MIN_BYTES = 40000
 
-# The muscle a row trains, grouped the way a card says it: a card names the big
-# areas, not every head of every muscle.
-GROUPS = {
-    'chest': ('صدر', 'Chest'),
-    'lats': ('ظهر', 'Back'),
-    'upper_back': ('ظهر', 'Back'),
-    'traps': ('ظهر', 'Back'),
-    'lower_back': ('ظهر', 'Back'),
-    'shoulders_front': ('كتف', 'Shoulders'),
-    'shoulders_side': ('كتف', 'Shoulders'),
-    'shoulders_rear': ('كتف', 'Shoulders'),
-    'biceps': ('بايسبس', 'Biceps'),
-    'triceps': ('ترايسبس', 'Triceps'),
-    'quads': ('أرجل', 'Legs'),
-    'hamstrings': ('أرجل', 'Legs'),
-    'glutes': ('أرجل', 'Legs'),
-    'adductors': ('أرجل', 'Legs'),
-    'abductors': ('أرجل', 'Legs'),
-    'calves': ('سمانة', 'Calves'),
-    'abs': ('كور', 'Core'),
-    'obliques': ('كور', 'Core'),
+# The muscle a row trains, named the way a card names it: the specific muscle
+# the program works, not a broad area, because that is what he reads on a card.
+MUSCLE_NAMES = {
+    'chest': ('الصدر', 'Chest'),
+    'lats': ('اللاتس', 'Lats'),
+    'upper_back': ('أعلى الظهر', 'Upper back'),
+    'traps': ('الترابيس', 'Traps'),
+    'lower_back': ('أسفل الظهر', 'Lower back'),
+    'shoulders_front': ('الكتف الأمامي', 'Front delts'),
+    'shoulders_side': ('الكتف الجانبي', 'Side delts'),
+    'shoulders_rear': ('الكتف الخلفي', 'Rear delts'),
+    'biceps': ('البايسبس', 'Biceps'),
+    'triceps': ('الترايسبس', 'Triceps'),
+    'quads': ('الفخذ الأمامي', 'Quads'),
+    'hamstrings': ('الفخذ الخلفي', 'Hamstrings'),
+    'glutes': ('المؤخرة', 'Glutes'),
+    'adductors': ('الضمّاد', 'Adductors'),
+    'abductors': ('المبعّدات', 'Abductors'),
+    'calves': ('السمانة', 'Calves'),
+    'abs': ('البطن', 'Abs'),
+    'obliques': ('الجانبية', 'Obliques'),
 }
 
 AR_DIGITS = str.maketrans('0123456789', '٠١٢٣٤٥٦٧٨٩')
@@ -61,15 +61,24 @@ def slug_of(program_id):
 
 
 def muscles_of(program, lang):
-    """The card's muscle line: up to three areas, in the order the program trains them."""
+    """The card's muscle line: the three muscles the program works most.
+
+    Counted over the whole program, ties going to the muscle that comes first,
+    so the line names what the program is actually built on and reads the same
+    way on every card.
+    """
     at = 0 if lang == 'ar' else 1
-    seen = []
-    for day in program.get('days', []):
+    counts = {}
+    order = {}
+    for i, day in enumerate(program.get('days', [])):
         for row in day.get('exercises', []):
-            names = GROUPS.get(row.get('muscle'))
-            if names and names[at] not in seen:
-                seen.append(names[at])
-    return seen[:3]
+            key = row.get('muscle')
+            if key not in MUSCLE_NAMES:
+                continue
+            counts[key] = counts.get(key, 0) + 1
+            order.setdefault(key, len(order))
+    best = sorted(counts, key=lambda k: (-counts[k], order[k]))
+    return [MUSCLE_NAMES[k][at] for k in best[:3]]
 
 
 def day_line(program, lang):
