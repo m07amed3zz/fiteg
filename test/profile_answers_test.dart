@@ -4,6 +4,7 @@
 // The answers are handed in as a finished value rather than read from the
 // database: a real read inside the sheet needs the test to wait on real async
 // while the sheet is on screen, and that wait never returns in this harness.
+import 'package:fiteg/core/db/dao/profile_dao.dart';
 import 'package:fiteg/core/plan/injury_catalog.dart';
 import 'package:fiteg/core/plan/onboarding.dart';
 import 'package:fiteg/core/providers.dart';
