@@ -37,10 +37,17 @@ jobs:
           PYEOF
       - name: Install dependencies
         run: flutter pub get
+      - name: Check the code compiles before the capture
+        run: flutter analyze --no-fatal-infos --no-fatal-warnings
       - name: Capture the home screen at 390x844
         run: flutter test test/shot_home_phone_test.dart --update-goldens
+      - name: Capture the two button cards at 360 and 390
+        run: flutter test test/shot_home_cards_test.dart --update-goldens
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: fiteg-home-phone
-          path: test/shots/home_phone.png
+          path: |
+            test/shots/home_phone.png
+            test/shots/library_card_*.png
+            test/shots/meal_card_*.png

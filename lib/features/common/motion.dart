@@ -196,26 +196,30 @@ class _GlowButtonState extends State<GlowButton> with SingleTickerProviderStateM
               ),
             ),
             padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 15),
-            child: Row(
-              mainAxisSize: widget.expand ? MainAxisSize.max : MainAxisSize.min,
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                if (widget.loading)
-                  const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.black87))
-                else if (widget.icon != null) ...[
-                  widget.icon!,
-                  const SizedBox(width: 8),
-                ],
-                if (!widget.loading)
-                  Flexible(
-                    child: Text(
+            // The label is scaled down to the room it has, never cut with an
+            // ellipsis: a button that says "ابدأ التمر..." is a button whose
+            // words he cannot read.
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  if (widget.loading)
+                    const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.black87))
+                  else if (widget.icon != null) ...[
+                    widget.icon!,
+                    const SizedBox(width: 8),
+                  ],
+                  if (!widget.loading)
+                    Text(
                       widget.label,
                       maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
+                      softWrap: false,
                       style: const TextStyle(color: Color(0xFF1A1208), fontWeight: FontWeight.w600, fontSize: 15, letterSpacing: 0),
                     ),
-                  ),
-              ],
+                ],
+              ),
             ),
           ),
         ),

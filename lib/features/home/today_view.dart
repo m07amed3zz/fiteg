@@ -191,34 +191,27 @@ class TodayView extends ConsumerWidget {
                   style: text.titleSmall,
                 ),
                 const SizedBox(height: Insets.m),
-                Row(
-                  children: [
-                    Expanded(
-                      child: SizedBox(
-                        height: 52,
-                        child: FilledButton.icon(
-                          onPressed: () async {
-                            await addFoodToSlot(context, ref, slot: mealSlotNow(), camera: true);
-                          },
-                          icon: const Icon(LucideIcons.camera, size: 20),
-                          label: Text(isArabic ? 'إضافة بالكاميرا' : 'Camera', maxLines: 1, overflow: TextOverflow.ellipsis),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: Insets.m),
-                    Expanded(
-                      child: SizedBox(
-                        height: 52,
-                        child: OutlinedButton.icon(
-                          onPressed: () async {
-                            await addFoodToSlot(context, ref, slot: mealSlotNow(), camera: false);
-                          },
-                          icon: Icon(LucideIcons.hand, size: 20, color: scheme.primary),
-                          label: Text(isArabic ? 'إضافة يدوية' : 'Manual', maxLines: 1, overflow: TextOverflow.ellipsis),
-                        ),
-                      ),
-                    ),
-                  ],
+                FitButtonRow(
+                  gap: Insets.m,
+                  first: FitButton(
+                    baseHeight: 52,
+                    icon: LucideIcons.camera,
+                    iconSize: 20,
+                    label: isArabic ? 'إضافة بالكاميرا' : 'Camera',
+                    onPressed: () async {
+                      await addFoodToSlot(context, ref, slot: mealSlotNow(), camera: true);
+                    },
+                  ),
+                  second: FitButton(
+                    filled: false,
+                    baseHeight: 52,
+                    icon: LucideIcons.hand,
+                    iconSize: 20,
+                    label: isArabic ? 'إضافة يدوية' : 'Manual',
+                    onPressed: () async {
+                      await addFoodToSlot(context, ref, slot: mealSlotNow(), camera: false);
+                    },
+                  ),
                 ),
               ],
             ),
@@ -260,28 +253,20 @@ class TodayView extends ConsumerWidget {
                   ],
                 ),
                 const SizedBox(height: Insets.m),
-                Row(
-                  children: [
-                    Expanded(
-                      child: FilledButton.icon(
-                        onPressed: () => Navigator.of(context).push(sharedAxisRoute(const ExerciseListScreen())),
-                        icon: const Icon(Icons.fitness_center_rounded, size: 18),
-                        label: Text(isArabic ? 'تصفّح المكتبة' : 'Browse'),
-                      ),
-                    ),
-                    const SizedBox(width: Insets.s),
-                    Expanded(
-                      child: SizedBox(
-                        height: 44,
-                        child: OutlinedButton(
-                          // No icon: with one, the label wrapped onto two lines
-                          // in a half-width button.
-                          onPressed: () => Navigator.of(context).push(sharedAxisRoute(const MuscleGroupsScreen())),
-                          child: Text(l.muscleMapCard, maxLines: 1, overflow: TextOverflow.ellipsis),
-                        ),
-                      ),
-                    ),
-                  ],
+                // Equal halves, one height, one shape: the two buttons must
+                // not read as two different sizes just because one label is
+                // longer than the other.
+                FitButtonRow(
+                  first: FitButton(
+                    icon: Icons.fitness_center_rounded,
+                    label: isArabic ? 'تصفّح المكتبة' : 'Browse',
+                    onPressed: () => Navigator.of(context).push(sharedAxisRoute(const ExerciseListScreen())),
+                  ),
+                  second: FitButton(
+                    filled: false,
+                    label: l.muscleMapCard,
+                    onPressed: () => Navigator.of(context).push(sharedAxisRoute(const MuscleGroupsScreen())),
+                  ),
                 ),
               ],
             ),

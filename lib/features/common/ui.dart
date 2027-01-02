@@ -353,3 +353,115 @@ class Reveal extends StatelessWidget {
         .slideY(begin: 0.04, end: 0, duration: 300.ms, delay: delay.ms, curve: Curves.easeOutCubic);
   }
 }
+
+/// A button whose label always fits.
+///
+/// One line, icon and text side by side, scaled down to the width it is given
+/// instead of cut with an ellipsis: a shortened "إضافة بالـ..." is a label he
+/// cannot read, and a label that wraps onto a second line makes one button
+/// taller than the one beside it. Two of them go in a [FitButtonRow], so a pair
+/// always comes out the same width and the same height.
+class FitButton extends StatelessWidget {
+  const FitButton({
+    super.key,
+    required this.label,
+    required this.onPressed,
+    this.icon,
+    this.filled = true,
+    this.baseHeight = 46,
+    this.iconSize = 18,
+    this.textStyle,
+    this.height,
+  });
+
+  final String label;
+  final VoidCallback? onPressed;
+  final IconData? icon;
+  final bool filled;
+
+  /// The height before the phone's text scale is applied to it.
+  final double baseHeight;
+  final double iconSize;
+  final TextStyle? textStyle;
+
+  /// Set by [FitButtonRow], so both buttons take the taller of the two.
+  final double? height;
+
+  /// The height this button takes on this screen: its base, grown with the
+  /// phone's text scale so larger text is not clipped.
+  double heightFor(BuildContext context) {
+    final double scaled = MediaQuery.textScalerOf(context).scale(baseHeight);
+    return height ?? scaled.clamp(baseHeight, baseHeight * 1.5).toDouble();
+  }
+
+  FitButton atHeight(double value) => FitButton(
+        label: label,
+        onPressed: onPressed,
+        icon: icon,
+        filled: filled,
+        baseHeight: baseHeight,
+        iconSize: iconSize,
+        textStyle: textStyle,
+        height: value,
+      );
+
+  @override
+  Widget build(BuildContext context) {
+    final ThemeData theme = Theme.of(context);
+    final ColorScheme scheme = theme.colorScheme;
+    final double h = heightFor(context);
+    final Color labelColor = filled ? scheme.onPrimary : scheme.primary;
+    final Widget content = FittedBox(
+      fit: BoxFit.scaleDown,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          if (icon != null) ...<Widget>[
+            Icon(icon, size: iconSize, color: labelColor),
+            const SizedBox(width: 6),
+          ],
+          Text(
+            label,
+            maxLines: 1,
+            softWrap: false,
+            overflow: TextOverflow.visible,
+            style: (textStyle ?? theme.textTheme.labelLarge)?.copyWith(color: labelColor),
+          ),
+        ],
+      ),
+    );
+    final ButtonStyle style = ButtonStyle(
+      padding: const WidgetStatePropertyAll<EdgeInsets>(EdgeInsets.symmetric(horizontal: 10)),
+      minimumSize: WidgetStatePropertyAll<Size>(Size(0, h)),
+      maximumSize: WidgetStatePropertyAll<Size>(Size(double.infinity, h)),
+      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+    );
+    return SizedBox(
+      height: h,
+      child: filled
+          ? FilledButton(style: style, onPressed: onPressed, child: content)
+          : OutlinedButton(style: style, onPressed: onPressed, child: content),
+    );
+  }
+}
+
+/// Two [FitButton]s side by side in equal halves, at one height.
+class FitButtonRow extends StatelessWidget {
+  const FitButtonRow({super.key, required this.first, required this.second, this.gap = Insets.s});
+
+  final FitButton first;
+  final FitButton second;
+  final double gap;
+
+  @override
+  Widget build(BuildContext context) {
+    final double h = math.max(first.heightFor(context), second.heightFor(context));
+    return Row(
+      children: <Widget>[
+        Expanded(child: first.atHeight(h)),
+        SizedBox(width: gap),
+        Expanded(child: second.atHeight(h)),
+      ],
+    );
+  }
+}

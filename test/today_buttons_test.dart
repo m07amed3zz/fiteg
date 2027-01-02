@@ -23,6 +23,7 @@ import 'package:fiteg/features/nutrition/food_sheet.dart';
 import 'package:fiteg/features/nutrition/photo_food_screen.dart';
 import 'package:fiteg/features/programs/programs_screen.dart';
 import 'package:fiteg/l10n/app_localizations.dart';
+import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter/services.dart' show FontLoader, rootBundle;
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
@@ -73,11 +74,11 @@ void main() {
     });
   }
 
-  Future<void> pumpToday(WidgetTester tester) async {
+  Future<void> pumpToday(WidgetTester tester, {double width = 390}) async {
     // A surface tall enough for the whole page to be built: a ListView only
     // builds what fits, so on a short surface the water and library buttons are
     // not in the tree to press at all.
-    tester.view.physicalSize = const Size(780, 3000);
+    tester.view.physicalSize = Size(width * 2, 3000);
     tester.view.devicePixelRatio = 2.0;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
@@ -138,6 +139,57 @@ void main() {
     await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 150)));
     final afterMinus = await tester.runAsync(() => WaterDao(db).today());
     expect(afterMinus, 0, reason: 'the minus takes it back');
+  }, timeout: const Timeout(Duration(minutes: 3)));
+
+  /// A button label must read whole: one line, no ellipsis, no second line.
+  void expectWholeLabel(WidgetTester tester, String label) {
+    final Text text = tester.widget<Text>(find.text(label));
+    expect(text.overflow, isNot(TextOverflow.ellipsis), reason: '"$label" must not be cut with an ellipsis');
+    expect(text.maxLines, 1, reason: '"$label" must stay on one line');
+    final RenderParagraph paragraph = tester.renderObject<RenderParagraph>(find.text(label));
+    expect(paragraph.didExceedMaxLines, isFalse, reason: '"$label" must fit the button');
+  }
+
+  testWidgets('both button pairs on the day screen stay one shape at every width', (tester) async {
+    await openApp(tester);
+    // From a small phone to a wide one: each pair must keep the same width and
+    // the same height, and every label must read whole. A RenderFlex overflow
+    // or a clipped label fails the test on its own.
+    for (final double width in <double>[320, 360, 390, 430]) {
+      await pumpToday(tester, width: width);
+      final List<List<String>> pairs = <List<String>>[
+        <String>['إضافة بالكاميرا', 'إضافة يدوية'],
+        <String>['تصفّح المكتبة', 'خريطة العضلات'],
+      ];
+      for (final List<String> pair in pairs) {
+        final Size a = tester.getSize(find.ancestor(of: find.text(pair[0]), matching: find.byWidgetPredicate((Widget w) => w is ButtonStyleButton)).first);
+        final Size b = tester.getSize(find.ancestor(of: find.text(pair[1]), matching: find.byWidgetPredicate((Widget w) => w is ButtonStyleButton)).first);
+        expect(a.width, closeTo(b.width, 0.5), reason: 'equal widths for ${pair[0]} / ${pair[1]} at ${width.toInt()}');
+        expect(a.height, closeTo(b.height, 0.5), reason: 'equal heights for ${pair[0]} / ${pair[1]} at ${width.toInt()}');
+        expect(a.width, greaterThan(80), reason: 'the pair still has room to be pressed at ${width.toInt()}');
+        for (final String label in pair) {
+          expectWholeLabel(tester, label);
+        }
+      }
+    }
+  }, timeout: const Timeout(Duration(minutes: 3)));
+
+  testWidgets('the button pairs survive large text', (tester) async {
+    await openApp(tester);
+    tester.platformDispatcher.textScaleFactorTestValue = 1.3;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await pumpToday(tester, width: 360);
+    for (final List<String> pair in <List<String>>[
+      <String>['إضافة بالكاميرا', 'إضافة يدوية'],
+      <String>['تصفّح المكتبة', 'خريطة العضلات'],
+    ]) {
+      final Size a = tester.getSize(find.ancestor(of: find.text(pair[0]), matching: find.byWidgetPredicate((Widget w) => w is ButtonStyleButton)).first);
+      final Size b = tester.getSize(find.ancestor(of: find.text(pair[1]), matching: find.byWidgetPredicate((Widget w) => w is ButtonStyleButton)).first);
+      expect(a.height, closeTo(b.height, 0.5), reason: 'large text grows both, not one');
+      expect(a.height, greaterThan(46), reason: 'the buttons grow with the text instead of clipping it');
+      expectWholeLabel(tester, pair[0]);
+      expectWholeLabel(tester, pair[1]);
+    }
   }, timeout: const Timeout(Duration(minutes: 3)));
 
   testWidgets('the library and muscle map buttons open their screens', (tester) async {
