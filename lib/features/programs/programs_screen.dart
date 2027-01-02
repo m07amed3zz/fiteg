@@ -207,9 +207,10 @@ class _CoverCarouselState extends State<_CoverCarousel> {
         // strip under it fills the rest instead of leaving the page empty.
         const double metaHeight = 92;
         const double dotsHeight = 24;
+        const double buttonHeight = 52;
         // The trailing gap is part of the budget: a card that ignored it pushed
         // the block 8px past the bottom of a 360x760 phone.
-        final free = (constraints.maxHeight - metaHeight - dotsHeight - Insets.s).clamp(60.0, 2000.0);
+        final free = (constraints.maxHeight - metaHeight - dotsHeight - buttonHeight - Insets.l - Insets.s).clamp(60.0, 2000.0);
         final cardWidth = (free * aspect) < constraints.maxWidth ? (free * aspect) : constraints.maxWidth;
         final cardHeight = cardWidth / aspect;
         // The card and its dots ride as one block, and the strip under them
@@ -347,6 +348,33 @@ class _CoverCarouselState extends State<_CoverCarousel> {
                     ),
                   ),
                 ],
+              ),
+            ),
+            // The band under the day names carries the one action the library
+            // has: open the program on screen. Tapping the card does the same,
+            // so this is a convenience, not the only way in.
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: Insets.l),
+              child: PressScale(
+                child: SizedBox(
+                  width: double.infinity,
+                  height: buttonHeight,
+                  child: FilledButton(
+                    style: FilledButton.styleFrom(
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Radii.field)),
+                      textStyle: text.titleSmall?.copyWith(fontWeight: FontWeight.w600),
+                    ),
+                    onPressed: () => widget.onOpen(current),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Text(widget.arabic ? 'افتح البرنامج' : 'Open program'),
+                        const SizedBox(width: 6),
+                        Icon(rtl ? LucideIcons.arrowLeft : LucideIcons.arrowRight, size: 18),
+                      ],
+                    ),
+                  ),
+                ),
               ),
             ),
             const SizedBox(height: Insets.s),
