@@ -13,6 +13,7 @@ import '../../l10n/app_localizations.dart';
 import '../common/app_background.dart';
 import '../common/motion.dart';
 import '../common/ui.dart';
+import '../exercises/exercise_detail_screen.dart';
 import 'exercise_picker_screen.dart';
 import 'session_summary_screen.dart';
 
@@ -280,15 +281,30 @@ class _ExerciseBlock extends StatelessWidget {
           children: [
             Row(
               children: [
-                IconBadge(icon: LucideIcons.dumbbell, color: scheme.primary, size: 34),
-                const SizedBox(width: Insets.s),
+                // The name and the badge open the exercise itself: how to do
+                // it, and what he lifted the last times he did.
                 Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(exercise.nameAr, style: text.titleMedium),
-                      Text(exercise.nameEn, style: text.bodySmall),
-                    ],
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(Radii.field),
+                    onTap: () => Navigator.of(context).push(
+                      sharedAxisRoute(ExerciseDetailScreen(exerciseId: exercise.exerciseId)),
+                    ),
+                    child: Row(
+                      children: [
+                        IconBadge(icon: LucideIcons.dumbbell, color: scheme.primary, size: 34),
+                        const SizedBox(width: Insets.s),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(exercise.nameAr, style: text.titleMedium),
+                              Text(exercise.nameEn, style: text.bodySmall),
+                            ],
+                          ),
+                        ),
+                        Icon(LucideIcons.chevronLeft, size: 16, color: scheme.onSurfaceVariant),
+                      ],
+                    ),
                   ),
                 ),
                 IconButton(

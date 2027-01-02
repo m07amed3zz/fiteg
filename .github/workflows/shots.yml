@@ -46,6 +46,8 @@ jobs:
           run sync_first_sign_in_test.dart
           run splash_bar_test.dart
           run today_buttons_test.dart
+          run exercise_history_test.dart
+          run avatar_test.dart
           if [ "$red" -ne 0 ]; then
             echo "::error::$red fast test file(s) failed"
             exit 1

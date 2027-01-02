@@ -19,6 +19,32 @@ class LoggedSet {
 }
 
 /// One exercise inside an active session, with its sets.
+/// One past workout that used an exercise: the date, and what he lifted in it.
+class ExerciseWeightEntry {
+  const ExerciseWeightEntry({required this.at, required this.sessionId, required this.sets});
+
+  final DateTime at;
+  final String sessionId;
+  final List<({double? weight, int? reps})> sets;
+
+  /// The heaviest set of that workout.
+  double? get best {
+    double? top;
+    for (final ({double? weight, int? reps}) set in sets) {
+      final double? w = set.weight;
+      if (w != null && (top == null || w > top)) top = w;
+    }
+    return top;
+  }
+
+  /// "60×8، 60×8، 60×7" - what he did, set by set.
+  String get summary => sets.map((({double? weight, int? reps}) s) {
+        final double? w = s.weight;
+        final String shown = w == null ? '-' : (w == w.roundToDouble() ? w.toStringAsFixed(0) : w.toStringAsFixed(1));
+        return '$shown×${s.reps ?? '-'}';
+      }).join('، ');
+}
+
 class SessionExercise {
   SessionExercise({
     required this.id,
@@ -248,6 +274,36 @@ class SessionDao {
       where: 'id = ?',
       whereArgs: [sessionId],
     );
+  }
+
+  /// Every past workout that used this exercise, newest first: the weights he
+  /// actually lifted, with their dates.
+  Future<List<ExerciseWeightEntry>> weightHistory(String exerciseId, {int limit = 20}) async {
+    final List<Map<String, Object?>> rows = await _d.rawQuery('''
+      SELECT s.id AS session_id, s.started_at, st.set_index, st.weight_kg, st.reps
+      FROM sets st
+      JOIN session_exercises se ON se.id = st.session_exercise_id
+      JOIN sessions s ON s.id = se.session_id
+      WHERE se.exercise_id = ? AND s.deleted_at IS NULL
+      ORDER BY s.started_at DESC, st.set_index ASC
+    ''', <Object?>[exerciseId]);
+
+    final Map<String, ExerciseWeightEntry> bySession = <String, ExerciseWeightEntry>{};
+    final List<String> order = <String>[];
+    for (final Map<String, Object?> row in rows) {
+      final String id = row['session_id'] as String;
+      final DateTime at = DateTime.fromMillisecondsSinceEpoch((row['started_at'] as num?)?.toInt() ?? 0);
+      if (!bySession.containsKey(id)) {
+        if (order.length >= limit) continue;
+        order.add(id);
+        bySession[id] = ExerciseWeightEntry(at: at, sessionId: id, sets: <({double? weight, int? reps})>[]);
+      }
+      bySession[id]!.sets.add((
+        weight: (row['weight_kg'] as num?)?.toDouble(),
+        reps: (row['reps'] as num?)?.toInt(),
+      ));
+    }
+    return order.map((String id) => bySession[id]!).toList();
   }
 
   /// Writes a set. Called on every change, so the workout survives a crash.

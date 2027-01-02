@@ -3,6 +3,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:exercise_player_3d/exercise_player_3d.dart' hide Exercise;
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/db/dao/session_dao.dart';
 import '../../core/format/ar_num.dart';
 import '../../core/models/models.dart';
 import '../../core/plan/injury_safety.dart';
@@ -98,6 +99,8 @@ class ExerciseDetailScreen extends ConsumerWidget {
                     if (e.mechanic != null) _Pill(label: e.mechanic == 'compound' ? (isArabic ? 'مركب' : 'Compound') : (isArabic ? 'عزل' : 'Isolation')),
                   ],
                 ),
+                const SizedBox(height: Insets.l),
+                _WeightHistory(exerciseId: exerciseId, isArabic: isArabic),
                 if ((isArabic
                         ? injuryWarningAr(e.slug, ref.watch(onboardingProvider).asData?.value.injuries ?? const <String>{})
                         : injuryWarningEn(e.slug, ref.watch(onboardingProvider).asData?.value.injuries ?? const <String>{}))
@@ -595,6 +598,101 @@ class _MuscleRow extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+
+/// What he lifted the last times he did this exercise, newest first: the last
+/// time and his best called out, then each past workout with its date.
+class _WeightHistory extends ConsumerWidget {
+  const _WeightHistory({required this.exerciseId, required this.isArabic});
+
+  final String exerciseId;
+  final bool isArabic;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final ThemeData theme = Theme.of(context);
+    final ColorScheme scheme = theme.colorScheme;
+    final List<ExerciseWeightEntry> history =
+        ref.watch(exerciseWeightHistoryProvider(exerciseId)).asData?.value ?? const <ExerciseWeightEntry>[];
+    if (history.isEmpty) {
+      return Text(
+        'لسه مسجلتش أوزان في التمرين ده. أول ما تسجّل مجموعة هتظهر هنا.',
+        style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
+      );
+    }
+    final ExerciseWeightEntry last = history.first;
+    double? best;
+    for (final ExerciseWeightEntry entry in history) {
+      final double? top = entry.best;
+      if (top != null && (best == null || top > best)) best = top;
+    }
+    String date(DateTime d) => '${d.day}/${d.month}/${d.year}';
+    String weight(double? w) => w == null ? '-' : (w == w.roundToDouble() ? w.toStringAsFixed(0) : w.toStringAsFixed(1));
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        const SectionHeader(title: 'سجل الأوزان'),
+        AppCard(
+          padding: const EdgeInsets.all(Insets.l),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Row(
+                children: <Widget>[
+                  Expanded(
+                    child: _Stat(label: 'آخر مرة', value: '${weight(last.best)} كجم', note: date(last.at)),
+                  ),
+                  Container(width: 1, height: 36, color: scheme.outlineVariant.withValues(alpha: 0.5)),
+                  Expanded(
+                    child: _Stat(label: 'أفضل وزن', value: best == null ? '-' : '${weight(best)} كجم', note: '${history.length} مرة'),
+                  ),
+                ],
+              ),
+              const SizedBox(height: Insets.m),
+              Text('آخر مرة: ${last.summary}', style: theme.textTheme.bodyMedium),
+              const SizedBox(height: Insets.s),
+              for (final ExerciseWeightEntry entry in history.skip(1).take(6))
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 5),
+                  child: Row(
+                    children: <Widget>[
+                      Expanded(child: Text(date(entry.at), style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant))),
+                      Expanded(
+                        flex: 3,
+                        child: Text(entry.summary, style: theme.textTheme.bodySmall),
+                      ),
+                    ],
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _Stat extends StatelessWidget {
+  const _Stat({required this.label, required this.value, required this.note});
+  final String label;
+  final String value;
+  final String note;
+
+  @override
+  Widget build(BuildContext context) {
+    final ThemeData theme = Theme.of(context);
+    final ColorScheme scheme = theme.colorScheme;
+    return Column(
+      children: <Widget>[
+        Text(label, style: theme.textTheme.labelSmall?.copyWith(color: scheme.onSurfaceVariant, letterSpacing: 0)),
+        const SizedBox(height: 2),
+        Text(value, style: theme.textTheme.titleMedium),
+        Text(note, style: theme.textTheme.labelSmall?.copyWith(color: scheme.onSurfaceVariant, letterSpacing: 0)),
+      ],
     );
   }
 }

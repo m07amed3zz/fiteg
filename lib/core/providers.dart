@@ -498,6 +498,11 @@ class ExerciseFilterController extends Notifier<ExerciseFilter> {
   void clearAll() => state = const ExerciseFilter();
 }
 
+/// What he lifted the last times he did this exercise, newest first.
+final exerciseWeightHistoryProvider = FutureProvider.family<List<ExerciseWeightEntry>, String>(
+  (ref, String exerciseId) => SessionDao(ref.watch(appDatabaseProvider)).weightHistory(exerciseId),
+);
+
 final profileDaoProvider = Provider<ProfileDao>((ref) => ProfileDao(ref.watch(appDatabaseProvider)));
 
 /// The user's profile, reloaded after every edit.
