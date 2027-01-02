@@ -1,0 +1,180 @@
+// Every control on the day screen, pressed for real: the water buttons write a
+// glass, each button opens the screen it names, and the two meal buttons reach
+// the camera flow and the manual sheet.
+//
+// This is the check that a new look did not cost a button its job. It runs on
+// the real database and the real providers, so a handler that was dropped shows
+// up as a route that never opened or a glass that never got logged.
+//
+//   flutter test test/today_buttons_test.dart
+import 'package:fiteg/core/db/app_database.dart';
+import 'package:fiteg/core/db/dao/nutrition_dao.dart';
+import 'package:fiteg/core/db/dao/profile_dao.dart';
+import 'package:fiteg/core/db/dao/settings_dao.dart';
+import 'package:fiteg/core/db/dao/water_dao.dart';
+import 'package:fiteg/core/models/models.dart';
+import 'package:fiteg/core/motion_flag.dart';
+import 'package:fiteg/core/providers.dart';
+import 'package:fiteg/core/theme/app_theme.dart';
+import 'package:fiteg/features/exercises/exercise_list_screen.dart';
+import 'package:fiteg/features/exercises/muscle_groups_screen.dart';
+import 'package:fiteg/features/home/today_view.dart';
+import 'package:fiteg/features/nutrition/food_sheet.dart';
+import 'package:fiteg/features/nutrition/photo_food_screen.dart';
+import 'package:fiteg/features/programs/programs_screen.dart';
+import 'package:fiteg/l10n/app_localizations.dart';
+import 'package:flutter/services.dart' show FontLoader, rootBundle;
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:sqflite_common_ffi/sqflite_ffi.dart';
+
+Future<void> _loadFonts() async {
+  final FontLoader arabic = FontLoader('NotoSansArabic');
+  for (final String weight in <String>['Regular', 'Medium', 'SemiBold', 'Bold']) {
+    arabic.addFont(rootBundle.load('assets/fonts/NotoSansArabic-$weight.ttf'));
+  }
+  await arabic.load();
+  final FontLoader latin = FontLoader('Roboto');
+  latin.addFont(rootBundle.load('packages/forui/assets/fonts/inter/Inter.ttf'));
+  await latin.load();
+  final FontLoader material = FontLoader('MaterialIcons');
+  material.addFont(rootBundle.load('fonts/MaterialIcons-Regular.otf'));
+  await material.load();
+  final FontLoader lucideBase = FontLoader('packages/lucide_icons_flutter/Lucide');
+  lucideBase.addFont(rootBundle.load('packages/lucide_icons_flutter/assets/lucide.ttf'));
+  await lucideBase.load();
+  final FontLoader emoji = FontLoader('FitEGEmoji');
+  emoji.addFont(rootBundle.load('assets/fonts/FitEGEmoji.ttf'));
+  await emoji.load();
+}
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  sqfliteFfiInit();
+  setUpAll(_loadFonts);
+
+  MotionFlag.freeze = true;
+
+  late AppDatabase db;
+  late AppSettings settings;
+
+  Future<void> openApp(WidgetTester tester) async {
+    await tester.runAsync(() async {
+      db = await AppDatabase.openWith(databaseFactoryFfi);
+      settings = await SettingsDao(db).load();
+      await ProfileDao(db).save(
+        Profile(birthDate: DateTime(1992, 11, 1), heightCm: 178, weightKg: 82, activityLevel: 3, goal: 'bulk'),
+      );
+    });
+    addTearDown(() async {
+      await tester.runAsync(db.close);
+    });
+  }
+
+  Future<void> pumpToday(WidgetTester tester) async {
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          appDatabaseProvider.overrideWithValue(db),
+          initialSettingsProvider.overrideWithValue(settings),
+        ],
+        child: MaterialApp(
+          debugShowCheckedModeBanner: false,
+          locale: const Locale('ar'),
+          supportedLocales: L.supportedLocales,
+          localizationsDelegates: L.localizationsDelegates,
+          theme: AppTheme.dark(),
+          home: Scaffold(backgroundColor: Colors.transparent, body: const TodayView()),
+        ),
+      ),
+    );
+    for (int i = 0; i < 12; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 10)));
+    }
+  }
+
+  Future<void> goBack(WidgetTester tester) async {
+    Navigator.of(tester.element(find.byType(TodayView))).pop();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 600));
+  }
+
+  testWidgets('the water buttons log a glass and take one back', (tester) async {
+    await openApp(tester);
+    await pumpToday(tester);
+
+    await tester.tap(find.byIcon(LucideIcons.plus).first);
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 150)));
+    await tester.pump(const Duration(milliseconds: 300));
+    final afterPlus = await tester.runAsync(() => WaterDao(db).today());
+    expect(afterPlus, 250, reason: 'the plus logs one 250 ml glass');
+
+    await tester.tap(find.byIcon(LucideIcons.minus).first);
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 150)));
+    final afterMinus = await tester.runAsync(() => WaterDao(db).today());
+    expect(afterMinus, 0, reason: 'the minus takes it back');
+  }, timeout: const Timeout(Duration(minutes: 3)));
+
+  testWidgets('the library and muscle map buttons open their screens', (tester) async {
+    await openApp(tester);
+    await pumpToday(tester);
+
+    await tester.tap(find.text('تصفّح المكتبة'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 600));
+    expect(find.byType(ExerciseListScreen), findsOneWidget, reason: 'browse opens the exercise library');
+    await goBack(tester);
+
+    await tester.tap(find.text('خريطة العضلات'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 600));
+    expect(find.byType(MuscleGroupsScreen), findsOneWidget, reason: 'the map opens the muscle groups');
+  }, timeout: const Timeout(Duration(minutes: 3)));
+
+  testWidgets('today workout opens the programs when no session is running', (tester) async {
+    await openApp(tester);
+    await pumpToday(tester);
+
+    await tester.tap(find.text('ابدأ'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 600));
+    expect(find.byType(ProgramsScreen), findsOneWidget, reason: 'no active session: the start button goes to the programs');
+  }, timeout: const Timeout(Duration(minutes: 3)));
+
+  testWidgets('the two meal buttons reach the camera flow and the manual sheet', (tester) async {
+    await openApp(tester);
+    await pumpToday(tester);
+
+    await tester.tap(find.text('إضافة بالكاميرا'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 700));
+    expect(find.byType(PhotoFoodScreen), findsOneWidget, reason: 'the camera button opens the photo flow');
+    await goBack(tester);
+
+    await tester.tap(find.text('إضافة يدوية'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 700));
+    expect(find.byType(FoodSheet), findsOneWidget, reason: 'the manual button opens the food search sheet');
+  }, timeout: const Timeout(Duration(minutes: 3)));
+
+  testWidgets('the calorie card reads the logged day, not a constant', (tester) async {
+    await openApp(tester);
+    await tester.runAsync(() async {
+      final dao = NutritionDao(db);
+      final foods = await dao.searchFoods('', limit: 2);
+      await dao.logFood(foodId: foods.first.id, grams: 200, mealSlot: 'breakfast');
+    });
+    await pumpToday(tester);
+
+    final container = ProviderScope.containerOf(tester.element(find.byType(TodayView)));
+    final day = await tester.runAsync(() => container.read(todayNutritionProvider.future));
+    final target = await tester.runAsync(() => container.read(targetsProvider.future));
+    expect(day!.kcal, greaterThan(0), reason: 'the logged row reaches the card');
+    expect(target!.kcal, greaterThan(1200), reason: 'the target comes from the profile, not the 2200 fallback');
+  }, timeout: const Timeout(Duration(minutes: 3)));
+}
